@@ -1,78 +1,78 @@
 {
- "updated": "2026-11-27",
+ "updated": "2026-11-30",
  "errors": [
   "us_missing:SNDK"
  ],
  "prices": {
   "1519": {
-   "close": 484.0,
-   "date": "20261127",
+   "close": 532.0,
+   "date": "20261130",
    "analysis_price": 551,
    "analysis_date": "2026-10-30"
   },
   "1503": {
-   "close": 160.5,
-   "date": "20261127",
+   "close": 168.0,
+   "date": "20261130",
    "analysis_price": 185.5,
    "analysis_date": "2026-10-30"
   },
   "1513": {
-   "close": 137.0,
-   "date": "20261127",
+   "close": 144.0,
+   "date": "20261130",
    "analysis_price": 153.0,
    "analysis_date": "2026-10-30"
   },
   "1514": {
-   "close": 76.2,
-   "date": "20261127",
+   "close": 81.7,
+   "date": "20261130",
    "analysis_price": 93.2,
    "analysis_date": "2026-10-30"
   },
   "2881": {
-   "close": 140.0,
-   "date": "20261127",
+   "close": 141.0,
+   "date": "20261130",
    "analysis_price": 161.5,
    "analysis_date": "2026-10-30"
   },
   "2882": {
-   "close": 102.0,
-   "date": "20261127",
+   "close": 104.5,
+   "date": "20261130",
    "analysis_price": 116,
    "analysis_date": "2026-10-30"
   },
   "2885": {
-   "close": 63.2,
-   "date": "20261127",
+   "close": 64.2,
+   "date": "20261130",
    "analysis_price": 72.6,
    "analysis_date": "2026-10-30"
   },
   "2891": {
-   "close": 68.9,
-   "date": "20261127",
+   "close": 68.8,
+   "date": "20261130",
    "analysis_price": 75.8,
    "analysis_date": "2026-10-30"
   },
   "2887": {
-   "close": 34.7,
-   "date": "20261127",
+   "close": 34.8,
+   "date": "20261130",
    "analysis_price": 42.25,
    "analysis_date": "2026-10-30"
   },
   "2890": {
-   "close": 35.05,
-   "date": "20261127",
+   "close": 35.2,
+   "date": "20261130",
    "analysis_price": 46.5,
    "analysis_date": "2026-10-30"
   },
   "2883": {
-   "close": 29.95,
-   "date": "20261127",
+   "close": 30.65,
+   "date": "20261130",
    "analysis_price": 37.8,
    "analysis_date": "2026-10-30"
   },
   "MU": {
-   "close": 601.25,
-   "date": "20261125",
+   "close": 646.9500122070312,
+   "date": "20261127",
    "analysis_price": 778.31,
    "analysis_date": "2026-11-13"
   },
@@ -83,452 +83,452 @@
    "analysis_date": "2026-11-13"
   },
   "2337": {
-   "close": 65.4,
-   "date": "20261127",
+   "close": 70.1,
+   "date": "20261130",
    "analysis_price": 82.7,
    "analysis_date": "2026-11-11"
   },
   "2408": {
-   "close": 308.0,
-   "date": "20261127",
+   "close": 338.5,
+   "date": "20261130",
    "analysis_price": 454.5,
    "analysis_date": "2026-10-30"
   },
   "2344": {
-   "close": 104.0,
-   "date": "20261127",
+   "close": 114.0,
+   "date": "20261130",
    "analysis_price": 164.5,
    "analysis_date": "2026-10-30"
   },
   "6239": {
-   "close": 203.5,
-   "date": "20261127",
+   "close": 216.5,
+   "date": "20261130",
    "analysis_price": 256,
    "analysis_date": "2026-10-30"
   },
   "3324": {
-   "close": 801.0,
-   "date": "20261127",
+   "close": 872.0,
+   "date": "20261130",
    "analysis_price": 1140,
    "analysis_date": "2026-11-13"
   },
   "8027": {
-   "close": 107.5,
-   "date": "20261127",
+   "close": 115.5,
+   "date": "20261130",
    "analysis_price": 149,
    "analysis_date": "2026-11-11"
   },
   "8150": {
-   "close": 68.6,
-   "date": "20261127",
+   "close": 73.6,
+   "date": "20261130",
    "analysis_price": 90.9,
    "analysis_date": "2026-10-30"
   },
   "2303": {
-   "close": 87.5,
-   "date": "20261127",
+   "close": 91.6,
+   "date": "20261130",
    "analysis_price": 111.5,
    "analysis_date": "2026-10-30"
   },
   "2610": {
-   "close": 21.6,
-   "date": "20261127",
+   "close": 22.85,
+   "date": "20261130",
    "analysis_price": 20.25,
    "analysis_date": "2026-10-29"
   },
   "2454": {
-   "close": 3680.0,
-   "date": "20261127",
+   "close": 3995.0,
+   "date": "20261130",
    "analysis_price": 3990,
    "analysis_date": "2026-11-11"
   },
   "2330": {
-   "close": 2180.0,
-   "date": "20261127",
+   "close": 2280.0,
+   "date": "20261130",
    "analysis_price": 2395,
    "analysis_date": "2026-11-11"
   },
   "2308": {
-   "close": 1125.0,
-   "date": "20261127",
+   "close": 1165.0,
+   "date": "20261130",
    "analysis_price": 1295,
    "analysis_date": "2026-11-11"
   },
   "2317": {
-   "close": 219.0,
-   "date": "20261127",
+   "close": 227.5,
+   "date": "20261130",
    "analysis_price": 242,
    "analysis_date": "2026-11-11"
   },
   "3037": {
-   "close": 646.0,
-   "date": "20261127",
+   "close": 710.0,
+   "date": "20261130",
    "analysis_price": 785,
    "analysis_date": "2026-11-13"
   },
   "8299": {
-   "close": 1580.0,
-   "date": "20261127",
+   "close": 1735.0,
+   "date": "20261130",
    "analysis_price": 1640.0,
    "analysis_date": "2026-11-13"
   },
   "3008": {
-   "close": 4235.0,
-   "date": "20261127",
+   "close": 4590.0,
+   "date": "20261130",
    "analysis_price": 5325,
    "analysis_date": "2026-11-11"
   },
   "2327": {
-   "close": 344.0,
-   "date": "20261127",
+   "close": 373.0,
+   "date": "20261130",
    "analysis_price": 424.5,
    "analysis_date": "2026-11-11"
   },
   "3661": {
-   "close": 3595.0,
-   "date": "20261127",
+   "close": 3950.0,
+   "date": "20261130",
    "analysis_price": 3425,
    "analysis_date": "2026-10-30"
   },
   "3443": {
-   "close": 5090.0,
-   "date": "20261127",
+   "close": 5595.0,
+   "date": "20261130",
    "analysis_price": 7635,
    "analysis_date": "2026-10-30"
   },
   "3081": {
-   "close": 1395.0,
-   "date": "20261127",
+   "close": 1530.0,
+   "date": "20261130",
    "analysis_price": 2370,
    "analysis_date": "2026-10-30"
   },
   "6442": {
-   "close": 946.0,
-   "date": "20261127",
+   "close": 1040.0,
+   "date": "20261130",
    "analysis_price": 1230,
    "analysis_date": "2026-10-30"
   },
   "3665": {
-   "close": 1680.0,
-   "date": "20261127",
+   "close": 1825.0,
+   "date": "20261130",
    "analysis_price": 1625,
    "analysis_date": "2026-10-30"
   },
   "3711": {
-   "close": 514.0,
-   "date": "20261127",
+   "close": 563.0,
+   "date": "20261130",
    "analysis_price": 668,
    "analysis_date": "2026-10-30"
   },
   "2345": {
-   "close": 1555.0,
-   "date": "20261127",
+   "close": 1620.0,
+   "date": "20261130",
    "analysis_price": 1575,
    "analysis_date": "2026-11-11"
   },
   "5347": {
-   "close": 121.5,
-   "date": "20261127",
+   "close": 128.5,
+   "date": "20261130",
    "analysis_price": 144,
    "analysis_date": "2026-10-30"
   },
   "6770": {
-   "close": 50.5,
-   "date": "20261127",
+   "close": 53.7,
+   "date": "20261130",
    "analysis_price": 66.6,
    "analysis_date": "2026-10-30"
   },
   "2313": {
-   "close": 184.5,
-   "date": "20261127",
+   "close": 202.5,
+   "date": "20261130",
    "analysis_price": 202,
    "analysis_date": "2026-10-30"
   },
   "3491": {
-   "close": 1480.0,
-   "date": "20261127",
+   "close": 1625.0,
+   "date": "20261130",
    "analysis_price": 1255,
    "analysis_date": "2026-10-30"
   },
   "6285": {
-   "close": 201.0,
-   "date": "20261127",
+   "close": 216.0,
+   "date": "20261130",
    "analysis_price": 213,
    "analysis_date": "2026-10-30"
   },
   "2354": {
-   "close": 46.3,
-   "date": "20261127",
+   "close": 47.15,
+   "date": "20261130",
    "analysis_price": 59.6,
    "analysis_date": "2026-10-30"
   },
   "2449": {
-   "close": 184.0,
-   "date": "20261127",
+   "close": 194.5,
+   "date": "20261130",
    "analysis_price": 253.5,
    "analysis_date": "2026-10-30"
   },
   "2382": {
-   "close": 278.0,
-   "date": "20261127",
+   "close": 277.5,
+   "date": "20261130",
    "analysis_price": 318.0,
    "analysis_date": "2026-10-30"
   },
   "3231": {
-   "close": 162.0,
-   "date": "20261127",
+   "close": 167.0,
+   "date": "20261130",
    "analysis_price": 183.5,
    "analysis_date": "2026-10-30"
   },
   "2324": {
-   "close": 26.85,
-   "date": "20261127",
+   "close": 26.95,
+   "date": "20261130",
    "analysis_price": 31.15,
    "analysis_date": "2026-11-11"
   },
   "3017": {
-   "close": 2805.0,
-   "date": "20261127",
+   "close": 3020.0,
+   "date": "20261130",
    "analysis_price": 3095,
    "analysis_date": "2026-10-30"
   },
   "3653": {
-   "close": 4885.0,
-   "date": "20261127",
+   "close": 5210.0,
+   "date": "20261130",
    "analysis_price": 5345,
    "analysis_date": "2026-11-13"
   },
   "6805": {
-   "close": 1620.0,
-   "date": "20261127",
+   "close": 1780.0,
+   "date": "20261130",
    "analysis_price": 2385,
    "analysis_date": "2026-10-30"
   },
   "8046": {
-   "close": 713.0,
-   "date": "20261127",
+   "close": 747.0,
+   "date": "20261130",
    "analysis_price": 977,
    "analysis_date": "2026-11-13"
   },
   "3189": {
-   "close": 528.0,
-   "date": "20261127",
+   "close": 579.0,
+   "date": "20261130",
    "analysis_price": 932,
    "analysis_date": "2026-10-30"
   },
   "4958": {
-   "close": 346.5,
-   "date": "20261127",
+   "close": 381.0,
+   "date": "20261130",
    "analysis_price": 440,
    "analysis_date": "2026-11-13"
   },
   "3481": {
-   "close": 32.55,
-   "date": "20261127",
+   "close": 35.45,
+   "date": "20261130",
    "analysis_price": 42.55,
    "analysis_date": "2026-10-30"
   },
   "2409": {
-   "close": 24.9,
-   "date": "20261127",
+   "close": 26.2,
+   "date": "20261130",
    "analysis_price": 30.65,
    "analysis_date": "2026-10-30"
   },
   "2492": {
-   "close": 208.5,
-   "date": "20261127",
+   "close": 229.0,
+   "date": "20261130",
    "analysis_price": 381,
    "analysis_date": "2026-10-30"
   },
   "3026": {
-   "close": 353.0,
-   "date": "20261127",
+   "close": 388.0,
+   "date": "20261130",
    "analysis_price": 707,
    "analysis_date": "2026-10-30"
   },
   "2618": {
-   "close": 45.45,
-   "date": "20261127",
+   "close": 49.95,
+   "date": "20261130",
    "analysis_price": 42.7,
    "analysis_date": "2026-10-30"
   },
   "2646": {
-   "close": 18.7,
-   "date": "20261127",
+   "close": 18.75,
+   "date": "20261130",
    "analysis_price": 19.75,
    "analysis_date": "2026-10-30"
   },
   "6757": {
-   "close": 51.5,
-   "date": "20261127",
+   "close": 53.0,
+   "date": "20261130",
    "analysis_price": 51.6,
    "analysis_date": "2026-10-30"
   },
   "6488": {
-   "close": 511.0,
-   "date": "20261127",
+   "close": 562.0,
+   "date": "20261130",
    "analysis_price": 635.0,
    "analysis_date": "2026-11-11"
   },
   "6182": {
-   "close": 63.3,
-   "date": "20261127",
+   "close": 69.0,
+   "date": "20261130",
    "analysis_price": 93.9,
    "analysis_date": "2026-10-30"
   },
   "3532": {
-   "close": 182.5,
-   "date": "20261127",
+   "close": 200.5,
+   "date": "20261130",
    "analysis_price": 355.5,
    "analysis_date": "2026-10-30"
   },
   "5483": {
-   "close": 141.5,
-   "date": "20261127",
+   "close": 149.0,
+   "date": "20261130",
    "analysis_price": 174.0,
    "analysis_date": "2026-10-30"
   },
   "2481": {
-   "close": 91.8,
-   "date": "20261127",
+   "close": 98.2,
+   "date": "20261130",
    "analysis_price": 122.5,
    "analysis_date": "2026-11-13"
   },
   "5425": {
-   "close": 66.0,
-   "date": "20261127",
+   "close": 69.9,
+   "date": "20261130",
    "analysis_price": 85.9,
    "analysis_date": "2026-10-30"
   },
   "3675": {
-   "close": 190.5,
-   "date": "20261127",
+   "close": 201.5,
+   "date": "20261130",
    "analysis_price": 266.0,
    "analysis_date": "2026-10-30"
   },
   "8033": {
-   "close": 116.0,
-   "date": "20261127",
+   "close": 117.5,
+   "date": "20261130",
    "analysis_price": 156.5,
    "analysis_date": "2026-10-30"
   },
   "2634": {
-   "close": 48.45,
-   "date": "20261127",
+   "close": 49.05,
+   "date": "20261130",
    "analysis_price": 58.9,
    "analysis_date": "2026-10-30"
   },
   "6781": {
-   "close": 652.0,
-   "date": "20261127",
+   "close": 691.0,
+   "date": "20261130",
    "analysis_price": 759,
    "analysis_date": "2026-11-13"
   },
   "3211": {
-   "close": 185.0,
-   "date": "20261127",
+   "close": 197.5,
+   "date": "20261130",
    "analysis_price": 297.5,
    "analysis_date": "2026-10-30"
   },
   "4931": {
-   "close": 137.0,
-   "date": "20261127",
+   "close": 148.5,
+   "date": "20261130",
    "analysis_price": 194.0,
    "analysis_date": "2026-10-30"
   },
   "2301": {
-   "close": 195.5,
-   "date": "20261127",
+   "close": 210.5,
+   "date": "20261130",
    "analysis_price": 240.5,
    "analysis_date": "2026-10-30"
   },
   "2404": {
-   "close": 928.0,
-   "date": "20261127",
+   "close": 988.0,
+   "date": "20261130",
    "analysis_price": 1075.0,
    "analysis_date": "2026-10-30"
   },
   "6139": {
-   "close": 597.0,
-   "date": "20261127",
+   "close": 625.0,
+   "date": "20261130",
    "analysis_price": 636.0,
    "analysis_date": "2026-10-30"
   },
   "5536": {
-   "close": 617.0,
-   "date": "20261127",
+   "close": 659.0,
+   "date": "20261130",
    "analysis_price": 760,
    "analysis_date": "2026-10-30"
   },
   "6691": {
-   "close": 523.0,
-   "date": "20261127",
+   "close": 556.0,
+   "date": "20261130",
    "analysis_price": 637,
    "analysis_date": "2026-10-30"
   },
   "6196": {
-   "close": 333.5,
-   "date": "20261127",
+   "close": 366.5,
+   "date": "20261130",
    "analysis_price": 536.0,
    "analysis_date": "2026-10-30"
   },
   "SKHY": {
-   "close": 111.13999938964844,
-   "date": "20261125",
+   "close": 119.5,
+   "date": "20261127",
    "analysis_price": 149.21,
    "analysis_date": "2026-10-30"
   },
   "3030": {
-   "close": 214.0,
-   "date": "20261127",
+   "close": 224.0,
+   "date": "20261130",
    "analysis_price": 252.0,
    "analysis_date": "2026-10-30"
   },
   "NVDA": {
-   "close": 149.3000030517578,
-   "date": "20261125",
+   "close": 150.49000549316406,
+   "date": "20261127",
    "analysis_price": 204.64,
    "analysis_date": "2026-10-30"
   },
   "AAPL": {
-   "close": 355.5799865722656,
-   "date": "20261125",
+   "close": 358.5400085449219,
+   "date": "20261127",
    "analysis_price": 338.32,
    "analysis_date": "2026-11-02"
   },
   "GOOG": {
-   "close": 270.9800109863281,
-   "date": "20261125",
+   "close": 272.44000244140625,
+   "date": "20261127",
    "analysis_price": 278.22,
    "analysis_date": "2026-10-30"
   },
   "META": {
-   "close": 609.8900146484375,
-   "date": "20261125",
+   "close": 628.9600219726562,
+   "date": "20261127",
    "analysis_price": 614.99,
    "analysis_date": "2026-10-30"
   },
   "AMZN": {
-   "close": 244.42999267578125,
-   "date": "20261125",
+   "close": 254.1199951171875,
+   "date": "20261127",
    "analysis_price": 240.35,
    "analysis_date": "2026-10-30"
   },
   "MSFT": {
-   "close": 489.92999267578125,
-   "date": "20261125",
+   "close": 492.8500061035156,
+   "date": "20261127",
    "analysis_price": 521.91,
    "analysis_date": "2026-10-30"
   },
   "TSLA": {
-   "close": 380.1400146484375,
-   "date": "20261125",
+   "close": 400.0,
+   "date": "20261127",
    "analysis_price": 399.81,
    "analysis_date": "2026-10-30"
   },
   "2374": {
-   "close": 43.65,
-   "date": "20261127",
+   "close": 46.0,
+   "date": "20261130",
    "analysis_price": 63.2,
    "analysis_date": "2026-10-30"
   }
