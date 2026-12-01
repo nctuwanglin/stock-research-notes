@@ -1,8 +1,6 @@
 {
- "updated": "2026-11-30",
- "errors": [
-  "us_missing:SNDK"
- ],
+ "updated": "2026-12-01",
+ "errors": [],
  "prices": {
   "1519": {
    "close": 532.0,
@@ -77,8 +75,8 @@
    "analysis_date": "2026-11-13"
   },
   "SNDK": {
-   "close": null,
-   "date": "",
+   "close": 85.36000061035156,
+   "date": "20261127",
    "analysis_price": 885.01,
    "analysis_date": "2026-11-13"
   },
