@@ -1,0 +1,41 @@
+name: 研究筆記不給搜尋引擎收錄(新頁面自動補 noindex)
+
+# 新增或改了個股頁就檢查一次;缺 <meta name="robots"> 的頁面自動補上並 commit。
+# 用 GITHUB_TOKEN push 不會再觸發 workflow,不會迴圈。
+on:
+  push:
+    branches: [main]
+    paths: ["*.html"]
+  workflow_dispatch:
+
+concurrency:
+  group: noindex
+  cancel-in-progress: false
+
+jobs:
+  noindex:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Add noindex to pages missing it
+        run: python scripts/ensure_noindex.py
+      - name: Commit and push
+        run: |
+          if git diff --quiet ./*.html; then
+            echo "所有頁面都已有 noindex"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ./*.html
+          git commit -m "auto: 新頁面補上 noindex(不給搜尋引擎收錄)"
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 10
+          done
+          exit 1
