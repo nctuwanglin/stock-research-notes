@@ -48,6 +48,10 @@ jobs:
       - name: Validate dashboard consistency
         run: python scripts/validate_dashboards.py --strict
 
+      # 保險:新頁面若漏了 noindex,這裡補上,隨下面的 commit 一起推。
+      - name: Ensure noindex on all pages
+        run: python scripts/ensure_noindex.py
+
       - name: Check for changes
         id: diff
         run: |
