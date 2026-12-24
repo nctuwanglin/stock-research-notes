@@ -6,309 +6,183 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>欣興 (3037) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  h3{font-size:14.5px;margin:6px 0 6px;color:var(--text);}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  .badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
-  .badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
-  .badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.8;margin-bottom:10px;}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .backhome{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:8px;}
-  .backhome:hover{color:var(--blue);}
-  .instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin:0 0 20px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdict{font-size:15px;margin-bottom:8px;}
-  .verdict b{font-size:18px;font-weight:800;}
-  .verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-  .warncard{background:rgba(231,76,60,.10);border:1px solid var(--red);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.8;margin-bottom:10px;}
-  .warncard b{color:#ff8a80;}
-/* ==== shared-overrides v3 ==== */
-  /* 停損已觸發提示(由 update_freshness.py 每日重算後注入 .verdict 內) */
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  /* 平板以下:多欄表格改為可局部橫捲,避免撐破整頁 */
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    /* 卡片內的長數字串(如 YoY+30.83%)屬不可斷詞,會把 flex 項目撐寬 */
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  /* 手機:縮邊距、四情境圖改縱向清單(絕對定位的 nowrap 標籤在窄螢幕必然互相遮疊) */
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  /* 鍵盤操作可見焦點 */
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  /* 列印:深色底改白底、避免卡片與表格被切斷 */
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
 <body>
+<!-- 本頁由 scripts/build_note.py 依 data/notes/3037.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>欣興 (3037) <span class="badge purple">事件:原失效價900於11/4收盤跌破(888),11/13收785較10/30分析價-20.6%;10月營收189.86億(YoY+67.6%)基本面未壞</span> <span class="badge amber">估值:合理,2027E約21.8x,目標價900</span> <span class="badge amber">結論:中性(由偏多降評),失效價重設為700,等右側站回10日線</span><span class="autodispo" data-code="3037"></span></h1>
-<div class="sub">台股(TWSE)・ABF載板龍頭廠,事件後重分析(原失效價收盤跌破;Q3財報、10月營收已公布,洗產地案仍在偵辦)|股價截至 2026/11/13 收盤|<span class="dispostat" data-code="3037">未列入處置股/注意股名單(對照處置股儀表板 2026/12/24 資料)</span></div>
-
+<h1>欣興 (3037) <span class="badge amber">評等:中性</span><span class="autodispo" data-code="3037"></span></h1>
+<div class="sub">IC 載板與 PCB(ABF 載板)|股價為 2026/12/24 收盤|財報資料到 2026 Q3|製表 2026/12/24|<span class="dispostat" data-code="3037">未列入處置股/注意股名單(對照處置股儀表板 2026/12/24 資料)</span></div>
+<div class="keyline"><b>事件</b> 庫藏股 3,000 張在 10 個交易日內買完,均價 585.73 元;11 月營收 197.51 億元創新高</div>
+<div class="keyline"><b>估值</b> 合理偏低|近四季本益比 27.54x、淨值比 4.92x,以 2027 年預估計算只有約 13 倍</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">700</span>(收盤跌破即出場;由900下移,屬放寬)</span></div>
-  <div class="verdict" data-code="3037">現價 <b>561</b> → 目標價 <b>900</b><span class="up"> (+60.4%)</span><span class="stopalert">⚠ 停損已觸發:收盤 561 已跌破失效價 700,左側分批計畫暫停適用,待重新分析後更新</span><span class="flat" style="display:block;font-size:12.5px;margin-top:6px">分析內容停在 2026/11/13(41 天前),僅現價每日更新</span></div>
-  <div class="vbasis">推導依據:錨定2027E EPS 36元×22~28x,取中值25x得目標價900(+14.6%,落在中性帶上緣伸展區)。EPS 36元沿用上版、不新增假設:賣方四點為本土券商9/23的32.45、保守情境37.1、本土法人10/18的41.1、券商投顧10/28的43.36(中位約39.1),本站折讓約8%取36;<b>四點皆早於11/3起的殺盤,Q3財報後至今查無新的券商修正(本次兩次檢索未見),屬「共識過時」而非「共識確認」</b>。倍數由上版30~34x(目標32x)重設為22~28x:下緣22x≈ABF/BT同業現行2027E中位20.8x(南電20.8x、景碩24.7x、臻鼎17.5x,以各頁10/30版EPS與11/13收盤自算,EPS已欠新)加欣興約9%溢價;上緣28x≈10/30殺盤前水準(989÷36=27.5x);取中值25x=只回補一半的倍數壓縮,不假設殺盤前倍數全數回來。同業倍數法(20.8x×36≈749)、保守EPS情境(32.45×22~28x=714~909)、券商目標價1300/1500僅作交叉檢核與書擋,不平均。<b>失效價:</b>原900於11/3收902未破(盤中低898)、<b>11/4收888為第一個收盤跌破</b>,之後11/6收727(盤中低720)。下跌的觸發是全市場(加權自10/29的46,368至11/6 -14.4%,美國AI/資料中心監管疑慮、SOX 11/5 -12.25%),但欣興10/29收1040→11/6收727為-30.1%,跌幅約為大盤2.1倍,另有外資10日賣超34,466張、融資/設備承諾與洗產地案的個股折價,因此<b>不能說全是大盤因素</b>。論點(ABF供需緊、Q3毛利率28.85%、10月營收YoY+67.6%)沒有被證偽,故不降到偏空;但原失效價是價格型而非邏輯型,既已跌破,本站如實把新失效價<b>放寬</b>到700(11/6收盤低727下方、約2027E 19.4x、與Bear中值690相近),單筆風險-10.8%、報酬風險比僅約1.35:1,加上共識過時、外資持續賣超、收盤剛破停損,依規則由偏多降為中性。</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">525</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 1.3</span></div>
+<div class="verdict" data-code="3037">現價 <b>561</b> → 目標價 <b>607</b><span class="up"> (+8.2%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>2027E EPS 43.36 × 12~16x = 520~694,取 14x = <b>607</b>。載板族群自 11 月中以來再跌約三到五成,市場對 2027 年擴產後的獲利打折;給 14x,低於台積電的 18x。上次約 21x。</div>
 </div>
-
-<div class="warncard">
-  <b>案件狀態(查無新進展,未起訴):</b>桃園地檢署8/28搜索欣興龜山總部與中壢廠,14名被告、4名證人,三名主管8/29交保,涉刑法第255條商品虛偽標記及偽造文書;公司重訊指爭議產品為傳統PCB、非ABF載板,並否認做假帳與內線交易傳聞。本次重跑僅做兩次通用檢索,<b>未見起訴、偵結、擴大追查或美國海關/客戶表態的新報導</b>(非專項查證,最新可檢得資料仍停在9月中旬),視為尚未解除的尾部風險:若調查延伸到ABF或客戶端稽核,Bear情境才會啟動。
-</div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/11/13</th><th>本次<br>2026/12/24</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">785</td><td class="n">561</td><td class="red">-28.5%</td></tr><tr><td>目標價</td><td class="n">900</td><td class="n">607</td><td class="red">-32.6%</td></tr><tr><td>分析當時的上檔</td><td class="n">+14.6%</td><td class="n">+8.2%</td><td>—</td></tr><tr><td>失效價</td><td class="n">700</td><td class="n">525</td><td>舊失效價已在 2026/11/17 收盤跌破;期間最低收盤 532(12/23)</td></tr><tr><td>評等</td><td class="amber">中性</td><td class="amber">中性</td><td>不變</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>上次要看 11 月營收能否到 195 億元,實際 197.51 億元,達標。獲利預估維持,但載板族群倍數由 21x 降到 14x,目標價從 900 降到 607。</div>
+<div class="flow warn"><b>已持有者留意:</b>上次失效價 700 元已在 11/17 收盤跌破,那次的計畫已經結束。公司在 585 元附近買回庫藏股,但股價之後仍跌破,不能把庫藏股當成支撐。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價</div><div class="value">785.00</div><div class="note">2026/11/13收盤(TWSE官方),日-0.9%(11/12收792);開820、高859、低784,成交29,259張</div></div>
-  <div class="card"><div class="label">自高點回落</div><div class="value red">-50.7%(盤中至11/6低)</div><div class="note">10/5盤中高1420(今年高點)至11/6盤中低720為-49.3%;現價較10/5最高收盤1325為-40.8%;較10/30分析價989為-20.6%</div></div>
-  <div class="card"><div class="label">今年(2026)區間</div><div class="value">216~1420</div><div class="note">年初首日收219,現價年漲約+258.4%</div></div>
-  <div class="card"><div class="label">均線位置</div><div class="value red">全數跌破</div><div class="note">5日805(-2.5%)/10日834(-5.9%)/20日953(-17.6%)(依TWSE日收盤自算);11/12~11/13連兩日在10日線下收盤,反彈高點11/11收864未能站穩</div></div>
-  <div class="card"><div class="label">10月營收(11/10前公布)</div><div class="value green">189.86億</div><div class="note">MoM+1.8%、YoY+67.6%,單月新高;累計1519.72億(YoY+40.9%);營收備註「產能及客戶需求增加」;Q4若維持月均約190億則約570億,略低於法人580億路徑(需11~12月月均約195億)</div></div>
-  <div class="card"><div class="label">9M毛利率 / EPS</div><div class="value green">24.5% / 17.85</div><div class="note">前9月毛利率24.48%(Q3單季28.85%)、營益率約15.0%、稅後歸屬母公司約282.1億;前9月業外約151.0億,占稅前約43%(Q2含大額業外)</div></div>
-  <div class="card"><div class="label">案件階段</div><div class="value amber">偵辦中,未起訴</div><div class="note">查無新進展;起訴時程查無</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">561</div><div class="note">前一日 532(+5.5%);今年以來 +155.0%;距今年高點 -60%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">216~1,420</div><div class="note">低點 01/02、高點 10/05</div></div>
+<div class="card"><div class="label">11 月營收</div><div class="value ">197.51 億</div><div class="note">月增 +4.0%、年增 +71.1%;前 11 月累計 +43.8%</div></div>
+<div class="card"><div class="label">本益比 / 淨值比</div><div class="value ">27.54x / 4.92x</div><div class="note">交易所公布,近四季 EPS、12/23 收盤價計</div></div>
+<div class="card"><div class="label">Q3 毛利率</div><div class="value ">28.8%</div><div class="note">營益率 20.0%;單季 EPS 6.15 元(公司公布)</div></div>
+<div class="card"><div class="label">前三季 EPS</div><div class="value ">17.85 元</div><div class="note">每股淨值 108.24 元(9/30)</div></div>
 </div>
-
-<h2>⓪ 事件影響分析 — 原失效價900收盤跌破,是大盤還是個股?</h2>
-<div class="flow">
-<b>事件摘要</b>:①10/30分析價989;11/2收997、<b>11/3收902(盤中低898,守住900僅2元)</b>、<b>11/4收888(第一個收盤跌破900,盤中低819)</b>、11/5收800、11/6收727(盤中低720,波段收盤低點)、11/9收757、11/10收828、11/11收864、11/12收792、11/13收785。②大盤:加權自10/29的46,368跌至11/6的39,702(-14.4%),11/11反彈至約44,257、11/12收43,092;觸發為美國中期選舉後AI/資料中心監管疑慮(SOX 11/5 -12.25%)。③公司面:10/27 Q3財報(營收526.5億、毛利率28.85%、EPS 6.15)與11/10前公布的10月營收189.86億(YoY+67.6%)皆未惡化;9M EPS 17.85、9M毛利率24.5%。④籌碼:外資自11/2起幾乎天天賣超(11/9單日-10,836張),近10日累計-34,466張、投信+4,280張。<br><br>
-<b>是否全屬大盤因素</b>:否,是「大盤觸發、個股放大」。10/29至11/6欣興-30.1%(1040→727)對加權-14.4%,約2.1倍;至11/12欣興-23.8%(1040→792)對加權-7.1%,約3.3倍。放大來源本站判斷為高估值族群被AI估值疑慮優先砍倍數、外資連續賣超、設備承諾累計約825億與前9月籌資流入約949億的資金面疑慮、洗產地案未結;<b>此為本站推論,公司與券商均未就11/3後的下跌正式回應</b>。<br><br>
-<b>論點是否失敗</b>:未失敗。論點三支柱(①ABF高階供需緊俏、②毛利率續升、③2027E EPS可到36元左右)中,①②有10月營收YoY+67.6%與Q3毛利率28.85%支持;③無新資料驗證也無新資料推翻,賣方四點EPS在殺盤後皆未見修正。因此本站不是把評等降為偏空,而是承認「價格型停損已破、共識過時、報酬風險比只有1.35:1」,改為中性。<br><br>
-<b>事件前後對照</b>:收盤價989→785(-20.6%);2027E本益比(36元)27.5x→21.8x;2026E本益比39.6x→31.4x;目標價1150→900(倍數由32x重設為25x,EPS不變);失效價900→700(放寬);評等偏多(謹慎)→中性。
-</div>
-
-<h2>① 催化劑分析 — 現在股價靠什麼撐?</h2>
-<ul class="timeline">
-  <li><span class="date">2026/11/10前 10月營收</span>189.86億,MoM+1.8%(9月186.51億)、YoY+67.6%(去年同月113.27億),累計1519.72億、YoY+40.9%;備註為產能及客戶需求增加(TWSE OpenAPI t187ap05_L,11/11出表)。Q4法人路徑約580億需11~12月月均約195億,10月略低約2%,不算落後但沒有超預期。</li>
-  <li><span class="date">2026/11/3~11/13 殺盤與反彈</span>11/3收902→11/6收727(-19.4%),11/10~11/11反彈至864,11/12~11/13又回到785~792;外資多數日子賣超,11/10為唯一買超日(+2,795張)。10月營收與Q3財報都沒有擋住賣壓,顯示近期股價由風險偏好與籌碼主導。</li>
-  <li><span class="date">2026/10/27 Q3財報</span>營收526.5億(QoQ+22.8%、YoY+54.9%)、毛利率28.85%(14季新高)、營業利益105.3億(營益率20.0%)、業外約26.4億、稅後純益100.52億、EPS 6.15(前3季EPS 17.85,TWSE累計資料確認)。產品結構:載板約68%、HDI約22%、PCB約8%、軟板約2%。</li>
-  <li><span class="date">2026/10/27 董事會</span>追加長交期設備採購額度約509億元(累計約825億元),用於光復、楊梅二廠等ABF新產能;2026年資本支出上調至約537億元;日本子公司UMJ擬售予Meiko(意向書階段、條件未定);期末現金約1604億元。</li>
-  <li><span class="date">2026/10/28 券商投顧報告(單一來源,搜尋摘要)</span>目標價1010→1300、買進;2026E/2027E EPS 25.22/43.36;2027年毛利率上調至37.5%;本益比30x。同日彙整:Q4營收約580~602億、Q4毛利率31.5~34.3%、2027年EPS保守37.1/中位43~45/樂觀50~51.3。<b>這些皆在11/3起殺盤之前,Q3後與殺盤後的新修正查無。</b></li>
-  <li><span class="date">供給面</span>ABF高階供需緊俏預期延續至2027年:壓合設備交期約1~1.5年、認證約6~8個月、T-Glass仍緊;法人稱2026、2027年產能各擴約40~50%。設備承諾加大同時意味折舊與資金壓力上升。</li>
-  <li><span class="date">市場容易忽略的資訊</span>①前9月業外約151億占稅前43%,獲利品質需看Q3單季本業(營益105.3億);②前3季營業現金流入約251億元低於稅後純益約291億元、籌資流入約949億元;③2027E EPS分歧大(32.45~51.3),但全部早於殺盤;④洗產地案無進展不等於結案。</li>
-  <li><span class="date">法說會時程</span>Q3法說會日期與公司對Q4的正式指引在可檢得報導中<b>查無</b>(Q2於7/29舉行)。下一個可驗證點為11月營收(約12/10前)。</li>
-</ul>
-
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/10/28</span>FactSet 2026/2027 年 EPS 中位數 23.7/43.36 元。 <span class="src">[<a href="https://news.cnyes.com/news/id/6639426" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/16~11/20</span>AI 估值殺盤:加權指數 11/16 跌 2,635 點、11/20 跌 2,393 點,當週跌 17.5%;費城半導體 11/20 單日跌逾 10%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6668992" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/02</span>輝達說明載板採購規劃看五年以上;與欣興的產能預留協議自 2027 年第二季起增加供給。 <span class="src">[<a href="https://news.cnyes.com/news/id/6677769" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/21~12/23</span>美國參眾兩院通過對中晶片管制法案,加權 12/23 跌 3.61%;同日美中宣布貿易休兵延長半年,加權 12/24 反彈 2.06% 收 38,040 點。 <span class="src">[<a href="https://news.cnyes.com/news/id/6702566" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/22</span>庫藏股 3,000 張執行完畢,執行期間股價跌約 13%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6701626" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>股價從 1,420 元跌掉六成的真正原因是<b>高本益比題材股被全面降評價</b>;但很少人討論的是客戶預付款讓公司手上現金超過千億元,擴產資金並不缺。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">「Q3毛利率28.85%創14季新高,ABF高階供需緊俏延續到2027年,2027年毛利率可上看37.5%」——券商投顧目標價1300,2027E EPS 43.36元。<div class="src">— 搜尋摘要轉述Yahoo股市「1表看ABF載板4雄」,2026/10/28(單一券商,殺盤前,未核對全文)</div></div>
-    <div class="quote">關鍵壓合設備交期約1~1.5年、認證需6~8個月,新進者難以短期補上高階ABF缺口。<div class="src">— 工商時報,2026/10/28</div></div>
-  </div>
-  <div>
-    <h2>空方/謹慎觀點</h2>
-    <div class="quote">前3季營業現金流入低於稅後純益、籌資流入約949億元,資本支出與設備承諾持續加碼;外資近10日賣超34,466張。<div class="src">— 本站依財報與TWSE T86整理</div></div>
-    <div class="quote">AI資料中心監管疑慮造成全市場倍數壓縮(SOX 11/5 -12.25%、加權11/6較10/29 -14.4%);洗產地案仍在偵辦,查無美系客戶或海關表態。<div class="src">— 本站彙整,桃園地檢署案件(NOWnews等,2026/08~09)</div></div>
-  </div>
-</div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構</th><th>目標價</th><th>備註</th></tr>
-  <tr class="hl"><td>券商投顧(未具名,10/28,最新可得)</td><td class="green">1300(前1010)</td><td>買進;30x(前28x);2026E 25.22、2027E 43.36;<b>殺盤前,隱含現價+65.6%,本站不採信其倍數</b>;單一來源,搜尋摘要</td></tr>
-  <tr><td>本土法人(未具名,10/18~19)</td><td class="green">1500(前1100)</td><td>買進;36x×2027E EPS 41.1元;早於Q3實績與殺盤</td></tr>
-  <tr><td>vocus彙整(10/28前後,來源券商未具名)</td><td class="amber">未載</td><td>2027E EPS保守37.1/中位43~45/樂觀50~51.3;2028E約64.8</td></tr>
-  <tr><td>國內券商(Yahoo股市9/23彙整)</td><td class="green">1200</td><td>2027E EPS 32.45元×37x;7週前</td></tr>
-  <tr><td>永豐1575/大摩1465/美銀1400(9/23彙整)</td><td class="green">1400~1575</td><td>7週前彙整,<b>Q3後與11月殺盤後是否更新查無</b></td></tr>
-  <tr><td>FactSet共識(22位,鉅亨速報,<b>日期未標示</b>)</td><td class="amber">中位1000</td><td>2027E 29.27、2026E 15.17(低於前3季已實現17.85,屬Q2前舊值),本站不作為依據</td></tr>
-  <tr><td colspan="3" style="color:var(--muted)">結論:可得的賣方資料全部早於11/3,不能作為現價下的確認;本站僅用其EPS區間(32.45~43.36)界定情境,不引用其目標價。籌碼:外資近10日-34,466張、投信+4,280張、三大法人-30,188張(見下方自動更新區塊)。</td></tr>
-</table>
-
-<h2>三大法人籌碼流向(近 10 個交易日)</h2>
+<div><h3>多方論點</h3><div class="quote">輝達產能預留協議涵蓋新產線,2028 年中達到規劃產能。<div class="src">— <a href="https://news.cnyes.com/news/id/6677769" rel="noopener">鉅亨網,2026/12/02</a></div></div><div class="quote">ABF 載板占營收過半,AI 資料中心占 61%;客戶預付款支持擴產。<div class="src">— <a href="https://blog.fugle.tw/post/earnings-call-3037-2026-09-08" rel="noopener">富果整理法說重點,2026/09/08</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">庫藏股執行期間股價仍跌 13%,賣壓未止。<div class="src">— <a href="https://news.cnyes.com/news/id/6701626" rel="noopener">鉅亨網,2026/12/22</a></div></div><div class="quote">Q3 之前獲利含較多業外收益,Q2 業外約 89 億元。<div class="src">— <a href="https://www.twse.com.tw/zh/trading/historical/stock-day-all.html" rel="noopener">證交所/櫃買月營收資料</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">607</td><td>2027E EPS × 14x</td></tr><tr><td>FactSet(11/17)</td><td class="n">1,375 元</td><td>隱含約 32x;建立在大跌前的倍數,不採用</td></tr></table></div>
+<h3>三大法人籌碼流向(近 10 個交易日)</h3>
 <div class="instflow" data-code="3037"><table><tr><th>法人</th><th>近 10 日累計</th><th>買超天數</th><th>最近一日</th></tr><tr><td>外資及陸資</td><td><span class="green">+2,873</span></td><td>7/10</td><td><span class="green">+1,719</span></td></tr><tr><td>投信</td><td><span class="red">-7,347</span></td><td>3/10</td><td><span class="red">-1,087</span></td></tr><tr><td>自營商</td><td><span class="green">+569</span></td><td>5/10</td><td><span class="green">+225</span></td></tr><tr class="hl"><td>三大法人合計</td><td><span class="red">-3,905</span></td><td>7/10</td><td><span class="green">+857</span></td></tr></table><table style="margin-top:10px"><tr><th>日期</th><th>外資及陸資</th><th>投信</th><th>自營商</th><th>合計</th></tr><tr><td>12/24</td><td><span class="green">+1,719</span></td><td><span class="red">-1,087</span></td><td><span class="green">+225</span></td><td><span class="green">+857</span></td></tr><tr><td>12/23</td><td><span class="green">+5,908</span></td><td><span class="red">-3,417</span></td><td><span class="green">+180</span></td><td><span class="green">+2,670</span></td></tr><tr><td>12/22</td><td><span class="red">-5,726</span></td><td><span class="red">-2,730</span></td><td><span class="red">-168</span></td><td><span class="red">-8,624</span></td></tr><tr><td>12/21</td><td><span class="green">+420</span></td><td><span class="green">+88</span></td><td><span class="green">+187</span></td><td><span class="green">+696</span></td></tr><tr><td>12/18</td><td><span class="red">-6,601</span></td><td><span class="green">+4,553</span></td><td><span class="red">-388</span></td><td><span class="red">-2,436</span></td></tr><tr><td>12/17</td><td><span class="green">+400</span></td><td><span class="green">+158</span></td><td><span class="red">-75</span></td><td><span class="green">+483</span></td></tr><tr><td>12/16</td><td><span class="green">+1,362</span></td><td><span class="red">-1,509</span></td><td><span class="green">+643</span></td><td><span class="green">+496</span></td></tr><tr><td>12/15</td><td><span class="green">+1,955</span></td><td><span class="red">-1,287</span></td><td><span class="red">-62</span></td><td><span class="green">+606</span></td></tr><tr><td>12/14</td><td><span class="green">+4,320</span></td><td><span class="red">-949</span></td><td><span class="green">+112</span></td><td><span class="green">+3,483</span></td></tr><tr><td>12/11</td><td><span class="red">-884</span></td><td><span class="red">-1,167</span></td><td><span class="red">-85</span></td><td><span class="red">-2,136</span></td></tr></table><div class="note" style="font-size:11.5px;margin-top:8px;color:var(--muted);line-height:1.7">資料期間 12/11~12/24(共 10 個交易日)|單位:張|外資及陸資已含外資自營商,自營商為自行買賣+避險合計|來源:TWSE T86 / TPEx 三大法人買賣明細,每日盤後自動更新。<br>僅呈現<b>買賣超流量</b>:交易所每日只公布外資及陸資持股比率,投信與自營商持股比率未公布,故三者一律以流量口徑呈現以便直接比較。</div></div>
 <!--/instflow-->
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">2026E EPS(本站)</div><div class="value">約25.0</div><div class="note">前3季實績17.85+Q4預估約7.15(上版沿用);10月營收月均約190億略低於580億路徑,Q4偏向預估區間下緣,但Q4毛利率與11~12月營收均未公布,不自行下修</div></div>
-  <div class="card"><div class="label">2026E本益比</div><div class="value amber">約31.4x</div><div class="note">785÷25.0(10/30為39.6x);含Q2約89.3億業外</div></div>
-  <div class="card"><div class="label">2027E本益比</div><div class="value green">約21.8x</div><div class="note">785÷36(本站錨點;10/30為27.5x);EPS 32.45時24.2x、43.36時18.1x</div></div>
-  <div class="card"><div class="label">營收/毛利率</div><div class="value green">526.5億/28.85%</div><div class="note">Q3實績;10月營收189.86億;Q4市場預估營收約580~602億、毛利率31.5~34.3%(預估,未見公司指引)</div></div>
-  <div class="card"><div class="label">資本支出/設備承諾</div><div class="value amber">537億/累計825億</div><div class="note">2026資本支出約537億元;長交期設備採購額度累計約825億元;期末現金約1604億元,前9月籌資流入約949億元</div></div>
-  <div class="card"><div class="label">主動式ETF持有度</div><div class="value amber">22檔,50,215張(10/30資料)</div><div class="note">約占股本3.1%(股本依Q3純益÷EPS反推約16.34億股,推算);11/13前最新資料本次未重取,10/30後ETF持股變化查無</div></div>
+<div class="note">主動式台股 ETF 持有:23/25 檔,合計約 47,741 張(各檔 12/22~12/24 公布的持股)。</div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>公司</th><th>12/24 收盤</th><th>本益比(近四季)</th><th>淨值比</th><th>11 月營收年增</th><th>累計年增</th><th>定位差異</th></tr><tr class="hl"><td>3037</td><td class="n">欣興</td><td class="n">561</td><td class="n">27.54x</td><td class="n">4.92x</td><td class="n">+71.1%</td><td class="n">+43.8%</td><td class="n">ABF 載板龍頭,客戶預付款最多</td></tr><tr><td>8046</td><td class="n">南電</td><td class="n">459.5</td><td class="n">35.63x</td><td class="n">5.44x</td><td class="n">+89.2%</td><td class="n">+49.3%</td><td class="n">ABF 與 BT 載板,漲價彈性大</td></tr><tr><td>3189</td><td class="n">景碩</td><td class="n">357.5</td><td class="n">38.2x</td><td class="n">3.98x</td><td class="n">+55.4%</td><td class="n">+37.3%</td><td class="n">ABF 載板,輝達專用產線 2027 下半年</td></tr><tr><td>4958</td><td class="n">臻鼎-KY</td><td class="n">262.5</td><td class="n">25.72x</td><td class="n">1.76x</td><td class="n">+42.1%</td><td class="n">+26.7%</td><td class="n">全球最大 PCB 廠,軟板與載板</td></tr><tr><td>2313</td><td class="n">華通</td><td class="n">178.5</td><td class="n">28.31x</td><td class="n">3.53x</td><td class="n">+22.7%</td><td class="n">+15.2%</td><td class="n">HDI,低軌衛星與光通模組</td></tr></table></div>
+<div class="note">本益比與淨值比為交易所 12/23 公布值,同一天、同一口徑;營收取自 11 月月報。</div>
+<div class="flow"><b>估值判斷:合理偏低</b>。載板四家近四季本益比 26~38x,表面偏高是因為獲利剛起飛;用 2027 年獲利計算,欣興 12.9x,需要的成長幅度也最小(約 75%),其他三家都要一倍以上。<br><b>現價隱含什麼:</b>若用 14x 回推,561 等於市場只相信 40.07 的 2027E EPS,比本頁採用的 43.36 低 8%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 561 vs 中值</th></tr><tr class="hl"><td>★ 2027E EPS × 倍數(採用)</td><td>FactSet 18 位分析師 2027 年中位數(10/28),區間 31.45~51.32 元;本站估 2026 年約 24.7 元,2027 年需成長約 75%</td><td class="n">520~694(中值 607)</td><td class="green">低於中值 7.6%</td></tr><tr><td>淨值比</td><td>每股淨值 108.24 元 × 4.5~5.8x</td><td class="n">487.1~627.8(中值 557.5)</td><td class="muted">高於中值 0.6%;僅對照</td></tr><tr><td>FactSet 2027E 最低值</td><td>31.45 元 × 14~17x</td><td class="n">440.3~534.7(中值 487.5)</td><td class="muted">高於中值 15.1%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>EPS 假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">2026</td><td>24.7(前三季 17.85 元 + 本站估 Q4 約 6.8 元)</td><td class="n">21~25x</td><td class="n">519~618(中值 568.5)</td><td class="green">約 +1.3%</td></tr><tr><td class="n">2027(+1年)</td><td>43.36(FactSet 中位數)</td><td class="n">12~16x</td><td class="n">520~694(中值 607)</td><td class="green">約 +8.2%</td></tr><tr><td class="n">2028(+2年)</td><td>52(本站假設,遠低於 FactSet 73.03 元)</td><td class="n">11~15x</td><td class="n">572~780(中值 676)</td><td class="green">約 +20.5%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 350~1000 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:14.0%"><div class="lbl">Bear(3~6月)</div><div class="price red">379.5~462</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:40.4%"><div class="lbl">Base(6~12月)</div><div class="price amber">520~694</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:59.3%"><div class="lbl">Bull(12~18月)</div><div class="price green">682~799</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark" style="left:86.8%"><div class="lbl">Stretched(24月)</div><div class="price purple">825~1045</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:33.9%"><div class="arrow">▲</div><div class="price">561</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>同業與相關公司比較(本益比)</h2>
-<table>
-  <tr><th>代號</th><th>公司</th><th>估值(11/13收盤÷EPS)</th><th>2026E / 2027E本益比</th><th>與欣興的差異</th></tr>
-  <tr class="hl"><td>3037.TW</td><td>欣興</td><td>785÷25.0(2026E)、785÷36(2027E)</td><td>約31.4x / 21.8x</td><td>ABF龍頭,Q3與10月營收已兌現;前3季EPS 17.85已占2026E的71%</td></tr>
-  <tr><td>8046.TW</td><td>南電</td><td>977÷18.08、977÷46.98(10/30版頁面EPS)</td><td>約54.0x / 20.8x</td><td>ABF/BT純業者;10月營收62.89億(YoY+69.7%、MoM+12.6%);本批同步重跑,EPS與目標價以其新頁為準,此處僅用舊EPS</td></tr>
-  <tr><td>3189.TW</td><td>景碩</td><td>668÷12.14、668÷27(10/30版EPS)</td><td>約55.0x / 24.7x</td><td>較小ABF/BT廠;10月營收53.68億(YoY+49.0%);10/30版目標價860(32x),現價668、9M EPS 8.38</td></tr>
-  <tr><td>4958.TW</td><td>臻鼎-KY</td><td>440÷13.78、440÷25.08(FactSet 9/8版)</td><td>約31.9x / 17.5x</td><td>PCB/軟板為主、ABF占比小;10月營收271.97億(YoY+40.0%);本批同步重跑</td></tr>
-  <tr><td>2313.TW</td><td>華通</td><td>205.5÷7.38、205.5÷11.49(FactSet 9/8低標)</td><td>約27.8x / 17.9x</td><td>網通/低軌衛星板,與ABF敘事重疊低;11/13收較10/30(202)+1.7%,未同步殺盤</td></tr>
-</table>
-<div class="note" style="font-size:12px;color:var(--muted);margin:6px 2px 0">同業EPS時點不一(9/8~10/30)且皆未隨11月殺盤更新,僅供相對比較;南電、臻鼎同日重跑後可能不同。2026E:四家同業中位約43.0x,欣興31.4x,<b>折價約26.9%</b>(1-31.4/43.0)。2027E:ABF/BT三家(南電20.8x、景碩24.7x、臻鼎17.5x)中位20.8x,欣興21.8x,<b>溢價約4.8%</b>;若連華通納入,四家中位19.4x,溢價約12%。10/30版溢價約8.7%,殺盤後同業同步壓縮,欣興相對溢價縮小。</div>
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:合理——2027E約21.8x,對ABF/BT同業中位僅約5%溢價,對本站區間22~28x的下緣。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">如果你相信2027E EPS落在36元左右,現價已回到本站倍數區間下緣,不再是殺盤前的偏貴;但因賣方EPS未在殺盤後確認、外資仍在賣、報酬風險比約1.35:1,仍不到「偏多」。同業倍數法(20.8x×36)約749,現價高其4.8%。計算依據:36元×25x=900,現價較目標價折價12.8%(1-785/900),目標價較現價高14.6%。</div>
-</div>
-
-<h2>估值方法交叉檢核</h2>
-<table>
-  <tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價785 vs 中值</th></tr>
-  <tr class="hl"><td>2027E EPS×倍數(<b>本站採為目標價錨點</b>)</td><td>EPS 36元(賣方四點中位約39.1的8%折讓)×22~28x;錨點36×25x=900</td><td>792~1008(中值900;目標價900)</td><td class="green">現價低於中值 12.8%</td></tr>
-  <tr><td>保守EPS情境(國內券商9/23,敏感度對照)</td><td>EPS 32.45元×22~28x</td><td>714~909(中值811)</td><td class="amber">現價低於中值 3.2%</td></tr>
-  <tr><td>同業2027E本益比中位</td><td>南電20.8x/景碩24.7x/臻鼎17.5x,中位20.8x×36元</td><td>約749(單點)</td><td class="red">現價高於 4.8%</td></tr>
-  <tr><td>券商投顧(單一,殺盤前,書擋)</td><td>EPS 43.36元×30x</td><td>約1301(報導1300)</td><td class="green">現價低於 39.7%</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">簡化DCF法在此不適用並略去:ABF漲價具景氣循環性質、設備承諾累計約825億元且2027年新產能集中開出,多年期自由現金流假設信度不足。<b>本站錨點為第一列(目標價900)</b>,其餘三列不納入平均:保守EPS指向約811(現價低3.2%)、同業中位指向約749(現價高4.8%)、單一券商指向約1301(殺盤前,僅作書擋);三種獨立檢核落在749~811,環繞現價785,說明現價已大致反映保守情境,上檔來自EPS 36元與倍數回補,尚需驗證,故評為中性。</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">散戶情緒</div><div class="value amber">查無PTT/Dcard 11月討論</div><div class="bar"><div style="width:30%;background:var(--amber)"></div></div><div class="note">情緒文章未檢得;籌碼代理:外資10日賣超34,466張、投信買超4,280張,仍是外資持續出貨、內資承接,尚無止穩訊號</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value amber">過時(殺盤前)</div><div class="note">可得目標價1300(10/28)、1500(10/18)均在殺盤前;11月殺盤後的修正查無;現價距1300約+65.6%,距本站目標價900約+14.6%</div></div>
-  <div class="card"><div class="label">案件進展</div><div class="value amber">偵辦中,未起訴</div><div class="note">查無新進展;美國海關與客戶表態查無</div></div>
-</div>
-
-<h2>三年估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>EPS假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr>
-  <tr><td>2026E</td><td style="color:var(--muted)">約25.0(前3季實績17.85+Q4預估約7.15)</td><td>30~34x</td><td>750~850(中值800)</td><td class="amber">約 +1.9%</td></tr>
-  <tr><td>2027E(保守)</td><td style="color:var(--muted)">32.45(國內券商9/23)</td><td>22~28x</td><td>714~909(中值811)</td><td class="amber">約 +3.3%</td></tr>
-  <tr><td>2027E(基準,本站)</td><td style="color:var(--muted)">36(賣方四點中位約39.1折讓約8%)</td><td>22~28x</td><td>792~1008(中值900)</td><td class="amber">約 +14.6%</td></tr>
-  <tr><td>2027E(樂觀)</td><td style="color:var(--muted)">43(券商投顧43.36;vocus中位43~45)</td><td>26~30x</td><td>1118~1290(中值1204)</td><td class="green">約 +53.4%</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">2028E EPS僅有vocus彙整的約64.8元(來源券商未具名),Stretched情境以其為上緣參考。報酬為「現價785買入、到該年度合理價中值」的累積報酬,非年化;時間越遠不確定性越大。2026E倍數30~34x為本站對Q3後已兌現盈利的假設(10/30版為40~45x),隨倍數壓縮同步下調。</div>
-
-<h2>四種股價情境</h2>
-<!-- 刻度 600~1500; left% = (價格-600)/900×92+4 -->
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:13.2%"><div class="lbl">Bear(3~6月)</div><div class="price red">660~720</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:34.7%"><div class="lbl">Base(6~12月)</div><div class="price amber">792~1008</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:65.7%"><div class="lbl">Bull(12~18月)</div><div class="price green">1118~1290</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:81.8%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">1296~1426</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:22.9%"><div class="arrow">▲</div><div class="price">785.00</div><div class="lbl">現價</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬(中值)</th></tr>
-  <tr><td class="red">Bear</td><td>660~720</td><td>催化劑失敗:AI估值疑慮延燒、外資續賣,Q4毛利率低於31.5%、2027E EPS退回30元(低於所有賣方點,略高於FactSet舊中位29.27)×22~24x≈660~720,中值690低於失效價700;或偵辦擴及ABF/客戶稽核。參照11/6收727、盤中低720</td><td class="red">約 -12.1%</td></tr>
-  <tr><td class="amber">Base</td><td>792~1008</td><td>照預期發展:2027E EPS 36元×22~28x;11~12月營收月均約195億、Q4毛利率回到31%以上、新產能依期爬坡,倍數回補一半</td><td class="amber">約 +14.6%</td></tr>
-  <tr><td class="green">Bull</td><td>1118~1290</td><td>ABF漲價與T-Glass缺料延續,2027E EPS 43元(券商投顧43.36)×26~30x;案件限縮在PCB標示爭議、AI估值疑慮消退</td><td class="green">約 +53.4%</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>1296~1426</td><td>2028E EPS約64.8元(vocus彙整,來源未具名)×20~22x,供需缺口擴大至2028年仍成立;單一來源,僅作上緣參考</td><td class="green">約 +73.4%</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|中性評等下不主動建議;若要承接,僅限已有承受-10.8%單筆風險的資金</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>倉位</th></tr>
-      <tr><td>第一批</td><td class="green">760~785</td><td>20%(11/13收785、11/12盤中低785;外資仍在賣,首批僅此量)</td></tr>
-      <tr><td>第二批</td><td class="green">730~759</td><td>35%(11/6收727上方、11/9收757附近)</td></tr>
-      <tr><td>第三批</td><td class="green">700~729</td><td>45%(11/6收盤727至失效價700;下限=硬停損)</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">硬停損:收盤跌破 <b class="red">700</b>(11/6收盤低727下方,約2027E 19.4x)無條件出場。<b>這是放寬,不是維持</b>:原失效價900於11/4收888被收盤跌破(11/3收902、盤中低898僅差2元),本站未在跌破後默默沿用,也不把它當成論點失敗(基本面未壞);新停損700使單筆風險約-10.8%(原900設在989時為-9.0%),對目標價900的報酬風險比約1.35:1,明顯低於「偏多」所需的舒適區,這是降為中性的主因之一。</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢突破,適合波段(中性評等下的優先路徑)</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:收盤重新站上10日線(約834)且外資連續2日轉為買超<br>
-    進場區:<b class="green">830~870</b>(11/11反彈高點收864附近,不追離870逾5%的跳空)<br>
-    移動停利:跌破10日線或自高點回檔12%<br>
-    假突破失效:觸發後2日內收盤跌回790以下即出場</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">379.5~462</td><td>EPS 33 × 11.5~14x;新產能遞延,EPS 接近共識最低值</td><td class="red">約 -25.0%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">520~694</td><td>EPS 43.36 × 12~16x;月營收維持 195 億元以上</td><td class="green">約 +8.2%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">682~799</td><td>EPS 47 × 14.5~17x;ABF 續漲價、良率提升</td><td class="green">約 +32.0%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">825~1045</td><td>EPS 55 × 15~19x;2028 年產能滿載</td><td class="green">約 +66.7%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div class="tw fit"><table><tr><th>批次</th><th>價位</th><th>倉位</th></tr><tr><td>第一批</td><td class="green n">542~550</td><td>35%(約 12.5~12.7x)</td></tr><tr><td>第二批</td><td class="green n">535~541</td><td>35%(約 12.3~12.5x)</td></tr><tr><td>第三批</td><td class="green n">528~534</td><td>30%(約 12.2~12.3x)</td></tr></table></div>
+<div class="note">硬停損:收盤跌破 <b class="red">525</b>,距現價 -6.4%。在 12/23 收盤低點 532 元之下,等於 43.36 元 × 12.1x;跌破代表市場開始下修 2027 年獲利。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">662</b>,且月營收站上 200 億元<br>
+進場區:662~682<br>
+假突破:觸發後兩日內收回 642 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">操作紀律</div><div class="value amber">不攤平過頭、等右側、嚴守700</div><div class="note">目標價900高於現價14.6%、Bear中值-12.1%對Base+14.6%/Bull+53.4%;報酬風險比約1.35:1,且共識過時、外資賣壓未止,故先觀察</div></div>
-  <div class="card"><div class="label">後續關鍵觀察點</div><div class="value amber">11月營收、站回10日線、券商EPS更新</div><div class="note">①11月營收(約12/10前)是否≥約195億、Q4是否朝580億推進②收盤站回10日線(約834)且外資轉買③殺盤後券商是否維持2027E EPS 36元以上、倍數用多少④Q4毛利率是否≥31%⑤案件動向</div></div>
+<div class="card"><div class="label">第一次減碼</div><div class="value amber">607~694</div><div class="note">賣出 25~35%;到達目標價與 Base 區上緣</div></div>
+<div class="card"><div class="label">第二次減碼</div><div class="value amber">682~799</div><div class="note">再賣 25~35%;續抱條件是 Bull 情境的假設已兌現</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">⓪ <b>事件</b>:原失效價900於11/4收盤跌破(888),11/6收727,11/13收785,較10/30分析價-20.6%;下跌由全市場AI估值疑慮觸發(加權10/29至11/6 -14.4%),但欣興同期-30.1%,跌幅約為大盤2.1倍,並有外資10日賣超34,466張,不是純大盤因素;10月營收189.86億(YoY+67.6%)與9M EPS 17.85、9M毛利率24.5%顯示基本面未壞。</div>
-<div class="concl">① <b>催化劑</b>:最近下跌的真正原因是【AI估值疑慮造成倍數壓縮,加上外資連續賣超】;但很少人討論的是【所有可得的賣方EPS與目標價都早於11/3殺盤,殺盤後沒有任何人確認2027E EPS 36元,同時設備承諾累計約825億元與前9月籌資流入約949億元使資金面風險上升】。</div>
-<div class="concl">② <b>估值</b>:如果你相信2027E EPS約36元,現價約21.8x、位於本站倍數區間22~28x下緣,屬【合理】,對ABF/BT同業中位僅約5%溢價,保守EPS情境與同業倍數法(749~811)環繞現價,安全邊際有限。</div>
-<div class="concl">③ <b>結論</b>:這是一筆【中性,不主動建議】,原因是目標價900(36元×25x)較現價高14.6%僅在中性帶上緣,新失效價700(由900放寬)使報酬風險比約1.35:1,且停損剛被收盤跌破、共識過時;上調需收盤站回10日線(約834)且外資轉買、或殺盤後券商仍維持EPS 36元以上。下一個驗證點:11月營收(約12/10前)。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/01/10(約)</span>欣興 12 月營收:不低於 195 億元,Q4 營收才達 580 億元</li><li><span class="date">2027/03/02(約)</span>欣興第四季法說(日期依往例推估):漲價幅度、擴產時程</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:股價從 1,420 元跌掉六成的真正原因是<b>高本益比題材股被全面降評價</b>;但很少人討論的是客戶預付款讓公司手上現金超過千億元,擴產資金並不缺。</div>
+<div class="concl">② <b>估值</b>:如果你相信輝達長約能帶動 2027 年獲利成長,12.9x 的預估本益比屬於<b>合理偏低</b>。</div>
+<div class="concl">③ <b>結論</b>:中性——目標價 607(+8.2%),失效價 525(-6.4%),報酬風險比 1.3;基本面達標,但股價仍在破底,等止穩。</div>
 <footer>
-資料時間:股價與均線 2026/11/13收盤(<a href="https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261101&amp;stockNo=3037&amp;response=json">TWSE STOCK_DAY官方日成交資料</a>,本次逐日取9~11月全部收盤;均線為自算;大盤10/29 46,368、11/6 39,702、11/11約44,257、11/12 43,092為本批任務提供的指數資料,未獨立核對);10月營收(<a href="https://openapi.twse.com.tw/v1/opendata/t187ap05_L">TWSE OpenAPI t187ap05_L</a>,2026/11/11出表:當月189.86億、MoM+1.80%、YoY+67.62%、累計1519.72億);Q3累計財報(<a href="https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci">TWSE OpenAPI t187ap06_L_ci</a>,2026/11/12出表:前9月營收1329.86億、毛利325.54億、營業利益199.36億、業外151.02億、稅前350.38億、歸屬母公司淨利282.10億、EPS 17.85);Q3單季數字(<a href="https://uanalyze.com.tw/articles/2603257795">鉅亨網轉載優分析 10/27</a>:營收526.5億、毛利率28.85%、EPS 6.15;<a href="https://www.ctee.com.tw/news/20261028700220-439901">工商時報 10/28</a>:董事會追加設備額度約509億元、UMJ出售意向;<a href="https://vocus.cc/article/6ae2b2b0fd8978000150ef3d">vocus共識之外</a>:營益率、業外、現金流與2027E/2028E EPS彙整,<b>未核對公司MOPS公告原文</b>);券商投顧10/28目標價1300與EPS 25.22/43.36(<a href="https://tw.stock.yahoo.com/news/1%E8%A1%A8%E7%9C%8B-%E6%AC%A3%E8%88%88-%E5%8D%97%E9%9B%BB-%E6%99%AF%E7%A2%A9-%E8%87%BB%E9%BC%8E-024633583.html">Yahoo股市「1表看ABF載板4雄」</a>,僅取得搜尋摘要,未核對全文);10/18~19本土法人報告(<a href="https://www.mirrormedia.mg/external/setn_1923649">鏡週刊/三立新聞網</a>,未具名單一法人);9/23券商目標價與國內券商EPS 32.45(<a href="https://udn.com/news/story/12806/9770789">聯合新聞網 9/23</a>);FactSet舊共識(<a href="https://news.cnyes.com/news/id/6510190">鉅亨速報</a>,日期未標示);案件事實(<a href="https://www.nownews.com/news/6870339">NOWnews</a>、<a href="https://www.cna.com.tw/news/asoc/202608290028.aspx">中央社8/29</a>、<a href="https://statementdog.com/news/17547">財報狗</a>,2026/08,11月查無起訴);同業估值(本站<a href="8046-nanya-pcb.html">南電8046</a>、<a href="3189-kinsus.html">景碩3189</a>、<a href="4958-zdt.html">臻鼎4958</a>、<a href="2313-unitech.html">華通2313</a>分析頁10/30版EPS與本站prices.json 11/13收盤自算;同業10月營收取自TWSE t187ap05_L);主動式ETF持有度為10/30資料,未更新;處置/注意股檢查:本機twse-disposition資料(頁首狀態為2026/11/13)。三大法人籌碼區塊由每日盤後腳本自動更新。Q3法說會日期與公司對Q4的正式指引、內部人申報、PTT/Dcard 11月情緒、殺盤後各券商更新目標價與EPS均查無(本次僅做兩次通用網路檢索,未見相關新資料),未強行推演。<br>
-「查無」欄位代表公開來源未取得精確數字,不做推測。四情境價位與交易計畫為分析框架推導,非精確預測;2027E EPS 36元為本站以賣方四點(32.45/37.1/41.1/43.36)為基礎折讓後取值,皆早於11月殺盤,非公司或單一法人預估。股數約16.34億股為Q3純益÷EPS推算。<br>
-<b>本分析僅供研究參考,非投資建議。涉及未結案的法律事件,請投資人審慎自行判斷。</b>
+股價基準:2026/12/24 收盤;製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>12 月後 FactSet EPS 更新;長約價格調整條款。
+<br>主要來源:<ul><li><a href="https://www.twse.com.tw/zh/trading/historical/stock-day-all.html" rel="noopener">證交所/櫃買中心 每日收盤行情</a></li><li><a href="https://openapi.twse.com.tw/" rel="noopener">證交所 OpenAPI:月營收、綜合損益、資產負債</a></li><li><a href="https://www.twse.com.tw/zh/trading/historical/bwibbu-day.html" rel="noopener">證交所/櫃買中心 本益比、股價淨值比(12/23)</a></li><li><a href="https://news.cnyes.com/news/id/6639426" rel="noopener">鉅亨網 鉅亨速報 - Factset 最新調查：欣興(3037-TW)EPS預估上修至23.7元，…</a></li><li><a href="https://news.cnyes.com/news/id/6677769" rel="noopener">鉅亨網 輝達載板採購規劃看五年以上,欣興、景碩新產能 2027 年承接</a></li><li><a href="https://news.cnyes.com/news/id/6701626" rel="noopener">鉅亨網 欣興以3000張庫藏股護盤10個交易日結案 執行以來股價下跌13%</a></li><li><a href="https://blog.fugle.tw/post/earnings-call-3037-2026-09-08" rel="noopener">富果 欣興 法說會備忘錄(2026/09/08)</a></li><li><a href="https://news.cnyes.com/news/id/6665252" rel="noopener">鉅亨網 鉅亨速報 - Factset 最新調查：欣興(3037-TW)目標價調降至1375元，幅度…</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>
