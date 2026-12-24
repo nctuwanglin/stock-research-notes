@@ -1,0 +1,26 @@
+name: 內容一致性檢查
+
+# 手動改頁面或重新分析後推上來時,立刻檢查;每日排程另外在 update.yml 內檢查。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -q
+      - name: Validate pages, index, registry
+        run: python scripts/validate_dashboards.py --strict
+      - name: Pages match note data
+        run: python scripts/build_note.py --check

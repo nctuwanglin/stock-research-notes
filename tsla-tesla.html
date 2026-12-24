@@ -4,298 +4,180 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>特斯拉 Tesla (TSLA) 股票分析儀表板</title>
+<title>特斯拉 (TSLA) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  .badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
-  .badge.rate{border:1px solid currentColor;}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .backhome{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:8px;}
-  .backhome:hover{color:var(--blue);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin:0 0 20px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdict{font-size:15px;margin-bottom:8px;}
-  .verdict b{font-size:18px;font-weight:800;}
-  .verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-/* ==== shared-overrides v3 ==== */
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
 <body>
-
+<!-- 本頁由 scripts/build_note.py 依 data/notes/TSLA.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>特斯拉 Tesla (TSLA) <span class="badge amber">估值:偏貴(高信度法貼近現價,Forward P/E約230倍,基本面法顯示明顯溢價)</span> <span class="badge amber">結論:中性,上檔僅+3.0%未達偏多門檻,靜待2027年1月初Q4交車驗證</span></h1>
-<div class="sub">美股(NASDAQ)・電動車+自駕技術(FSD/Robotaxi)+人形機器人(Optimus)+能源儲存綜合科技車廠|事件後估值版(重分析,含10/21 Q3財報與10/29~30 AI/科技股殺盤)|股價截至 2026/10/30 收盤(美東),製表 2026/10/31</div>
-
+<h1>特斯拉 (TSLA) <span class="badge amber">評等:中性</span><span class="autodispo" data-code="TSLA"></span></h1>
+<div class="sub">電動車、自駕、機器人|股價為 2026/12/23 收盤(美東)|財報資料到 2026 Q3|製表 2026/12/24</div>
+<div class="keyline"><b>事件</b> 與 SpaceX 合併談判 12/7 破局,股價單日跌約 10%;首輛 Cybercab 交付私人買家</div>
+<div class="keyline"><b>估值</b> 偏貴|預估本益比 184x,近四季營益率只有 3.4%</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">$295</span>(收盤跌破即出場)</span></div>
-  <div class="verdict" data-code="TSLA">現價 <b>$391.54</b> → 目標價 <b>$411.82</b><span class="up"> (+5.2%)</span></div>
-  <div class="vbasis">推導依據:目標價採44位分析師共識均值$411.82(stockanalysis.com,2026/10/29更新;中位數$436、高$600、低$128.11),不依賴任何單一券商。此值落於「2026E共識EPS $1.74 × 近52週實際Forward P/E區間(171~287x)」所得$297~$499(中值約$398)的高信度區間內,為本次唯一錨定,不跨方法平均;另以2027E共識EPS $2.16×約190x≈$410作同向交叉檢核(未平均)。現價$399.81距目標僅+3.0%,未達偏多門檻(+10%);下檔至失效價$295為-26.2%,風險報酬不對稱,故評等中性。P/S同業標準化與簡化DCF屬低信度對照,均遠低於現價,僅作風險提示。</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">$340</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 0.2</span></div>
+<div class="verdict" data-code="TSLA">現價 <b>$394.02</b> → 目標價 <b>$407</b><span class="up"> (+3.3%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>2027E EPS $2.16 × 162~215x = $350~464,取 188.5x = <b>$407</b>。特斯拉沒有合理的獲利倍數可用,188.5x 只是把分析師平均目標價 $407 換算成本益比,信度偏低,不代表本站認為這個倍數合理。</div>
 </div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/10/30</th><th>本次<br>2026/12/23</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">$399.81</td><td class="n">$394.02</td><td class="red">-1.4%</td></tr><tr><td>目標價</td><td class="n">$411.82</td><td class="n">$407</td><td class="red">-1.2%</td></tr><tr><td>分析當時的上檔</td><td class="n">+3.0%</td><td class="n">+3.3%</td><td>—</td></tr><tr><td>失效價</td><td class="n">$295</td><td class="n">$340</td><td>舊失效價期間未跌破;期間最低收盤 $343.69(11/05)</td></tr><tr><td>評等</td><td class="amber">中性</td><td class="amber">中性</td><td>不變</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>分析師平均從 $411.82 微降到 $407,目標價跟著到 $407。合併溢價消失,Robotaxi 有實際交車但規模很小,維持中性。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價</div><div class="value">$399.81</div><div class="note">2026/10/30常規盤收盤(美東),當日-0.87%(stockanalysis.com);較10/7分析價$377.81 +5.8%</div></div>
-  <div class="card"><div class="label">市值</div><div class="value">約$1.58兆</div><div class="note">以流通股數約39.5億股(沿用10/7版)×$399.81概算</div></div>
-  <div class="card"><div class="label">近期走勢</div><div class="value amber">YTD約-11.1%</div><div class="note">2025年底$449.72→$399.81;10/16低收$354.72→10/27高收$407.46(兩週+14.9%);10/28~30三日-1.9%(407.46→399.81),相對AI/科技股殺盤偏抗跌</div></div>
-  <div class="card"><div class="label">52週區間</div><div class="value">$297.38~$498.83</div><div class="note">沿用10/7版,本次未重核;現價距高點-19.8%,距低點+34.4%</div></div>
-  <div class="card"><div class="label">Forward P/E</div><div class="value amber">約230x</div><div class="note">399.81÷2026E共識EPS $1.74(44位分析師,2026/10/29)</div></div>
-  <div class="card"><div class="label">共識目標價</div><div class="value">$411.82</div><div class="note">44位均值,距現價+3.0%;中位數$436(+9.05%);高$600、低$128.11</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">$394.02</div><div class="note">前一日 $392.16(+0.5%);今年以來 -12.4%;距今年高點 -14%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">297.38~458.34</div><div class="note">低點 07/29、高點 01/02</div></div>
+<div class="card"><div class="label">Q3 營收</div><div class="value ">280.5 億美元</div><div class="note">營業利益率 5.36%</div></div>
+<div class="card"><div class="label">近四季自由現金流</div><div class="value ">33 億美元</div><div class="note">淨現金 290 億美元</div></div>
+<div class="card"><div class="label">分析師目標價</div><div class="value ">$128~$600</div><div class="note">平均 $407.37、中位數 $430;分歧極大</div></div>
+<div class="card"><div class="label">預估本益比</div><div class="value red">184x</div><div class="note">2026E EPS 1.73 美元</div></div>
 </div>
-
-<h2>⓪ 事件影響分析 — 10/21 Q3財報與10/29~30殺盤</h2>
-<table>
-  <tr><th>項目</th><th>10/7版(事件前)</th><th>10/30版(事件後)</th><th>變化/解讀</th></tr>
-  <tr><td>股價</td><td>$377.81</td><td class="amber">$399.81</td><td>+5.8%;財報次日(10/22)-3.08%至$374.58,10/26~27連兩日+5.2%/+4.0%至$407.46(原因查無明確報導),10/28~30回落</td></tr>
-  <tr><td>2026E共識EPS</td><td>$1.74</td><td>$1.74</td><td>持平;Q3非GAAP EPS $0.48優於共識$0.45,但低於去年同期$0.50</td></tr>
-  <tr><td>2027E共識EPS</td><td>約$2.20</td><td>$2.16</td><td>再下修約1.8%(stockanalysis,10/29);盈餘預期未隨股價上修</td></tr>
-  <tr><td>共識目標價(均值)</td><td>$392.42</td><td class="green">$411.82</td><td>+4.9%;近5筆動作全為維持評等:BofA買進$460(10/29)、Cantor買進$485(10/27)、RBC買進$480、Deutsche買進$420(10/26)、Evercore持有$300(10/26)</td></tr>
-  <tr><td>Forward P/E</td><td>約217x</td><td class="amber">約230x</td><td>股價漲幅大於EPS預估,倍數擴張</td></tr>
-  <tr><td>汽車毛利率(不含積分)</td><td>16.3%(Q2)</td><td class="green">18.1%(Q3)</td><td>回升1.8個百分點但仍低於Q1的19.2%;總毛利率19.6%(Q2 16.8%)</td></tr>
-  <tr><td>自由現金流</td><td>-$1.09B(Q2)</td><td class="green">+$1.53B(Q3)</td><td>由負轉正(去年同期$3.99B);現金與投資$45.4B</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">傳導路徑:Q3營收$28.05B(YoY持平、與共識$28.06B大致相符,他源共識口徑$27.9~$28.44B)→毛利率回升是亮點,但營業費用$4.78B(YoY+39%,R&D $2.76B +69%,股權報酬$1.17B)吃掉毛利增額($4.4億),營業利益$7.18億(YoY-56%,營業利益率2.6%);GAAP淨利$7.87億(YoY-43%、EPS $0.22)。結論:成本結構好轉但獲利仍遠低於去年,「獲利拐點」尚未確認。10/29~30 AI變現疑慮殺盤(Alphabet/Amazon財報後)對TSLA影響有限:10/29 -0.23%、10/30 -0.87%;個股專屬的殺盤報導查無。</div>
-
-<h2>① 催化劑分析 — 為什麼漲/跌?</h2>
-<ul class="timeline">
-  <li><span class="date">2026/07/22</span><b>Q2 2026財報獲利大幅遜於預期</b>:調整後EPS僅$0.33,汽車毛利率(不含積分)16.3%、營業利益率1.4%、資本支出$5.79B、單季自由現金流-$1.09B,股價當日重挫14.5%。</li>
-  <li><span class="date">2026/10/02</span><b class="green">Q3交車486,532輛優於共識461,974輛約5.3%</b>(YoY-2.1%);產量464,391輛(庫存消化約2.2萬輛);儲能13.7GWh低於預期15.9GWh。當日+4.65%。</li>
-  <li><span class="date">2026/10/21</span><b>Q3財報(盤後)</b>:營收$28.05B(YoY持平)、非GAAP EPS $0.48(共識$0.45)、GAAP淨利$7.87億(-43%)、營業利益$7.18億(-56%)、自由現金流$1.53B、Q3資本支出$4.73B(前三季累計$13.01B);<b>2026全年資本支出指引維持「逾$250億」未更新</b>,意味Q4需約$120億(Electrek;部分彙整站寫約$200億,與原文不一致,不採用)。能源儲存收入$2.88B(YoY-16%,部分為關稅退款),毛利率33%。Tesla稱電池供給仍是汽車銷量的限制因素。</li>
-  <li><span class="date">2026/10/21~27</span>10/21收$386.47(+3.41%,財報前);10/22 -3.08%至$374.58(盤後曾約-3%,Piper Sandler維持Overweight、目標價$450→$475);10/26 +5.21%、10/27 +4.04%至$407.46,漲因未查到可靠報導(查無)。</li>
-  <li><span class="date">自駕/機器人</span>啟用中FSD訂閱174萬(YoY+67%,含一次性購買);Robotaxi累計無人監督里程近200萬英里(季底,Cybercab於約一個月前加入奧斯汀車隊);<b>無人監督FSD開放給客戶自有車輛的時程為2027年Q2左右</b>,初期限Robotaxi區域;Cybercab以特斯拉自營車隊為主、不賣給個人。Optimus在Fremont早期量產,馬斯克稱爬坡「緩且不平順」;「約一年後每週2萬台」僅見低信度來源,不採計。歐盟FSD核准最快2027年Q1(管理層說法)。</li>
-  <li><span class="date">NHTSA</span>Cybercab無方向盤/踏板自我認證審查(21項問題):原訂9/30回覆已展延,另有來源稱宣誓回覆期限為10/30;截至製表日<b>回覆內容與結果查無</b>,屬未結風險。</li>
-  <li><span class="date">2026/10/29~30</span>AI變現疑慮殺盤:TSLA 10/29收$403.30(-0.23%)、10/30收$399.81(-0.87%),量能41.7M股,相對AI晶片族群跌幅小。</li>
-  <li><span class="date">警訊</span>市場容易忽略的資訊:①毛利率回升的同時營業費用年增39%,營業利益仍年減56%,獲利品質未翻轉;②2026年資本支出逾$250億,Q4需一次投入約$120億,自由現金流可能再度轉負(Q3的+$1.53B不具外推性);③2027E EPS共識續降至$2.16,而股價已回到Forward P/E約230倍,敘事溢價擴大、盈餘預期未配合;④無人監督FSD放行時程延至2027 Q2,與市場原先預期相比偏後。</li>
-</ul>
-
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/11/13</span>彭博:與 SpaceX 合併談判有進展。 <span class="src">[<a href="https://news.cnyes.com/news/id/6661402" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/20</span>AI 估值殺盤:費城半導體單日跌逾 10%,道瓊與標普進入修正區。 <span class="src">[<a href="https://news.cnyes.com/news/id/6669311" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/07</span>合併因估值分歧終止,股價重挫,市值蒸發約 1,680 億美元。 <span class="src">[<a href="https://news.cnyes.com/news/id/6683469" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/09</span>多家券商下修目標價,轉而關注現金流缺口;有分析師認為還會再跌 26%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6685390" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/24</span>首輛無方向盤 Cybercab 交付私人買家,售價 29,990 美元、月費 299 美元;安全監管機構要求說明。 <span class="src">[<a href="https://news.cnyes.com/news/id/6703365" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>12 月下跌的真正原因是<b>合併溢價消失,市場重新看現金流</b>;但很少人討論的是監管機構還沒接受 Cybercab 自行認證,交車不等於能擴大營運。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">FSD訂閱174萬(+67%)、Robotaxi無人里程快速累積、Optimus進入Fremont早期量產與能源儲存毛利率33%,證明軟體/機器人期權逐步兌現;BofA($460)、Cantor($485)、RBC($480)等券商10/26~29仍維持買進。<div class="src">— stockanalysis.com分析師動作、Electrek Q3財報整理,2026/10</div></div>
-    <div class="quote">Piper Sandler維持Overweight並將目標價由$450上調至$475。<div class="src">— Yonhap Infomax,2026/10/23</div></div>
-  </div>
-  <div>
-    <h2>空方觀點</h2>
-    <div class="quote">營業利益年減56%、營業費用年增39%、全年資本支出逾$250億,Evercore ISI維持持有、目標價$300(較現價低約25%);44位分析師中22位為持有,另2位強力賣出。<div class="src">— stockanalysis.com,2026/10/26~29</div></div>
-    <div class="quote">Forward P/E約230倍幾乎全賴2027年後才可能驗證的無人監督FSD/Robotaxi/Optimus敘事,而官方時程(客戶車輛無人監督FSD約2027 Q2、Optimus爬坡不平順)偏後,且2027E EPS共識持續下修。<div class="src">— 本站依Q3財報電話會議與共識資料整理</div></div>
-  </div>
+<div><h3>多方論點</h3><div class="quote">向私人銷售 Cybercab 可加速擴大車隊。<div class="src">— <a href="https://news.cnyes.com/news/id/6703365" rel="noopener">摩根大通等,2026/12/24</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">合併告吹後估值失去支撐,恐再跌 26%。<div class="src">— <a href="https://news.cnyes.com/news/id/6685402" rel="noopener">華爾街分析師彙整,2026/12/09</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">$407</td><td>2027E EPS × 188.5x</td></tr><tr><td>S&amp;P 共識(12 月)</td><td class="n">$407.37</td><td>區間 $128~$600</td></tr><tr><td>法國巴黎(12 月)</td><td class="n">$268</td><td>最保守者之一</td></tr></table></div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>預估本益比</th><th>股價營收比</th><th>毛利率</th><th>營益率</th><th>次年 EPS 成長</th><th>次年營收成長</th><th>定位差異</th></tr><tr class="hl"><td>TSLA</td><td class="n">184.13x</td><td class="n">15.04x</td><td class="n">19.29%</td><td class="n">3.40%</td><td class="n">+25%</td><td class="n">+15%</td><td class="n">電動車加自駕、機器人選擇權</td></tr><tr><td>GM</td><td class="n">6.56x</td><td class="n">0.41x</td><td class="n">11.44%</td><td class="n">6.83%</td><td class="n">+11%</td><td class="n">+2%</td><td class="n">傳統車廠,獲利穩定</td></tr><tr><td>RIVN</td><td class="n">查無</td><td class="n">2.95x</td><td class="n">9.17%</td><td class="n">-52.95%</td><td class="n">由虧轉換</td><td class="n">+52%</td><td class="n">純電新創,仍虧損</td></tr><tr><td>GOOG</td><td class="n">20.71x</td><td class="n">7.51x</td><td class="n">60.86%</td><td class="n">33.32%</td><td class="n">+20%</td><td class="n">+28%</td><td class="n">Waymo 為 Robotaxi 競爭者</td></tr></table></div>
+<div class="note">取自 stockanalysis.com(S&amp;P Global 共識,12/21~12/23 擷取);毛利率與營益率為近四季。各公司會計年度不同,成長率是各自的下一個年度。</div>
+<div class="flow"><b>估值判斷:偏貴</b>。通用汽車預估本益比 6.6x、營益率 6.8%,都比特斯拉好看。股價幾乎全靠自駕與機器人的想像,無法用車廠倍數解釋。<br><b>現價隱含什麼:</b>若用 188.5x 回推,$394.02 等於市場只相信 $2.09 的 2027E EPS,比本頁採用的 $2.16 低 3%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 $394.02 vs 中值</th></tr><tr class="hl"><td>★ 2027E EPS × 倍數(採用)</td><td>S&amp;P Global 共識(stockanalysis,12 月)</td><td class="n">$350~464(中值 407)</td><td class="green">低於中值 3.2%</td></tr><tr><td>分析師目標價區間</td><td>$128~$600,平均 $407.37</td><td class="n">$128~600(中值 407.4)</td><td class="muted">低於中值 3.3%;僅對照</td></tr><tr><td>法國巴黎目標價</td><td>$268(12 月)</td><td class="n">$268~268(中值 268)</td><td class="muted">高於中值 47.0%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>EPS 假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">2026</td><td>$1.73(共識)</td><td class="n">200~250x</td><td class="n">$346~432(中值 389)</td><td class="red">約 -1.3%</td></tr><tr><td class="n">2027(+1年)</td><td>$2.16(共識)</td><td class="n">162~215x</td><td class="n">$350~464(中值 407)</td><td class="green">約 +3.3%</td></tr><tr><td class="n">2028(+2年)</td><td>$3(本站假設年增約四成)</td><td class="n">115~150x</td><td class="n">$345~450(中值 397.5)</td><td class="green">約 +0.9%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 200~650 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:18.3%"><div class="lbl">Bear(3~6月)</div><div class="price red">$234~306</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:46.3%"><div class="lbl">Base(6~12月)</div><div class="price amber">$350~464</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:73.0%"><div class="lbl">Bull(12~18月)</div><div class="price green">$500~575</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark" style="left:90.2%"><div class="lbl">Stretched(24月)</div><div class="price purple">$578~665</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:43.7%"><div class="arrow">▲</div><div class="price">$394.02</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構/調查</th><th>目標價</th><th>依據</th></tr>
-  <tr class="hl"><td>44位分析師共識(stockanalysis.com,2026/10/29更新)</td><td class="green">均值$411.82(+3.0%);中位數$436(+9.05%)</td><td>共識評等Buy,細分為強力買進15/買進5/持有22/賣出0/強力賣出2,持有為最大類;高$600、低$128.11,分歧4.7倍</td></tr>
-  <tr><td>Bank of America(10/29)</td><td class="green">$460(買進,維持)</td><td>僅見維持評等,論點內容未取得(查無)</td></tr>
-  <tr><td>Cantor Fitzgerald(10/27)/RBC(10/26)</td><td class="green">$485/$480(買進,維持)</td><td>同上,僅見目標價與評等</td></tr>
-  <tr><td>Deutsche Bank(10/26)</td><td class="green">$420(買進,維持)</td><td>同上</td></tr>
-  <tr><td>Piper Sandler(10/23)</td><td class="green">$475(Overweight,由$450上調)</td><td>Yonhap Infomax引述,財報後調升</td></tr>
-  <tr><td>Evercore ISI(10/26)</td><td class="red">$300(持有,維持)</td><td>代表空方下緣</td></tr>
-  <tr><td>Goldman Sachs(10/6,舊)</td><td class="amber">$360(持有)</td><td>財報後是否調整查無,僅供參考</td></tr>
-  <tr><td colspan="3" style="color:var(--muted)">本頁共識目標價為44位均值,並以高/低分歧、六家券商樣本交叉呈現,未以任何單一券商目標價作為唯一支撐。內部人交易本次未重新查證(查無新資料);2025年11月股東通過之Musk薪酬方案屬長期激勵,不納入目標價推導。</td></tr>
-</table>
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">營收成長(Q3)</div><div class="value amber">約0% YoY</div><div class="note">Q3 2026營收$28.05B,YoY持平(Q2為+26%);汽車平均售價續降</div></div>
-  <div class="card"><div class="label">交車(Q3)</div><div class="value amber">486,532輛</div><div class="note">YoY-2.1%;庫存11天(Q2為15天);其他車型(Cybertruck/Semi/S/X)交車YoY-48%</div></div>
-  <div class="card"><div class="label">汽車毛利率</div><div class="value amber">18.1%</div><div class="note">Q3不含法規積分,Q2 16.3%、Q1 19.2%;法規積分$1.13億(YoY-73%)</div></div>
-  <div class="card"><div class="label">現金與投資</div><div class="value green">$45.4B</div><div class="note">Q3季底(Electrek);Q3自由現金流+$1.53B,前三季資本支出$13.01B</div></div>
-  <div class="card"><div class="label">營業利益率</div><div class="value red">2.6%</div><div class="note">Q3營業利益$7.18億(YoY-56%),去年同期5.8%、Q2 1.4%</div></div>
-  <div class="card"><div class="label">能源儲存(Q3)</div><div class="value amber">13.7 GWh</div><div class="note">收入$2.88B(YoY-16%),毛利率33%(Q2 20%);裝置量低於預期15.9GWh</div></div>
-</div>
-
-<h2>同業與相關公司比較</h2>
-<div class="note" style="font-size:12px;color:var(--muted);margin:0 2px 6px">同業倍數沿用2026/09版本,本次未重新更新;僅TSLA列為2026/10/30數據。</div>
-<table>
-  <tr><th>代號</th><th>公司</th><th>估值倍數</th><th>近期動能</th><th>與特斯拉的差異</th></tr>
-  <tr class="hl"><td>TSLA</td><td>特斯拉</td><td>Fwd P/E約230x(399.81÷1.74)</td><td>Q3毛利率回升、FCF轉正,惟營業利益仍年減56%</td><td>唯一同時具備量產EV+FSD軟體+機器人計程車+人形機器人+能源儲存的公司,溢價主要來自後三者的長期想像空間</td></tr>
-  <tr><td>RIVN</td><td>Rivian</td><td>P/S約3.3x(9月版),尚未獲利</td><td>2026年財測交車6.5~7萬輛</td><td>純北美高端電動皮卡/休旅品牌,無自駕營運車隊與人形機器人業務</td></tr>
-  <tr><td>LCID</td><td>Lucid</td><td>查無一致來源,尚未獲利</td><td>交車規模小,現金燒錢壓力持續</td><td>產品聚焦豪華純電轎車,無額外敘事支撐估值</td></tr>
-  <tr><td>1211.HK</td><td>比亞迪 BYD</td><td>Fwd P/E約14.4x、P/S約0.8x(9月版)</td><td>全球銷量持續擴張,已穩定獲利</td><td>垂直整合電池至整車,估值遠低於特斯拉但無同等自駕/機器人敘事</td></tr>
-  <tr><td>F</td><td>Ford</td><td>本益比約8.2x(9月版)</td><td>傳統車廠轉型電動化</td><td>估值反映傳統車廠獲利模式,無故事溢價</td></tr>
-  <tr><td>GM</td><td>通用汽車</td><td>本益比約6.9x(9月版)</td><td>傳統車廠,電動化步伐保守</td><td>五家同業中估值基準最保守,凸顯特斯拉溢價幅度之大</td></tr>
-</table>
-
-<h2>估值方法交叉檢核</h2>
-<table>
-  <tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 $399.81 vs 中值</th></tr>
-  <tr><td>2026E Forward P/E×共識EPS(高信度,<b>本次唯一錨定</b>)</td><td>共識EPS $1.74(44位分析師,stockanalysis,2026/10/29);套用近52週實際成交Forward P/E區間171~287x(=52週低點$297.38與高點$498.83各除以$1.74,52週區間沿用10/7版)</td><td>$297~$499(中值$398)</td><td class="amber">貴 +0.5%</td></tr>
-  <tr><td>分析師目標價共識(高信度,多券商均值,作單點目標價)</td><td>44位均值$411.82,落於上列區間內;中位數$436;高$600、低$128.11,分歧4.7倍;未與其他方法平均</td><td>單點$411.82</td><td class="green">便宜 -2.9%</td></tr>
-  <tr><td>2027E共識EPS×倍數(同向交叉檢核,不平均)</td><td>2027E EPS $2.16(stockanalysis,2026/10/29)×約190x(介於本站Base倍數175~205x中段)</td><td>約$410</td><td class="amber">約持平(-2.5%)</td></tr>
-  <tr><td>P/S同業標準化法(低信度,本站推演,沿用9月版假設)</td><td>給予遠高於傳統車廠與Rivian的溢價倍數5.7~9.9x,反映FSD軟體/機器人計程車optionality</td><td>$150~$260(推演)</td><td class="red">貴 +90%以上</td></tr>
-  <tr><td>簡化DCF(低信度,僅供對照,沿用9月版假設)</td><td>以EPS近似FCF(未扣資本支出,屬樂觀假設),折現率9~11%、永續成長2~3%</td><td>$31~$47(推演)</td><td class="red">貴 +900%以上</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">目標價僅錨定「共識EPS×52週實際本益比區間」這一個高信度區間,共識目標價$411.82只是驗證落點;2027E EPS法僅作同向檢核,不做算術平均。兩項低信度方法(P/S、簡化DCF)方向一致顯示現價遠高於當期可驗證現金流支撐,惟其假設為本站推演、信度低,僅作風險提示,不影響目標價。</div>
-
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:偏貴——高信度法顯示現價略高於區間中值,基本面法顯示明顯溢價。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">目標價$411.82落在$297~$499的高信度區間內,距現價僅+3.0%。Forward P/E約230倍(同業BYD約14x、Ford約8x、GM約7x,9月版)幾乎全建立在2027年後才可能驗證的機器人計程車/Optimus/FSD敘事上;Q3毛利率與自由現金流改善但營業利益仍年減56%,2027E EPS共識續降至$2.16,盈餘預期與股價方向相反。若Q4資本支出如指引大增($120億)而自由現金流轉負,溢價收斂風險不小。</div>
-</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">散戶情緒</div><div class="value amber">本次查無</div><div class="bar"><div style="width:50%;background:var(--amber)"></div></div><div class="note">StockTwits/Reddit最新情緒本次未重新查證,不沿用10/8舊值(當時為中性分歧)</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value green">Buy(偏分歧)</div><div class="note">44位均值目標價$411.82(+3.0%)、中位數$436;持有22位為最大類,買進20位、強力賣出2位;目標價區間$128~$600</div></div>
-  <div class="card"><div class="label">獲利預估</div><div class="value">$1.74(2026E)→$2.16(2027E)</div><div class="note">2026E區間$1.17~$2.28;2027E均值$2.16(高低區間查無);2028E查無最新共識(沿用9月版$3.07,已過時)</div></div>
-</div>
-
-<h2>三年估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>共識EPS</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬</th></tr>
-  <tr><td>2026(今年度,共識)</td><td>單點$1.74(區間$1.17~2.28)</td><td>180~220x(現行市場實際給予)</td><td>$313~$383(中值$348)</td><td class="red">約 -13.0%</td></tr>
-  <tr><td>2027E(+1年,推演)</td><td>均值$2.16</td><td>130~180x(推演,倍數隨故事驗證溫和收斂)</td><td>$281~$389(中值$335)</td><td class="red">約 -16.2%</td></tr>
-  <tr><td>2028E(+2年,推演)</td><td>$3.07(2026/09版,未更新)</td><td>110~160x(推演)</td><td>$338~$491(中值$414.5)</td><td class="amber">約 +3.7%(年化約+1.8%)</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">倍數假設隨時間逐步收斂(推演),僅供長期視角參考,不作為目標價錨點;2028E EPS為9月版舊值、2027E/2028E低高區間查無最新資料。</div>
-
-<h2>四種股價情境</h2>
-<!-- 刻度 200~650;left% = (價格-200)/450×92+4 -->
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:27.6%"><div class="lbl">Bear(3~6月)</div><div class="price red">$298~$333</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:47.0%"><div class="lbl">Base(6~12月)</div><div class="price amber">$378~$443</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:58.4%"><div class="lbl">Bull(12~18月)</div><div class="price green">$446~$486</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:82.4%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">$553~$614</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:44.9%"><div class="arrow">▲</div><div class="price">$399.81</div><div class="lbl">現價</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬(中值)</th></tr>
-  <tr><td class="red">Bear</td><td>$298~$333</td><td>Q4資本支出大增使自由現金流轉負、NHTSA對Cybercab審查不利或無人監督FSD再延後,2027E EPS下修至約$1.75,Forward P/E壓縮至170~190x,重新測試52週低點$297附近(1.75×170~190≈$298~$333)</td><td class="red">約 -21.1%</td></tr>
-  <tr><td class="amber">Base</td><td>$378~$443</td><td>維持現行獲利水準,以2027E共識EPS $2.16×175~205x≈$378~$443;共識目標價$411.82與現價均落於此區間內</td><td class="amber">約 +2.7%</td></tr>
-  <tr><td class="green">Bull</td><td>$446~$486</td><td>毛利率續升、無人監督FSD與Cybercab擴張優於預期,2027E EPS上修至約$2.70×165~180x≈$446~$486,貼近52週高點$498.83</td><td class="green">約 +16.6%</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>$553~$614</td><td>機器人計程車全面規模化、Optimus量產兌現,2028E EPS $3.07(9月版舊值)×180~200x≈$553~$614,貼近最高目標價$600</td><td class="green">約 +46.0%</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|逆勢分批,適合中長期</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>倉位</th></tr>
-      <tr><td>第一批</td><td class="green">$350~$365</td><td>30%</td></tr>
-      <tr><td>第二批</td><td class="green">$325~$349</td><td>30%</td></tr>
-      <tr><td>第三批</td><td class="green">$295~$324</td><td>40%</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">硬停損:收盤跌破 <b class="red">$295</b>(52週低點$297.38下方,較現價-26.2%)= 市場不再給予機器人計程車/Optimus/FSD任何期權價值,故事溢價完全瓦解,無條件出場。誠實說明:此停損價自10/7版起未被觸及(10/7後最低收盤為10/16的$354.72),Q3毛利率回升、自由現金流轉正亦未顯示邏輯失效,故維持不動,並非因股價上漲而移動。第一批上緣$365靠近10/16~10/23的$354~$375整理區。</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢突破,適合波段</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:收盤站上$415(越過10/27高收$407.46與共識目標價$411.82)且成交量放大,同時Q4交車(2027年1月初)與毛利率確認改善<br>
-    進場區:<b class="green">$415~$430</b><br>
-    移動停利:跌破20日均線或高點回檔15%<br>
-    假突破失效:觸發後3個交易日內跌回$400即出場</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">$234~306</td><td>EPS $1.8 × 130~170x;交車衰退、監管擋下 Cybercab</td><td class="red">約 -31.5%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">$350~464</td><td>EPS $2.16 × 162~215x;交車持平,Robotaxi 緩步擴點</td><td class="green">約 +3.3%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">$500~575</td><td>EPS $2.5 × 200~230x;Robotaxi 放行全國營運</td><td class="green">約 +36.4%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">$578~665</td><td>EPS $3.5 × 165~190x;自駕訂閱成為主要獲利</td><td class="green">約 +57.7%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div class="tw fit"><table><tr><th>批次</th><th>價位</th><th>倉位</th></tr><tr><td>第一批</td><td class="green n">371~386</td><td>35%(約 171.8~178.7x)</td></tr><tr><td>第二批</td><td class="green n">357~370</td><td>35%(約 165.3~171.3x)</td></tr><tr><td>第三批</td><td class="green n">342~356</td><td>30%(約 158.3~164.8x)</td></tr></table></div>
+<div class="note">硬停損:收盤跌破 <b class="red">340</b>,距現價 -13.7%。在 11/05 收盤低點 343.69 美元之下;跌破代表市場不再為自駕選擇權付費。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">$425</b>,且站上 12/3 收盤高點 424.76 美元<br>
+進場區:$425~438<br>
+假突破:觸發後兩日內收回 $412 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">第一次減碼(兩軌共用)</div><div class="value amber">$446~$486</div><div class="note">賣出25~40%;接近Bull區間與52週高點,機器人計程車擴張兌現度應重新評估</div></div>
-  <div class="card"><div class="label">第二次減碼(兩軌共用)</div><div class="value amber">$553~$614</div><div class="note">貼近最高目標價$600;續抱條件是監理審查、毛利率與自由現金流雙雙優於預期</div></div>
+<div class="card"><div class="label">第一次減碼</div><div class="value amber">$407~464</div><div class="note">賣出 25~35%;到達目標價與 Base 區上緣</div></div>
+<div class="card"><div class="label">第二次減碼</div><div class="value amber">$500~575</div><div class="note">再賣 25~35%;續抱條件是 Bull 情境的假設已兌現</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">① <b>催化劑</b>:最近上漲的真正原因是Q3財報顯示汽車毛利率回升至18.1%、自由現金流轉正$1.53B、FSD訂閱174萬(+67%),股價自10/16的$354.72反彈至10/30的$399.81(10/29~30 AI殺盤僅-0.23%/-0.87%);但很少人討論的是營業利益仍年減56%、營業費用年增39%、全年資本支出逾$250億(Q4需約$120億)未下修,且無人監督FSD放行時程延至2027 Q2、NHTSA對Cybercab審查未結案。</div>
-<div class="concl">② <b>估值</b>:偏貴——高信度的「2026E共識EPS $1.74×52週實際本益比區間」得$297~$499(中值$398),44位分析師均值目標價$411.82落於其中,現價$399.81略高於中值;Forward P/E約230倍幾乎全賴2027年後的機器人計程車/Optimus敘事,而2027E EPS共識已降至$2.16。</div>
-<div class="concl">③ <b>結論</b>:中性、觀望為主——目標價$411.82僅+3.0%未達偏多門檻(+10%),下檔至失效價$295為-26.2%,風險報酬不對稱;可等$350~$365以下分批,或待收盤站穩$415且Q4交車與毛利率續獲確認再順勢介入,收盤跌破$295視為故事溢價瓦解,無條件出場。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/01/02(約)</span>TSLA 2026 年 Q4 交車與儲能公告(季後第 2 個交易日前後)</li><li><span class="date">2027/01/27(約)</span>TSLA Q4 財報(日期依往例推估):毛利率、自由現金流與 Cybercab 監管進度</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:12 月下跌的真正原因是<b>合併溢價消失,市場重新看現金流</b>;但很少人討論的是監管機構還沒接受 Cybercab 自行認證,交車不等於能擴大營運。</div>
+<div class="concl">② <b>估值</b>:如果你相信 Robotaxi 會成為主要獲利來源,現價是在付選擇權的價格;以目前獲利看,182.4x 屬於<b>偏貴</b>。</div>
+<div class="concl">③ <b>結論</b>:中性——目標價 $407(+3.3%),失效價 $340(-13.7%),報酬風險比只有 0.2。適合觀察,不適合新增部位。</div>
 <footer>
-資料時間:股價/成交量(<a href="https://stockanalysis.com/stocks/tsla/history/" target="_blank" rel="noopener">stockanalysis.com歷史股價</a>,2026/10/30收盤,美東時間);分析師共識目標價/EPS/近期評等動作(<a href="https://stockanalysis.com/stocks/tsla/forecast/" target="_blank" rel="noopener">stockanalysis.com/forecast</a>,2026/10/29更新);Q3 2026財報與電話會議(<a href="https://electrek.co/2026/10/21/tesla-tsla-q3-2026-financial-results/" target="_blank" rel="noopener">Electrek 10/21</a>、<a href="https://x.com/SawyerMerritt/status/2112998543065600047" target="_blank" rel="noopener">Sawyer Merritt/X摘要</a>、<a href="https://basenor.com/blogs/news/tesla-q3-2026-earnings-call-5-details-that-matter" target="_blank" rel="noopener">Basenor電話會議整理</a>);Cybercab/NHTSA與無人監督FSD時程(<a href="https://www.basenor.com/blogs/news/tesla-cybercab-unsupervised-fsd-launch-confirmed-for-2026" target="_blank" rel="noopener">Basenor</a>、<a href="https://techcrunch.com/2026/09/04/feds-launch-investigation-into-teslas-cybercab-deployment/" target="_blank" rel="noopener">TechCrunch 9/4</a>);Piper Sandler目標價(Yonhap Infomax,2026/10/23,經搜尋摘要取得);Q3交車(<a href="https://ir.tesla.com/press-release/tesla-third-quarter-2026-production-deliveries-and-deployments" target="_blank" rel="noopener">Tesla IR</a>);Goldman舊目標價(<a href="https://www.tipranks.com/news/heres-why-goldman-sachs-is-cautious-on-tesla-stock-tsla-ahead-of-q3-earnings" target="_blank" rel="noopener">TipRanks</a>)。52週區間、同業倍數、流通股數、2028E EPS沿用舊版;內部人交易、散戶情緒、10/26~27漲因、NHTSA最新回覆、財報後多數券商論點均標註「查無」。部分財報彙整來源(含全年資本支出口徑)彼此不一致,本頁以Electrek原文整理為準。<br>
-「查無」欄位代表公開來源未取得精確數字,不做推測。四情境價位與交易計畫為分析框架推導,非精確預測。<br>
-<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
+股價基準:2026/12/23 收盤(美東);製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>法國巴黎報告日期;Cybercab 監管結論。
+<br>主要來源:<ul><li><a href="https://stockanalysis.com/stocks/tsla/forecast/" rel="noopener">stockanalysis.com TSLA 預估與財務數據</a></li><li><a href="https://finance.yahoo.com/quote/TSLA/history" rel="noopener">Yahoo Finance 日線收盤價</a></li><li><a href="https://news.cnyes.com/news/id/6683469" rel="noopener">鉅亨網 合併破局</a></li><li><a href="https://news.cnyes.com/news/id/6685390" rel="noopener">鉅亨網 華爾街下修目標價</a></li><li><a href="https://news.cnyes.com/news/id/6703365" rel="noopener">鉅亨網 Cybercab 交付</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>

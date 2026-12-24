@@ -4,279 +4,181 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>微軟 Microsoft (MSFT) 股票分析儀表板</title>
+<title>微軟 (MSFT) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  h3{font-size:14px;margin:14px 0 8px;color:var(--text);}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  .badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .flow{font-size:13.5px;line-height:1.9;background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
-  .flow b{color:var(--amber);}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .backhome{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:8px;}
-  .backhome:hover{color:var(--blue);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin:0 0 20px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdict{font-size:15px;margin-bottom:8px;}
-  .verdict b{font-size:18px;font-weight:800;}
-  .verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-/* ==== shared-overrides v3 ==== */
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
 <body>
-
-
+<!-- 本頁由 scripts/build_note.py 依 data/notes/MSFT.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>微軟 Microsoft (MSFT) <span class="badge amber">估值:合理偏高,FY2027E P/E約26.1倍,同業已殺估值而微軟未跟跌</span> <span class="badge amber">結論:中性,財報優於預期但股價不漲,等回檔分批</span></h1>
-<div class="sub">美股(NASDAQ)・雲端運算/AI基礎設施/企業軟體|事件後估值版(FY27 Q1財報後重分析,前版2026/10/08)|股價截至 2026/10/30 美股正規盤收盤,製表 2026/11/01</div>
-
+<h1>微軟 (MSFT) <span class="badge amber">評等:中性</span><span class="autodispo" data-code="MSFT"></span></h1>
+<div class="sub">雲端、企業軟體、AI|股價為 2026/12/23 收盤(美東)|財報資料到 FY2027 Q1(9 月季)|製表 2026/12/24</div>
+<div class="keyline"><b>事件</b> Copilot 付費席次成長放緩、OpenAI 用量疑慮,股價一個月跌 18% 後反彈</div>
+<div class="keyline"><b>估值</b> 合理偏低|現價 22.9x FY2027E、19.0x FY2028E EPS</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">$440</span>(收盤跌破即出場)</span></div>
-  <div class="verdict" data-code="MSFT">現價 <b>$458.76</b> → 目標價 <b>$561</b><span class="up"> (+22.3%)</span><span class="stopalert" style="color:var(--amber);border-color:var(--amber);background:rgba(245,176,65,.12)">⚠ 評等待重評:以最新收盤計上檔 +22.3%,已超出「中性」門檻(-10%~+15%);評等為 2026-10-30 分析時的判斷</span></div>
-  <div class="vbasis">推導依據:目標價$561採用「FY2027共識EPS $20.02 × 28倍」,落在P/E×共識EPS法(22~30倍,區間$440.4~$600.6)這條高信度方法的中上段,不跨方法平均。EPS為S&amp;P Global 56位分析師共識(stockanalysis.com,2026/10/30),財報後由$19.77小幅上修1.3%,並非自行推演。倍數由前版29倍降為28倍:同業Alphabet(18.4x)、Amazon(22.8x)在10/29~10/30的AI變現疑慮中已被重新定價,微軟(26.1x)卻幾乎沒跟著修正,相對溢價擴大;但仍低於自身10年平均31.9倍,且Azure +48%、下季財測+49~50%支撐不給予同業般的折價。上檔+7.5%落在中性區間(-10%~+10%)。分析師共識中位數$630(+20.7%)明顯高於本站目標價,但該數字取決於券商目標價而非自身推演,且財報後個別券商調整幅度本次查無,故只作對照、不作錨點。FY2028共識EPS $24.14僅出現在摘要欄(財年標示由本站推定),只用於Bull/Stretched情境,不支撐目標價。失效價$440 ≈ FY27共識EPS×22倍(P/E區間下緣),與第三批買進下緣一致;前版失效價$455未被觸及(10月最低收盤$512.80)。下一驗證點為約2027/1月底FY27 Q2財報。</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">$415</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 1.4</span></div>
+<div class="verdict" data-code="MSFT">現價 <b>$460.21</b> → 目標價 <b>$522</b><span class="up"> (+13.4%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>FY2027E EPS $20.08 × 24~28x = $482~562,取 26x = <b>$522</b>。上次用 28x。Copilot 單季新增席次由 1,300 萬降到 500 萬,AI 變現速度變慢,倍數降到 26x。</div>
 </div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/10/30</th><th>本次<br>2026/12/23</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">$521.91</td><td class="n">$460.21</td><td class="red">-11.8%</td></tr><tr><td>目標價</td><td class="n">$561</td><td class="n">$522</td><td class="red">-7.0%</td></tr><tr><td>分析當時的上檔</td><td class="n">+7.5%</td><td class="n">+13.4%</td><td>—</td></tr><tr><td>失效價</td><td class="n">$440</td><td class="n">$415</td><td>舊失效價已在 2026/12/11 收盤跌破;期間最低收盤 $422.28(12/15)</td></tr><tr><td>評等</td><td class="amber">中性</td><td class="amber">中性</td><td>不變</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>EPS 沒變,倍數少 2x,目標價從 $561 降到 $522。上檔 +13.4% 但報酬風險比只有 1.4,而且 1 月底財報有 Azure 減速風險,所以仍是中性。</div>
+<div class="flow warn"><b>已持有者留意:</b>舊失效價 440 美元在 12 月中跌破過,之後反彈回 460 美元。新失效價是 $415。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價</div><div class="value">$521.91</div><div class="note">2026/10/30正規盤收盤(美東),-1.55%(-$8.23);財報後兩日(10/29、10/30)合計-1.7%;來源stockanalysis.com歷史股價</div></div>
-  <div class="card"><div class="label">市值</div><div class="value">約$3.88兆</div><div class="note">stockanalysis.com,2026/10/30;在外流通股數約74.3億股</div></div>
-  <div class="card"><div class="label">近期收盤區間</div><div class="value">$512.80~$543.45</div><div class="note">2026/10/01~10/30收盤最低/最高(10/01低點、10/13高點);10/22單日-2.23%(同日Nasdaq約-2.6%)</div></div>
-  <div class="card"><div class="label">52週區間</div><div class="value">$349.20~$551.15</div><div class="note">高點已隨10/28滾出前一年高點$553.72而下修;現價距高點約-5.3%,距低點約+49.5%</div></div>
-  <div class="card"><div class="label">Forward P/E</div><div class="value amber">約26.1倍</div><div class="note">$521.91 ÷ FY2027共識EPS $20.02(前版26.8倍);stockanalysis頁面另列Forward P/E 25.15倍(口徑為其自訂,本站以FY27 EPS計)</div></div>
-  <div class="card"><div class="label">共識目標價</div><div class="value">均值$629.69/中位數$630</div><div class="note">56位分析師(S&amp;P Global,2026/10/30),距現價+20.7%;39 Strong Buy、12 Buy、5 Hold、0 Sell;本站以P/E法推得$561</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">$460.21</div><div class="note">前一日 $458.91(+0.3%);今年以來 -4.8%;距今年高點 -18%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">349.2~559.15</div><div class="note">低點 06/25、高點 11/04</div></div>
+<div class="card"><div class="label">9 月季營收</div><div class="value ">922.8 億美元</div><div class="note">營業利益率 49.8%;Azure 年增 48%</div></div>
+<div class="card"><div class="label">近四季自由現金流</div><div class="value ">600 億美元</div><div class="note">淨負債 694 億美元</div></div>
+<div class="card"><div class="label">分析師目標價</div><div class="value ">$440~$870</div><div class="note">平均 $635.32、中位數 $630</div></div>
+<div class="card"><div class="label">預估本益比</div><div class="value ">22.2x</div><div class="note">FY2028E EPS 24.28 美元</div></div>
 </div>
-
-<h2>① 催化劑分析 — 財報優於預期,為什麼股價沒漲?</h2>
-<ul class="timeline">
-  <li><span class="date">2026/07/29~30</span>FY2026 Q4財報:Azure年營收首度突破$1,000億、成長43%;7/30單日<b class="green">+15.51%</b>;日曆年2026資本支出指引由約<b>$1,900億調為約$1,750億</b>(Microsoft自FY27起將資料中心估計耐用年限由15年延至25年,部分融資租賃改列營業租賃,管理層稱底層支出計畫不變)。</li>
-  <li><span class="date">2026/10/13~15</span>AI/科技股首波急殺期間,微軟收盤$543.45→$539.44,相對抗跌;10/22 Nasdaq約-2.6%、微軟-2.2%(Al Jazeera、Star-Advertiser報導)。</li>
-  <li><span class="date">2026/10/28(盤後)</span><b class="green">FY27 Q1財報</b>:營收<b>$92.28B</b>(+19%,預期$90.75B)、非GAAP EPS <b>$4.89</b>(預期$4.72)、Azure <b class="green">+48%</b>(預期約+45%)、Microsoft Cloud $63.9B(+30%)、商業RPO +73%至$677B;資本支出$39.37B(約為去年同期2倍,但低於市場預期約$500億);自由現金流$18.6B(標題數字,年增比較查無);股利與回購合計$10.2B;Devices &amp; Consumer營收-3%。</li>
-  <li><span class="date">下季財測</span>FY27 Q2營收$96.0B~$97.1B(+18~19%)、Azure固定匯率<b>+49%~+50%</b>;管理層指部分第三方產能交付自Q1遞延、部分GPU即服務合約移至下半年,「客戶需求持續超過可供給量」。Q2資本支出與營業利益率指引本次查無。</li>
-  <li><span class="date">2026/10/29</span><b>股價收$530.14(-0.16%)</b>——財報全面優於預期卻沒有上漲;同日Alphabet單日-12.3%(雲端+103%但營業利益與EPS低於共識、FCF轉負、買回歸零),AI資本支出回報疑慮重回市場焦點。</li>
-  <li><span class="date">2026/10/30</span>收<b class="red">$521.91(-1.55%)</b>,Amazon、Alphabet財報後的AI變現疑慮延續;微軟兩日合計僅-1.7%,Alphabet兩日-13.6%、Amazon兩日-5.6%。</li>
-  <li><span class="date">OpenAI曝險</span>10-Q揭露Q1來自OpenAI商業安排的營收<b>$10.0B</b>(占總營收約10.8%,前版引述FY26占比約7%、$241億);OpenAI權益法投資(約24%持股)Q1淨損失使淨利減少$31億、EPS減少$0.41,非GAAP EPS $4.89已排除此項;資金承諾$130億、已投入$120億(Unite.AI/NewsBytes整理10-Q,二手來源)。商業RPO $677B與7月季末約$678B持平,OpenAI占RPO比重本次查無。</li>
-  <li><span class="date">2026/10/31</span>報導Microsoft對美、英、加、印約6萬名員工提供自願離職方案(員工至12月初決定),公司表示目前無再次計畫;成本面雙面意涵——節省費用但也反映組織重整。另有一則「$250億以上公司債發行(2017年以來首次)」僅見於單一頁面的相關標題,本次搜尋無法由第二來源證實,不採用。</li>
-  <li><span class="date">警訊</span>①基本面優於預期、股價卻不漲,代表利多已在價格內;②TTM自由現金流約$59.96B,對$3.88兆市值僅約1.5%殖利率(P/FCF約64.6倍),資本支出擴張吃掉現金流;③OpenAI單一客戶營收占比由約7%升至約10.8%,同時其虧損透過權益法侵蝕GAAP獲利;④同業若在11月續被降評,微軟相對溢價有收斂壓力。</li>
-</ul>
-
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/10 月底</span>9 月季財報:Azure 成長 48%;未公布 Copilot 席次。 <span class="src">[<a href="https://news.cnyes.com/news/id/6665836" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/20</span>AI 估值殺盤:費城半導體單日跌逾 10%,道瓊與標普進入修正區。 <span class="src">[<a href="https://news.cnyes.com/news/id/6669311" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/07</span>Stifel:OpenAI 成長放緩,12 月季 Azure 營收可能少約 5 億美元、拖累成長率最多 2 個百分點。 <span class="src">[<a href="https://news.cnyes.com/news/id/6683857" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/18</span>報導:Copilot 付費席次約 3,800 萬,單季只增約 500 萬,為公布以來最慢。 <span class="src">[<a href="https://news.cnyes.com/news/id/6697671" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/21</span>股價隨科技股反彈,市場轉向 AI 應用與獲利題材。 <span class="src">[<a href="https://news.cnyes.com/news/id/6703707" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>股價落後的真正原因是<b>市場發現 AI 付費成長變慢</b>,而且很依賴 OpenAI;但很少人討論的是釋出的算力可以轉給其他客戶,Azure 供給仍然不足。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">Azure +48%且下季財測+49~50%、資本支出低於預期、需求仍大於供給,顯示微軟是三大超大規模雲端業者中獲利與成長兌現最穩的一家;分析師共識中位數財報後升至$630(前版$586)。<div class="src">— 依Newsquawk、24/7 Wall St.、FourWeekMBA與stockanalysis.com(2026/10/28~30)整理,本站彙整,非單一原文引述</div></div>
-  </div>
-  <div>
-    <h2>空方/謹慎觀點</h2>
-    <div class="quote">財報大幅優於預期,10/29股價仍-0.16%,代表市場不再為Azure加速單獨付溢價;資本支出回報、FCF(TTM約$60B)與OpenAI客戶集中度才是定價核心,而Alphabet、Amazon的財報後反應證明市場對這些問題的容忍度正在下降。<div class="src">— 本站依10/29~10/30股價反應與同業財報後走勢彙整,非單一原文引述</div></div>
-  </div>
+<div><h3>多方論點</h3><div class="quote">OpenAI 若減少用量,算力可重新分配給其他企業客戶。<div class="src">— <a href="https://news.cnyes.com/news/id/6683857" rel="noopener">Stifel,2026/12/07</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">部分大型客戶不願以全價續約 Copilot。<div class="src">— <a href="https://news.cnyes.com/news/id/6697671" rel="noopener">路透、彭博等報導彙整,2026/12/18</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">$522</td><td>FY2027E EPS × 26x</td></tr><tr><td>S&amp;P 共識(12 月)</td><td class="n">$635.32</td><td>區間 $440~$870</td></tr><tr><td>摩根士丹利(12 月)</td><td class="n">$650</td><td>列為首選</td></tr></table></div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>預估本益比</th><th>股價營收比</th><th>毛利率</th><th>營益率</th><th>次年 EPS 成長</th><th>次年營收成長</th><th>定位差異</th></tr><tr class="hl"><td>MSFT</td><td class="n">22.15x</td><td class="n">9.86x</td><td class="n">67.66%</td><td class="n">47.10%</td><td class="n">+21%</td><td class="n">+21%</td><td class="n">企業軟體綁定 AI 與雲端</td></tr><tr><td>GOOG</td><td class="n">20.71x</td><td class="n">7.51x</td><td class="n">60.86%</td><td class="n">33.32%</td><td class="n">+20%</td><td class="n">+28%</td><td class="n">自研晶片與消費端 AI</td></tr><tr><td>AMZN</td><td class="n">27.60x</td><td class="n">3.71x</td><td class="n">51.37%</td><td class="n">13.09%</td><td class="n">+14%</td><td class="n">+16%</td><td class="n">雲端規模最大</td></tr><tr><td>ORCL</td><td class="n">13.08x</td><td class="n">4.75x</td><td class="n">61.94%</td><td class="n">35.27%</td><td class="n">+32%</td><td class="n">+45%</td><td class="n">AI 雲端後進者</td></tr></table></div>
+<div class="note">取自 stockanalysis.com(S&amp;P Global 共識,12/21~12/23 擷取);毛利率與營益率為近四季。各公司會計年度不同,成長率是各自的下一個年度。</div>
+<div class="flow"><b>估值判斷:合理偏低</b>。預估本益比 22.2x 與 Meta、Alphabet 接近,營益率 47% 是最高的。股價反映的是成長放緩,不是獲利衰退。<br><b>現價隱含什麼:</b>若用 26x 回推,$460.21 等於市場只相信 $17.7 的 FY2027E EPS,比本頁採用的 $20.08 低 12%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 $460.21 vs 中值</th></tr><tr class="hl"><td>★ FY2027E EPS × 倍數(採用)</td><td>S&amp;P Global 共識(stockanalysis,12 月)</td><td class="n">$482~562(中值 522)</td><td class="green">低於中值 11.8%</td></tr><tr><td>FY2028E EPS</td><td>24.28 美元 × 20~23x</td><td class="n">$486~558(中值 522)</td><td class="muted">低於中值 11.8%;僅對照</td></tr><tr><td>分析師平均目標價</td><td>$440~$870,平均 $635.32</td><td class="n">$440~870(中值 635.3)</td><td class="muted">低於中值 27.6%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>EPS 假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">FY2027</td><td>$20.08(共識)</td><td class="n">24~28x</td><td class="n">$482~562(中值 522)</td><td class="green">約 +13.4%</td></tr><tr><td class="n">FY2028</td><td>$24.28(共識)</td><td class="n">21~24x</td><td class="n">$510~583(中值 546.5)</td><td class="green">約 +18.8%</td></tr><tr><td class="n">FY2029</td><td>$28.5(本站假設年增 17%)</td><td class="n">19~22x</td><td class="n">$542~627(中值 584.5)</td><td class="green">約 +27.0%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 350~800 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:12.1%"><div class="lbl">Bear(3~6月)</div><div class="price red">$361~418</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:39.2%"><div class="lbl">Base(6~12月)</div><div class="price amber">$482~562</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:64.0%"><div class="lbl">Bull(12~18月)</div><div class="price green">$607~680</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark" style="left:83.9%"><div class="lbl">Stretched(24月)</div><div class="price purple">$712~770</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:26.5%"><div class="arrow">▲</div><div class="price">$460.21</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構/調查</th><th>目標價</th><th>依據</th></tr>
-  <tr class="hl"><td>56位分析師共識(S&amp;P Global/stockanalysis.com,2026/10/30)</td><td class="amber">均值$629.69/中位數$630</td><td>整體Strong Buy;區間$440~$870;39 Strong Buy、12 Buy、5 Hold、0 Sell(前版為14/39/2/0,Hold增加3家)</td></tr>
-  <tr><td>FY2027共識EPS / 營收</td><td class="amber">$20.02 / $395.77B</td><td>EPS區間$19.55~$20.63;前版為$19.77 / $391.27B,財報後EPS上修約1.3%</td></tr>
-  <tr><td colspan="3" style="color:var(--muted)">財報後個別券商(如Wells Fargo、Melius、Morgan Stanley)的最新目標價與評等調整本次未取得可查證數字,查無;內部人交易(Form 4)與機構持股變動亦查無。目標價推導不依賴任何單一券商目標價。</td></tr>
-</table>
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">營收成長</div><div class="value green">+19% YoY</div><div class="note">FY27 Q1營收$92.28B;TTM營收$346.45B(+17.9%);下季財測+18~19%</div></div>
-  <div class="card"><div class="label">EPS</div><div class="value green">$4.89 非GAAP</div><div class="note">高於共識$4.72;已排除OpenAI權益法損失(淨利-$31億、EPS-$0.41);TTM EPS $19.15、淨利潤$142.63B(淨利率41.2%)</div></div>
-  <div class="card"><div class="label">營業利益率</div><div class="value green">約47.1%</div><div class="note">stockanalysis.com TTM營業利益率;Q1單季與Q2營業利益率指引本次查無</div></div>
-  <div class="card"><div class="label">訂單能見度</div><div class="value green">商業RPO $677B</div><div class="note">年增73%,與7月季末約$678B持平;OpenAI占比查無</div></div>
-  <div class="card"><div class="label">現金/負債/FCF</div><div class="value amber">現金$64.5B/負債$133.9B</div><div class="note">TTM自由現金流$59.96B(P/FCF約64.6倍);Q1 FCF $18.6B;股息殖利率0.75%($3.92)</div></div>
-  <div class="card"><div class="label">管理層財測</div><div class="value amber">Q2營收$96.0~97.1B</div><div class="note">Azure固定匯率+49~50%;日曆年2026資本支出約$1,750億(7月指引,10月新數字查無);產能供不應求</div></div>
-</div>
-
-<h2>同業與相關公司比較</h2>
-<table>
-  <tr><th>代號</th><th>公司</th><th>Fwd P/E(FY27E)</th><th>近期動能</th><th>與微軟的差異</th></tr>
-  <tr class="hl"><td>MSFT</td><td>微軟</td><td>約26.1x</td><td>Azure +48%、下季+49~50%;財報後兩日-1.7%</td><td>雲端+AI基礎設施+企業軟體三引擎,營業利益率約47%</td></tr>
-  <tr><td>GOOG</td><td>Alphabet</td><td>約18.4x(核心EPS)</td><td>10/29單日-12.3%,雲端+103%但FCF-$9.1B、買回歸零</td><td>雲端規模小於Azure/AWS,廣告面臨AI搜尋轉移風險,已大幅降評</td></tr>
-  <tr><td>AMZN</td><td>亞馬遜</td><td>約22.8x</td><td>AWS +39%、在手訂單$578B;財報後兩日-5.6%</td><td>電商+雲端,TTM FCF -$42.4B、長期負債$173.1B,財務槓桿較高</td></tr>
-  <tr><td>AAPL</td><td>蘋果</td><td>約35.2x</td><td>iPhone 18中國首週+12%,惟記憶體漲價壓縮毛利</td><td>消費硬體,與AI資本支出週期關聯較低</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">GOOG/AMZN/AAPL倍數取自本站10/30~10/31重分析之同業頁面與首頁卡片,口徑為各自FY2027E共識EPS;ORCL、META倍數本次未重新查證,不列。</div>
-
-<h2>估值方法交叉檢核</h2>
-<table>
-  <tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 $521.91 vs 中值</th></tr>
-  <tr><td>FY2027 P/E×共識EPS(高信度,<b>目標價錨點</b>)</td><td>S&amp;P Global共識EPS $20.02;22~30倍(低於自身10年平均31.9倍);目標價取28倍=$561</td><td>$440.4~$600.6(中值$520.5)</td><td class="amber">合理偏高 -0.3%</td></tr>
-  <tr><td>FY2028 P/E×共識EPS(中信度,僅作Bull情境)</td><td>EPS $24.14(stockanalysis摘要欄「Next Year」,財年為本站推定,明細表需付費);22~30倍</td><td>$531.1~$724.2(中值$627.7)</td><td class="green">偏低 +20.3%</td></tr>
-  <tr><td>同業相對估值壓力測試(低信度,僅示警)</td><td>若微軟被重新定價至AMZN的22.8x~本身區間下緣22x,FY27 EPS $20.02</td><td>約$440~$456</td><td class="red">貴 -14.1%</td></tr>
-  <tr><td>分析師共識目標價(高信度,僅作對照)</td><td>56位;低$440~高$870;中位數$630</td><td>$440~$870(中位數$630)</td><td class="amber">中位數 +20.7%</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">目標價只錨定單一高信度方法(FY27 P/E×共識EPS區間$440.4~$600.6),$561落於區間中上段、不與其他方法平均。FY28共識EPS尚不足以支撐目標價(財年標示未確認、明細不可得);分析師中位數$630高出本站目標價約12%,差距主要來自券商對28~30倍以上與FY28獲利的樂觀假設,僅供對照。</div>
-
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:合理偏高。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">如果你相信「Azure與AI基礎設施仍是企業AI最大受惠者」的多頭邏輯,那麼微軟的基本面確實是三大雲端中最穩的:營收+19%、營業利益率約47%、下季Azure財測+49~50%。但現價對應FY2027共識EPS $20.02的Forward P/E約26.1倍,P/E法中值$520.5與現價幾乎相等(-0.3%),而同業在10/29~10/30已被降至18~23倍;微軟財報優於預期、股價卻只持平,代表利多已被價格吸收,上檔空間僅+7.5%,故為「合理偏高」而非「偏低」。</div>
-</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">散戶情緒</div><div class="value amber">查無本次更新</div><div class="bar"><div style="width:50%;background:var(--amber)"></div></div><div class="note">財報後StockTwits/Reddit情緒本次未取得可查證數字,不列(前版10/07為中性~偏多)</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value">Strong Buy,56位</div><div class="note">均值$629.69/中位數$630/區間$440~$870;39 Strong Buy、12 Buy、5 Hold、0 Sell(2026/10/30)</div></div>
-  <div class="card"><div class="label">獲利預估路徑</div><div class="value">$20.02(FY27共識)→ $24.14(FY28共識摘要)</div><div class="note">FY28 EPS為stockanalysis摘要欄數字,財年標示由本站推定;FY29無可查證共識,本次不列</div></div>
-</div>
-
-<h2>兩年估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>EPS(共識)</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積,非年化)</th></tr>
-  <tr><td>FY2027(今年度,共識)</td><td>$20.02</td><td>22~30x</td><td>$440.4~$600.6(中值$520.5)</td><td class="amber">約 -0.3%</td></tr>
-  <tr><td>FY2028(+1年,共識摘要)</td><td>$24.14(財年標示推定)</td><td>22~30x</td><td>$531.1~$724.2(中值$627.7)</td><td class="green">約 +20.3%</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">報酬欄為累積報酬(中值/分析基準價-1)。FY2029無可查證公開共識,不列。以現價買入,今年度中值與現價相當,報酬需仰賴FY28獲利如期成長且倍數不再壓縮。</div>
-
-<h2>四種股價情境</h2>
-<!-- 刻度 380~850;left% = (價格-380)/470×92+4 -->
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:19.7%"><div class="lbl">Bear(3~6月)</div><div class="price red">$440~$480</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:35.5%"><div class="lbl">Base(6~12月)</div><div class="price amber">$521~$561</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:52.4%"><div class="lbl">Bull(12~18月)</div><div class="price green">$603~$652</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:71.3%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">$700~$748</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:31.8%"><div class="arrow">▲</div><div class="price">$521.91</div><div class="lbl">現價</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬(中值)</th></tr>
-  <tr><td class="red">Bear</td><td>$440~$480</td><td>AI資本支出回報疑慮蔓延到微軟、OpenAI曝險或FCF惡化,微軟被重新定價至同業方向,FY27 EPS $20.02 × 22~24倍,即P/E區間下緣</td><td class="red">約 -11.9%</td></tr>
-  <tr><td class="amber">Base</td><td>$521~$561</td><td>FY27 EPS $20.02 × 26~28倍,Azure +48~50%兌現、產能逐步開出;上緣即目標價$561</td><td>約 +3.7%</td></tr>
-  <tr><td class="green">Bull</td><td>$603~$652</td><td>FY28共識摘要EPS $24.14 × 25~27倍,Azure維持+50%上下且資本支出回報被市場接受(財年標示為推定,信度中等)</td><td class="green">約 +20.2%</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>$700~$748</td><td>AI貨幣化全面兌現,FY28共識摘要EPS $24.14 × 29~31倍,貼近共識中位數$630之上、接近高端券商目標但低於最高$870</td><td class="green">約 +38.7%</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|逆勢分批,適合中長期</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>倉位</th></tr>
-      <tr><td>第一批</td><td class="green">$498~$506</td><td>30%</td></tr>
-      <tr><td>第二批</td><td class="green">$470~$480</td><td>30%</td></tr>
-      <tr><td>第三批</td><td class="green">$440~$455</td><td>40%</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">第一批對應約24.9~25.3倍(10月收盤最低為$512.80,尚未到位,需再回檔約3%);第二批約23.5~24.0倍;第三批下緣即硬停損。硬停損:收盤跌破 <b class="red">$440</b> ≈ FY27 EPS×22倍(P/E法區間下緣),代表市場把微軟與同業一併降為AI資本支出回報存疑的標的、本站中性偏多的Azure邏輯失效,無條件出場。前版$455(約23倍)下修至$440,因FY27 EPS上修且同業重新定價;$440同為共識目標價最低值,現價距停損約-15.7%,屬寬停損,故採分批。</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢突破,適合波段</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:收盤站上52週高點$551.15且帶量,同時FY27共識EPS續上修(目標價隨EPS×28倍上移,例如EPS $20.50→約$574)<br>
-    進場區:<b class="green">$553~$562</b>(與目標價$561相近,故僅在EPS上修時才有空間)<br>
-    移動停利:跌破20日均線或高點回檔8%<br>
-    假突破失效:觸發後5個交易日內跌回$545即出場</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">$361~418</td><td>EPS $19 × 19~22x;Azure 掉到 40% 以下,Copilot 降價</td><td class="red">約 -15.4%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">$482~562</td><td>EPS $20.08 × 24~28x;Azure 達成 49~50% 財測</td><td class="green">約 +13.4%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">$607~680</td><td>EPS $24.28 × 25~28x;Copilot 重新加速</td><td class="green">約 +39.8%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">$712~770</td><td>EPS $28.5 × 25~27x;FY2029 獲利提前反映</td><td class="green">約 +61.0%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div class="tw fit"><table><tr><th>批次</th><th>價位</th><th>倉位</th></tr><tr><td>第一批</td><td class="green n">440~451</td><td>35%(約 21.9~22.5x)</td></tr><tr><td>第二批</td><td class="green n">428~439</td><td>35%(約 21.3~21.9x)</td></tr><tr><td>第三批</td><td class="green n">417~427</td><td>30%(約 20.8~21.3x)</td></tr></table></div>
+<div class="note">硬停損:收盤跌破 <b class="red">415</b>,距現價 -9.8%。在 12/15 收盤低點 422.28 美元之下,約 20.7x;跌破代表 Azure 減速成真。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">$500</b>,且Azure 成長達到財測<br>
+進場區:$500~515<br>
+假突破:觸發後兩日內收回 $485 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">第一次減碼(兩軌共用)</div><div class="value amber">$561~$580</div><div class="note">賣出25~50%;對應目標價$561與29倍上緣(約$581)</div></div>
-  <div class="card"><div class="label">第二次減碼(兩軌共用)</div><div class="value amber">$625~$652</div><div class="note">Bull區中上緣、貼近共識中位數$630;續抱條件是Azure財測+49~50%如期兌現且FCF轉升</div></div>
+<div class="card"><div class="label">第一次減碼</div><div class="value amber">$522~562</div><div class="note">賣出 25~35%;到達目標價與 Base 區上緣</div></div>
+<div class="card"><div class="label">第二次減碼</div><div class="value amber">$607~680</div><div class="note">再賣 25~35%;續抱條件是 Bull 情境的假設已兌現</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">① <b>催化劑</b>:10/28 FY27 Q1財報全面優於預期(營收$92.28B、EPS $4.89、Azure +48%、Q2財測+49~50%、資本支出低於預期),但10/29股價僅-0.16%、10/30再-1.55%至$521.91,原因是Alphabet、Amazon財報引爆的AI變現疑慮使市場不再為好消息加價;很少人討論的是OpenAI營收已占微軟Q1營收約10.8%,而其虧損使GAAP EPS少$0.41。</div>
-<div class="concl">② <b>估值</b>:如果你相信「Azure與AI基礎設施仍是企業AI最大受惠者」的多頭邏輯,那麼相較自身10年平均31.9倍並不貴,但相較同業(Alphabet 18.4x、Amazon 22.8x)屬於合理偏高,原因是Forward P/E約26.1倍(521.91÷20.02)、P/E法中值$520.5與現價幾乎相等,而FCF殖利率僅約1.5%。</div>
-<div class="concl">③ <b>結論</b>:這是一筆建議中性看待、等回檔分批布局的中長期操作,原因是目標價$561(FY27共識EPS $20.02×28倍)僅較現價高7.5%、落在中性區間,共識中位數$630不作錨點;左側分批($498~$506起)、收盤跌破$440出場,右側待收盤站上$551.15且EPS續上修再追,下一驗證點為約2027/1月底FY27 Q2財報。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/01/27(約)</span>MSFT FY27 Q2 財報(日期依往例推估):Azure 是否達 49~50% 財測、OpenAI 影響、Copilot 席次</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:股價落後的真正原因是<b>市場發現 AI 付費成長變慢</b>,而且很依賴 OpenAI;但很少人討論的是釋出的算力可以轉給其他客戶,Azure 供給仍然不足。</div>
+<div class="concl">② <b>估值</b>:如果你相信 Azure 成長能維持四成以上,現價 22.9x 屬於<b>合理偏低</b>。</div>
+<div class="concl">③ <b>結論</b>:中性——目標價 $522(+13.4%),失效價 $415(-9.8%),報酬風險比 1.4,未達偏多要求的 1.5。1 月底財報若 Azure 達標,可升評。</div>
 <footer>
-資料時間:收盤價(<a href="https://stockanalysis.com/stocks/msft/history/" target="_blank" rel="noopener">stockanalysis.com/history</a>,2026/10/30收盤);分析師共識目標價/EPS/營收預估與評等分布(<a href="https://stockanalysis.com/stocks/msft/forecast/" target="_blank" rel="noopener">stockanalysis.com/forecast</a>,S&amp;P Global 56位,2026/10/30);市值、TTM財務比率、52週區間(<a href="https://stockanalysis.com/stocks/msft/" target="_blank" rel="noopener">stockanalysis.com</a>、<a href="https://stockanalysis.com/stocks/msft/statistics/" target="_blank" rel="noopener">statistics</a>);FY27 Q1財報(<a href="https://www.newsquawk.com/headlines/microsoft-corporation-msft-q1-fy27-usd-eps-492-exp-472-revenue-923bln-exp-906bln" target="_blank" rel="noopener">Newsquawk</a>、<a href="https://247wallst.com/cards/microsoft-q1-2027-earnings-msft-01m6223bcjxyqzvby9cw8yzzqb" target="_blank" rel="noopener">24/7 Wall St.</a>、<a href="https://aiweekly.co/alerts/microsoft-q1-revenue-hits-923b-azure-up-48-as-capex-jumps-to-394b-with-175b" target="_blank" rel="noopener">AI Weekly</a>);Q2財測與產能(<a href="https://fourweekmba.com/ai-microsoft-sees-azure-growing-up-to-50-as-revenue-nears-97b/" target="_blank" rel="noopener">FourWeekMBA</a>,引CNBC);資本支出與租賃分類調整(<a href="https://cryptobriefing.com/microsoft-capex-accounting-change-ai-spending/" target="_blank" rel="noopener">Crypto Briefing</a>);OpenAI曝險(<a href="https://www.newsbytesapp.com/news/business/microsoft-earned-10-billion-from-openai-in-q1-fiscal-2027/tldr" target="_blank" rel="noopener">NewsBytes</a>引10-Q);員工自願離職方案(<a href="https://www.fox29.com/news/microsoft-offers-voluntary-buyouts-60000-employees-tech-giant-reshapes-its-workforce" target="_blank" rel="noopener">FOX 29</a>);10月科技股走勢(<a href="https://aljazeera.com/economy/2026/10/23/us-tech-stocks-tumble-as-investors-fret-over-ai-spending" target="_blank" rel="noopener">Al Jazeera</a>)。<br>
-主要來源:stockanalysis.com、Newsquawk、24/7 Wall St.、AI Weekly、FourWeekMBA、Crypto Briefing、NewsBytes/Unite.AI、FOX 29、Al Jazeera;同業倍數取自本站GOOG/AMZN/AAPL頁面。<br>
-「查無」欄位代表公開來源未取得精確數字,不做推測。財報數字多為二手整理,與公司8-K/10-Q可能有口徑差異;10年平均本益比31.9倍沿用2026/09初版(Macrotrends)。四情境價位與交易計畫為分析框架推導,非精確預測。<br>
-<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
+股價基準:2026/12/23 收盤(美東);製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>微軟未證實 Copilot 席次數字。
+<br>主要來源:<ul><li><a href="https://stockanalysis.com/stocks/msft/forecast/" rel="noopener">stockanalysis.com MSFT 預估與財務數據</a></li><li><a href="https://finance.yahoo.com/quote/MSFT/history" rel="noopener">Yahoo Finance 日線收盤價</a></li><li><a href="https://news.cnyes.com/news/id/6683857" rel="noopener">鉅亨網/巴隆 Stifel 談 OpenAI 影響</a></li><li><a href="https://news.cnyes.com/news/id/6697671" rel="noopener">鉅亨網 Copilot 席次放緩</a></li><li><a href="https://news.cnyes.com/news/id/6665836" rel="noopener">鉅亨網 四大雲端資本支出</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>

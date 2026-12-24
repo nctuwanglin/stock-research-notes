@@ -18,7 +18,7 @@ import ssl
 import subprocess
 import sys
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,13 +30,14 @@ PRICES_JSON = os.path.join(BASE, "data", "prices.json")
 TWSE_STOCK_DAY = "https://www.twse.com.tw/exchangeReport/STOCK_DAY_ALL?response=json"
 TPEX_QUOTES = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
 DISPO_LOCAL = os.path.expanduser("~/twse-disposition/index.html")
-DISPO_URL = "https://nctuwanglin.github.io/stock-research-notes/../twse-disposition/"  # placeholder, real below
 DISPO_URL = "https://nctuwanglin.github.io/twse-disposition/"
 STOCKINFO_LOCAL = os.path.expanduser("~/twse-disposition/data/stock_info.json")
 STOCKINFO_URL = "https://nctuwanglin.github.io/twse-disposition/data/stock_info.json"
 
 US_EASTERN = ZoneInfo("America/New_York")
-YAHOO_CHART = "https://{host}.finance.yahoo.com/v8/finance/chart/{code}?range=5d&interval=1d"
+TAIPEI = ZoneInfo("Asia/Taipei")   # GitHub Actions 跑在 UTC,日期一律以台灣為準
+# range 取 6 個月:除了最後收盤,也要涵蓋分析日之後的股票分割(events=split)
+YAHOO_CHART = "https://{host}.finance.yahoo.com/v8/finance/chart/{code}?range=6mo&interval=1d&events=split"
 NASDAQ_INFO = "https://api.nasdaq.com/api/quote/{code}/info?assetclass=stocks"
 NASDAQ_TS = re.compile(r"([A-Z][a-z]{2})\s+(\d{1,2}),\s*(\d{4})")
 MONTHS = {m: i + 1 for i, m in enumerate(
@@ -124,6 +125,59 @@ def parse_yahoo_chart(text, ref_date, code):
     return None
 
 
+def parse_yahoo_splits(text, code):
+    """Yahoo chart JSON → [(yyyy-mm-dd, 倍數)];1 拆 8 回傳 8.0。沒有分割或格式不符回空清單。"""
+    try:
+        r = json.loads(text)["chart"]["result"][0]
+        if (r["meta"]["symbol"] or "").upper() != code.upper():
+            return []
+        off = r["meta"]["gmtoffset"]
+        out = []
+        for e in ((r.get("events") or {}).get("splits") or {}).values():
+            d = datetime.fromtimestamp(e["date"] + off, tz=timezone.utc).date()
+            out.append((d.isoformat(), e["numerator"] / e["denominator"]))
+        return sorted(out)
+    except (ValueError, KeyError, IndexError, TypeError, ZeroDivisionError):
+        return []
+
+
+def split_factor(splits, analysis_date):
+    """分析日之後生效的分割,累乘成一個倍數;沒有就是 1。"""
+    f = 1.0
+    for d, k in splits or []:
+        if d > analysis_date and k > 0:
+            f *= k
+    return f
+
+
+def apply_split(meta, factor):
+    """把分析當時的價位換算成分割後價位。只用於顯示,不改 stocks.json。"""
+    if not factor or factor == 1:
+        return meta
+    out = dict(meta, split_factor=factor)
+    for k in ("analysis_price", "target", "stop"):
+        if meta.get(k) is not None:
+            out[k] = round(meta[k] / factor, 2)
+    return out
+
+
+# 收盤價與分析基準價差到這個程度,通常是分割、減資或代號錯置,不是行情
+SCALE_LO, SCALE_HI = 0.35, 3.0
+
+
+def scale_suspect(meta, close):
+    base = meta.get("analysis_price")
+    return bool(base and close and not SCALE_LO <= close / base <= SCALE_HI)
+
+
+def last_us_weekday(ref):
+    """ref 之前最近的平日(不含美股假日;遇假日只會多試一個來源,不影響結果)。"""
+    d = ref - timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= timedelta(days=1)
+    return d
+
+
 def parse_nasdaq_info(text, ref_date, code):
     """Nasdaq quote info JSON → (yyyymmdd, close);無可用資料回 None。
 
@@ -153,16 +207,22 @@ def parse_nasdaq_info(text, ref_date, code):
     return dt.strftime("%Y%m%d"), close
 
 
-def fetch_us_closes(codes):
+def fetch_us_closes(codes, splits=None):
     """美股收盤價 {code: (yyyymmdd, close)}。個股三段備援全失敗即不出現在結果中。
+
+    來源偶爾會把最近一個交易日的收盤留空(2026/12/23 實際發生,整批停在 12/21),
+    此時不直接接受較舊的一筆,而是續試下一個來源,最後取日期最新者。
+    傳入 splits(dict)時順便填入 {code: [(日期, 倍數)]}。
 
     順序:Yahoo query1 → Yahoo query2 → Nasdaq。
     query1/query2 是不同主機,分別重試對 429 速率限制有實質幫助;
     Nasdaq 排第三是因為覆蓋率有缺口(實測 SNDK 持續回 code 3004)。
     """
     ref = us_today()
+    want = last_us_weekday(ref).strftime("%Y%m%d")
     out = {}
     for code in codes:
+        best = None
         for url, parser in (
             (YAHOO_CHART.format(host="query1", code=code), parse_yahoo_chart),
             (YAHOO_CHART.format(host="query2", code=code), parse_yahoo_chart),
@@ -170,14 +230,24 @@ def fetch_us_closes(codes):
         ):
             host = url.split("/")[2]
             try:
-                got = parser(fetch(url, retries=2), ref, code)
+                text = fetch(url, retries=2)
+                got = parser(text, ref, code)
+                if splits is not None and parser is parse_yahoo_chart and code not in splits:
+                    splits[code] = parse_yahoo_splits(text, code)
             except Exception as e:
                 print(f"WARN us {code} via {host}: {e}", file=sys.stderr)
                 continue
             if got:
-                out[code] = got
-                break
+                if best is None or got[0] > best[0]:
+                    best = got
+                if best[0] >= want:
+                    break
+                continue
             print(f"WARN us {code} via {host}: no usable bar", file=sys.stderr)
+        if best:
+            out[code] = best
+            if best[0] < want:
+                print(f"NOTE us {code}: 最新收盤為 {best[0]}(預期 {want},可能是美股休市)", file=sys.stderr)
         else:
             print(f"WARN us {code}: all sources failed", file=sys.stderr)
     return out
@@ -374,7 +444,7 @@ def build_fresh_html(meta, close, price_date, today):
     parts = []
     if close is not None:
         base = meta["analysis_price"]
-        pct = (close / base - 1) * 100 if base else 0
+        pct = round((close / base - 1) * 100, 1) + 0.0 if base else 0.0   # +0.0 避免顯示「−0.0%」
         cls = "up" if pct > 0.05 else ("down" if pct < -0.05 else "flat")
         arrow = "▲" if pct > 0.05 else ("▼" if pct < -0.05 else "―")
         dstr = f"{price_date[4:6]}/{price_date[6:8]}" if len(price_date) == 8 else price_date
@@ -412,6 +482,8 @@ def review_state(meta, close):
     tgt, stop, rating = meta.get("target"), meta.get("stop"), meta.get("rating")
     if close is None or tgt is None:
         return "", None
+    if scale_suspect(meta, close):
+        return "drift", None
     up = (tgt / close - 1) * 100
     if stop is not None and close <= stop:
         return "stop", up
@@ -433,10 +505,17 @@ def build_verdict_html(meta, close):
     prefix = "$" if meta.get("market") == "us" else ""
     ref = close if close is not None else meta["analysis_price"]
     tag = "現價" if close is not None else "分析價"
+    if scale_suspect(meta, close):
+        # 不顯示上檔 %:基準不同的價格相除只會得到誤導的數字(SNDK 1 拆 8 曾顯示 +989%)
+        return (f'{tag} <b>{prefix}{ref:g}</b>'
+                f'<span class="stopalert">⚠ 價位基準待確認:分析當時為 {prefix}{meta["analysis_price"]:g},'
+                f'差距過大,可能有股票分割或減資,目標價與失效價暫不比較</span>')
     up = (tgt / ref - 1) * 100
     cls = "up" if up > 0 else ("down" if up < 0 else "flat")
     html = (f'{tag} <b>{prefix}{ref:g}</b> → 目標價 <b>{prefix}{tgt:g}</b>'
             f'<span class="{cls}"> ({up:+.1f}%)</span>')
+    if meta.get("split_factor"):
+        html += f'<span class="flat">|價位已依 1 拆 {meta["split_factor"]:g} 換算</span>'
     # 停損已觸發:收盤跌破自己的失效價時,左側分批計畫依定義已不適用。
     # 這是會隨股價變動的即時狀態,所以由腳本每日重算,不寫死在 HTML 裡。
     stop = meta.get("stop")
@@ -455,8 +534,11 @@ def build_verdict_html(meta, close):
     return html
 
 
-def fill_dashboard_verdict(stocks, prices):
-    """把結論卡的動態列同步到各個股頁(與 index.html 用同一個 .verdict 佔位符)。"""
+def fill_dashboard_verdict(stocks, prices, today=None):
+    """把結論卡的動態列同步到各個股頁(與 index.html 用同一個 .verdict 佔位符)。
+
+    個股頁另外附上「分析距今幾天」:現價每天更新、分析內容不會,兩者並列時容易誤以為全頁都是新的。
+    """
     filled, missing = 0, []
     for code, meta in stocks.items():
         path = os.path.join(BASE, meta["file"])
@@ -465,6 +547,10 @@ def fill_dashboard_verdict(stocks, prices):
         s = open(path, encoding="utf-8").read()
         orig = s
         html = build_verdict_html(meta, (prices.get(code) or {}).get("close"))
+        n_days = age_days(meta["analysis_date"], today) if today else None
+        if n_days is not None and n_days > 7:
+            html += (f'<span class="flat">|分析內容停在 {meta["analysis_date"].replace("-", "/")}'
+                     f'({n_days} 天前),僅現價每日更新</span>')
         s, n = re.subn(rf'(<div class="verdict" data-code="{re.escape(code)}">).*?(</div>)',
                        lambda m: m.group(1) + html + m.group(2), s, count=1, flags=re.S)
         if not n:
@@ -490,6 +576,10 @@ def build_dispo_badge(code, dispo, attn, market):
     return ""
 
 
+GROUP_LABEL = {"market": "依市場篩選", "concl": "依結論篩選", "tag": "依產業別篩選",
+               "review": "依評等狀態篩選", "sort": "排序方式"}
+
+
 def build_chips_html(stocks, prices=None):
     """依 stocks.json 自動產生篩選 chips(市場→結論→產業別)。
 
@@ -511,8 +601,8 @@ def build_chips_html(stocks, prices=None):
 
     def chip(f, label, n, on=False):
         cnt = f'<span class="n">{n}</span>' if n is not None else ""
-        return (f'<span class="chip{" on" if on else ""}" data-f="{f}">'
-                f'{label}{cnt}</span>')
+        return (f'<button type="button" class="chip{" on" if on else ""}" data-f="{f}" '
+                f'aria-pressed="{"true" if on else "false"}">{label}{cnt}</button>')
 
     rows = []
     # 市場(最上)
@@ -520,14 +610,14 @@ def build_chips_html(stocks, prices=None):
     for key, lab in (("tw", "台股"), ("us", "美股")):
         if mkt_n.get(key):
             cs.append(chip(f"market:{key}", lab, mkt_n[key]))
-    rows.append(f'<div class="chips" id="chips-market" data-dim="market">'
+    rows.append(f'<div class="chips" id="chips-market" data-dim="market" role="group" aria-label="' + GROUP_LABEL["market"] + '">'
                 f'<span class="clabel">市場</span>{"".join(cs)}</div>')
     # 結論
     cs = [chip("all", "全部", total, True)]
     for key, lab in (("buy", "偏多"), ("hold", "中性"), ("avoid", "觀望")):
         if concl_n.get(key):
             cs.append(chip(f"concl:{key}", lab, concl_n[key]))
-    rows.append(f'<div class="chips" id="chips-concl" data-dim="concl">'
+    rows.append(f'<div class="chips" id="chips-concl" data-dim="concl" role="group" aria-label="' + GROUP_LABEL["concl"] + '">'
                 f'<span class="clabel">結論</span>{"".join(cs)}</div>')
     # 產業別(最下,依檔數多寡排序);超過 VISIBLE 個先收起,避免灌爆版面
     VISIBLE = 9
@@ -539,9 +629,9 @@ def build_chips_html(stocks, prices=None):
             c = c.replace('class="chip"', 'class="chip more"')
         cs.append(c)
     hidden_n = max(0, len(ordered) - VISIBLE)
-    toggle = (f'<span class="chipmore" data-more="chips-tag" '
-              f'data-n="{hidden_n}">＋{hidden_n} 更多</span>' if hidden_n else "")
-    rows.append(f'<div class="chips" id="chips-tag" data-dim="tag">'
+    toggle = (f'<button type="button" class="chipmore" data-more="chips-tag" aria-expanded="false" '
+              f'data-n="{hidden_n}">＋{hidden_n} 更多</button>' if hidden_n else "")
+    rows.append(f'<div class="chips" id="chips-tag" data-dim="tag" role="group" aria-label="' + GROUP_LABEL["tag"] + '">'
                 f'<span class="clabel">產業別</span>{"".join(cs)}{toggle}</div>')
     # 狀態:評等是否仍與最新收盤相符(見 review_state);卡片的 data-review 由 main() 每日重寫
     n_stop = n_drift = 0
@@ -555,18 +645,19 @@ def build_chips_html(stocks, prices=None):
           chip("review:need", "評等待重評", n_stop + n_drift),
           chip("review:stop", "停損已觸發", n_stop),
           chip("review:ok", "評等相符", total - n_stop - n_drift)]
-    rows.append(f'<div class="chips" id="chips-review" data-dim="review">'
+    rows.append(f'<div class="chips" id="chips-review" data-dim="review" role="group" aria-label="' + GROUP_LABEL["review"] + '">'
                 f'<span class="clabel">狀態</span>{"".join(cs)}</div>')
     # 排序:依 .verdict 的距目標價 %(每日以最新收盤重算)由前端排序,不帶計數
     cs = [chip("all", "最新分析", None, True),
           chip("sort:up-desc", "上檔空間 高→低", None),
           chip("sort:up-asc", "上檔空間 低→高", None)]
-    rows.append(f'<div class="chips" id="chips-sort" data-dim="sort">'
+    rows.append(f'<div class="chips" id="chips-sort" data-dim="sort" role="group" aria-label="' + GROUP_LABEL["sort"] + '">'
                 f'<span class="clabel">排序</span>{"".join(cs)}</div>')
 
     js = ("(function(){var t=document.querySelector('.chipmore');if(!t)return;"
           "t.onclick=function(){var g=document.getElementById(t.dataset.more);"
           "var open=g.classList.toggle('expanded');"
+          "t.setAttribute('aria-expanded',open);"
           "t.textContent=open?'收合':'＋'+t.dataset.n+' 更多';};})();")
     return f'<div class="filters">{"".join(rows)}</div><script>{js}</script>'
 
@@ -651,6 +742,7 @@ def build_calendar_html(cal_events, stocks, dispo, today):
                 pass
     # 只保留:未來事件 + 過去 14 天內(逾期=待驗證)
     kept = [x for x in events if (x[0] - today).days >= -14]
+    n_old = len(events) - len(kept)   # 逾 14 天仍未驗證:不列出,但要說有幾筆,不能無聲消失
     upd = today.strftime("%Y/%m/%d")
     if not kept:
         return (f'<div class="cal"><h3>📅 催化劑日曆(自動更新 {upd})</h3>'
@@ -724,8 +816,12 @@ def build_calendar_html(cal_events, stocks, dispo, today):
                 dots = f'<span class="caldots">{bits}</span>'
             if d == today:
                 klass += " today"
-            attr = f' data-d="{d.isoformat()}"' if info else ""
-            cells.append(f'<div class="{klass}"{attr}><span>{dd}</span>{dots}</div>')
+            if info:
+                cells.append(f'<button type="button" class="{klass}" data-d="{d.isoformat()}" '
+                             f'aria-expanded="false" aria-label="{m}月{dd}日,{info["solo"] + info["agg"]} 項事件">'
+                             f'<span>{dd}</span>{dots}</button>')
+            else:
+                cells.append(f'<div class="{klass}"><span>{dd}</span>{dots}</div>')
         grid = f'<div class="calgrid">{"".join(cells)}</div>'
 
         rows = []
@@ -773,7 +869,7 @@ def build_calendar_html(cal_events, stocks, dispo, today):
         "ps.forEach(function(p,k){if(!p.hasAttribute('hidden'))i=k;});"
         # 收合:清掉選取狀態、隱藏事件清單、還原提示行
         "function clr(){"
-        "c.querySelectorAll('.calcell.sel').forEach(function(x){x.classList.remove('sel');});"
+        "c.querySelectorAll('.calcell.sel').forEach(function(x){x.classList.remove('sel');x.setAttribute('aria-expanded','false');});"
         "c.querySelectorAll('.calrow.show').forEach(function(x){"
         "x.classList.remove('show');if(x.tagName==='DETAILS')x.open=false;});"
         "c.querySelectorAll('.callist.on').forEach(function(x){x.classList.remove('on');});"
@@ -789,7 +885,7 @@ def build_calendar_html(cal_events, stocks, dispo, today):
         "var tb=c.querySelector('[data-nav=today]');if(tb)tb.onclick=function(){"
         "ps.forEach(function(p,j){if(p.dataset.m==='" + f"{cur[0]}-{cur[1]:02d}" + "')show(j);});};"
         # 選取某日:展開當日事件
-        "function pick(cell){var p=ps[i];cell.classList.add('sel');"
+        "function pick(cell){var p=ps[i];cell.classList.add('sel');cell.setAttribute('aria-expanded','true');"
         "p.querySelector('.calhint').hidden=true;"
         "p.querySelector('.callist').classList.add('on');"
         "p.querySelectorAll('.calrow[data-d=\"'+cell.dataset.d+'\"]').forEach("
@@ -810,19 +906,37 @@ def build_calendar_html(cal_events, stocks, dispo, today):
               '<span><i style="background:var(--muted);opacity:.75"></i>常態(月營收/法說)</span>'
               '</span>')
     head = (f'<div class="calhead">'
-            f'<button class="calnav" data-nav="prev">‹</button>'
+            f'<button class="calnav" data-nav="prev" type="button" aria-label="上個月">‹</button>'
             f'<span class="calmon">{cur[0]}年{cur[1]}月</span>'
-            f'<button class="calnav" data-nav="next">›</button>'
-            f'<button class="calnav" data-nav="today">今日</button>{legend}</div>')
+            f'<button class="calnav" data-nav="next" type="button" aria-label="下個月">›</button>'
+            f'<button class="calnav" data-nav="today" type="button">今日</button>{legend}</div>')
     foot = (f'<div class="calmore">共 {n_solo} 筆個股專屬催化劑;'
             f'月營收/法說會等常態事件已聚合為 {len(aggs)} 列(涵蓋 {n_agg_stocks} 檔次)。'
-            f'點月曆日期展開當日事件,再點一次收合。</div>')
+            f'點月曆日期展開當日事件,再點一次收合。'
+            + (f'另有 {n_old} 筆驗證點已過期超過 14 天,尚未回頭驗證。' if n_old else "") + '</div>')
     return (f'<div class="cal" id="calwrap"><h3>📅 催化劑日曆(自動更新 {upd})</h3>'
             f'{head}{"".join(panels)}{foot}</div><script>{js}</script>')
 
 
+def build_summary_html(stocks, prices, today):
+    """首頁開頭一行:價格各到哪一天、多少檔的分析已經過期。讓「價格新、分析舊」一眼看得出來。"""
+    def latest(us):
+        ds = [str(prices[c].get("date") or "") for c, m in stocks.items()
+              if c in prices and (m.get("market") == "us") == us and prices[c].get("close") is not None]
+        d = max(ds, default="")
+        return f"{d[4:6]}/{d[6:8]}" if len(d) == 8 else "查無"
+    ages = [age_days(m["analysis_date"], today) for m in stocks.values()]
+    old = sum(1 for a in ages if a is not None and a > 30)
+    need = sum(1 for c, m in stocks.items() if review_state(m, (prices.get(c) or {}).get("close"))[0])
+    miss = sum(1 for c in stocks if (prices.get(c) or {}).get("close") is None)
+    return (f'<div class="sub">收盤價:台股 {latest(False)}、美股 {latest(True)}(更新於 {today.strftime("%Y/%m/%d")})。'
+            f'共 {len(stocks)} 檔,其中 <b>{old}</b> 檔的分析超過 30 天、<b>{need}</b> 檔評等待重評'
+            + (f'、<b>{miss}</b> 檔抓不到收盤價' if miss else "")
+            + '。現價每天更新,目標價與評等停在各檔的資料日。</div>')
+
+
 def main():
-    today = date.today()
+    today = datetime.now(TAIPEI).date()
     stocks = json.load(open(STOCKS_JSON, encoding="utf-8"))
     stocks.pop("_comment", None)
     bad = {c: m.get("market") for c, m in stocks.items() if m.get("market") not in ("twse", "tpex", "us")}
@@ -833,23 +947,29 @@ def main():
     twse_date, twse = fetch_twse_closes()
     tpex_date, tpex = fetch_tpex_closes()
     us_codes = [c for c, m in stocks.items() if m["market"] == "us"]
-    us = fetch_us_closes(us_codes) if us_codes else {}
+    splits = {}
+    us = fetch_us_closes(us_codes, splits) if us_codes else {}
+    # 顯示用:分析日之後有股票分割的,價位先換算到分割後(stocks.json 保留原值,等重新分析時改)
+    shown = {c: apply_split(m, split_factor(splits.get(c), m["analysis_date"])) for c, m in stocks.items()}
     dispo, attn, dispo_date = load_dispo()
     tag_sup = load_tags_supplement()
 
     s = open(INDEX, encoding="utf-8").read()
     prices = {}
 
-    for code, meta in stocks.items():
+    for code, meta in shown.items():
         if meta["market"] == "us":
             got = us.get(code)
-            close, pdate = (got[1], got[0]) if got else (None, "")
+            # 來源是浮點數(87.31500244),四捨五入到分
+            close, pdate = (round(got[1] + 1e-9, 2), got[0]) if got else (None, "")
         else:
             close = (tpex if meta["market"] == "tpex" else twse).get(code)
             pdate = tpex_date if meta["market"] == "tpex" else twse_date
         prices[code] = {"close": close, "date": pdate,
                         "analysis_price": meta["analysis_price"],
                         "analysis_date": meta["analysis_date"]}
+        if meta.get("split_factor"):
+            prices[code]["split_factor"] = meta["split_factor"]
         # fresh div
         fresh = build_fresh_html(meta, close, pdate, today)
         s = re.sub(rf'(<div class="fresh" data-code="{re.escape(code)}">).*?(</div>)',
@@ -884,14 +1004,17 @@ def main():
     s = re.sub(r'<!--CALENDAR_START-->.*?<!--CALENDAR_END-->',
                "<!--CALENDAR_START-->\n" + cal_html + "\n<!--CALENDAR_END-->", s, flags=re.S)
 
-    chips_html = build_chips_html(stocks, prices)
+    chips_html = build_chips_html(shown, prices)
     s = re.sub(r'<!--CHIPS_START-->.*?<!--CHIPS_END-->',
                "<!--CHIPS_START-->\n" + chips_html + "\n<!--CHIPS_END-->", s, flags=re.S)
 
+    s = re.sub(r'<!--SUMMARY_START-->.*?<!--SUMMARY_END-->',
+               lambda m: "<!--SUMMARY_START-->" + build_summary_html(shown, prices, today) + "<!--SUMMARY_END-->",
+               s, flags=re.S)
     open(INDEX, "w", encoding="utf-8").write(s)
 
     dash_filled, dash_missing = fill_dashboard_dispo(stocks, dispo, attn, dispo_date)
-    vd_filled, vd_missing = fill_dashboard_verdict(stocks, prices)
+    vd_filled, vd_missing = fill_dashboard_verdict(shown, prices, today)
     # 任何已登記美股缺漏(全滅或部分)都必須讓 workflow 轉紅,見 us_errors()。
     # 刻意不在此 sys.exit(1):那會讓 workflow 跳過 commit 步驟,連當天台股更新一起丟掉。
     # 由 workflow 在 push 之後讀這個欄位決定成敗。

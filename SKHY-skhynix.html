@@ -4,302 +4,183 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SK海力士 SK Hynix (SKHY) 股票分析儀表板</title>
+<title>SK海力士 (SKHY) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  h3{font-size:14.5px;margin:6px 0 6px;color:var(--text);}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  .badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.8;margin-bottom:10px;}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .backhome{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:8px;}
-  .backhome:hover{color:var(--blue);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin:0 0 20px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdict{font-size:15px;margin-bottom:8px;}
-  .verdict b{font-size:18px;font-weight:800;}
-  .verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-/* ==== shared-overrides v3 ==== */
-  /* 停損已觸發提示(由 update_freshness.py 每日重算後注入 .verdict 內) */
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  /* 平板以下:多欄表格改為可局部橫捲,避免撐破整頁 */
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    /* 卡片內的長數字串(如 YoY+30.83%)屬不可斷詞,會把 flex 項目撐寬 */
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  /* 手機:縮邊距、四情境圖改縱向清單(絕對定位的 nowrap 標籤在窄螢幕必然互相遮疊) */
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  /* 鍵盤操作可見焦點 */
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  /* 列印:深色底改白底、避免卡片與表格被切斷 */
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
 <body>
-
+<!-- 本頁由 scripts/build_note.py 依 data/notes/SKHY.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>SK海力士 SK Hynix (SKHY) <span class="badge purple">事件:Q3營業利益83.3兆韓元優於預期,但ADR自$178.25跌至$149.21</span> <span class="badge amber">估值:合理偏低,ADR溢價約40%仍是折價陷阱</span> <span class="badge amber">結論:中性,論點未破但估值錨已下修</span></h1>
-<div class="sub">美股(NASDAQ,ADR;1 ADS = 0.1股韓股000660)・DRAM+HBM記憶體大廠|2026/07/10掛牌|重分析更新|股價截至 2026/10/30 美股正規盤收盤(USD),製表 2026/10/31(台北)</div>
+<h1>SK海力士 (SKHY) <span class="badge amber">評等:中性</span><span class="autodispo" data-code="SKHY"></span></h1>
+<div class="sub">記憶體(HBM、DRAM、NAND)|股價為 2026/12/23 收盤(美東)|財報資料到 2026 Q3|製表 2026/12/24</div>
+<div class="keyline"><b>事件</b> 長約延長到最長 7 年;但高盛等示警 2028 年獲利大減,美國再提 300% 記憶體關稅</div>
+<div class="keyline"><b>估值</b> 合理偏低|現價 3.2x 2027E EPS,是三大記憶體廠中最低之一</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">$125</span>(收盤跌破即出場)</span></div>
-  <div class="verdict" data-code="SKHY">現價 <b>$131.37</b> → 目標價 <b>$160</b><span class="up"> (+21.8%)</span><span class="stopalert" style="color:var(--amber);border-color:var(--amber);background:rgba(245,176,65,.12)">⚠ 評等待重評:以最新收盤計上檔 +21.8%,已超出「中性」門檻(-10%~+15%);評等為 2026-10-30 分析時的判斷</span></div>
-  <div class="vbasis">推導依據:單一方法錨定「FY26E共識EPS×5~7x」——FY26E共識EPS 358,672韓元/股(S&amp;P Global彙整37位分析師,經stockanalysis.com 10/30頁面),換算每ADS(0.1股)約35,867韓元,以10/30韓元兌美元1,334.3換算約$26.88,×5~7x得$134~$188(中值$161),目標價取約6.0x=$160,為高信度區間中值附近。刻意不採分析師均值$260.64:該均值未反映ADR較韓股溢價約40%。不與其他方法平均。失效價$125約為FY26E 4.7x,亦低於10/22盤中低點$130.79,代表Bear區間被打穿(溢價與韓股同時惡化)。</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">$112</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 1.1</span></div>
+<div class="verdict" data-code="SKHY">現價 <b>$127.49</b> → 目標價 <b>$144</b><span class="up"> (+13.0%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>2027E EPS(每單位 ADS) $39.9 × 3.2~4x = $128~160,取 3.6x = <b>$144</b>。倍數比美光的 4.75x 低約兩成五,反映關稅與韓國設備許可風險。上次以 2026E × 6x 評價,這次往前推一年。</div>
 </div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/10/30</th><th>本次<br>2026/12/23</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">$149.21</td><td class="n">$127.49</td><td class="red">-14.6%</td></tr><tr><td>目標價</td><td class="n">$160</td><td class="n">$144</td><td class="red">-10.0%</td></tr><tr><td>分析當時的上檔</td><td class="n">+7.2%</td><td class="n">+13.0%</td><td>—</td></tr><tr><td>失效價</td><td class="n">$125</td><td class="n">$112</td><td>舊失效價已在 2026/11/05 收盤跌破;期間最低收盤 $103.57(11/20)</td></tr><tr><td>評等</td><td class="amber">中性</td><td class="amber">中性</td><td>不變</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>評價年度從 2026E 換成 2027E,倍數改用 3.6x,目標價從 $160 降到 $144。獲利創高但市場只看 2028 年,維持中性。</div>
+<div class="flow warn"><b>已持有者留意:</b>舊失效價 125 美元在 11 月跌破,目前股價又回到它上方。新失效價是 $112。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價</div><div class="value">$149.21</div><div class="note">2026/10/30正規盤收盤(-7.95%;stockanalysis.com);較10/7舊分析價$178.25-16.3%,較10/28收盤$164.70-9.4%,較10/5高點收盤$195.02-23.5%</div></div>
-  <div class="card"><div class="label">ADR較韓股溢價(本頁自行估算)</div><div class="value red">約40%</div><div class="note">10/30:ADR $149.21×10×1,334.3≈199.1萬韓元 vs 韓股收142萬韓元(Korea Herald);兩市收盤時間不同,屬近似值。10/6 Bloomberg為約38%,溢價並未收斂</div></div>
-  <div class="card"><div class="label">市值</div><div class="value">約$1.09兆</div><div class="note">依約7.28億股×10×ADR價換算的近似值,非官方揭露</div></div>
-  <div class="card"><div class="label">Forward P/E(ADR價)</div><div class="value amber">FY26E約5.5x/FY27E約3.8x</div><div class="note">FY26E EPS約$26.88、FY27E約$39.51(共識韓元EPS 358,672/527,160 ÷10÷1,334.3);韓股等值價則FY26E約4.0x</div></div>
-  <div class="card"><div class="label">ADR上市以來收盤區間</div><div class="value">$131.69~$199.87</div><div class="note">收盤低點10/22 $131.69(盤中$130.79);非完整52週區間</div></div>
-  <div class="card"><div class="label">下次財報</div><div class="value amber">查無</div><div class="note">公司尚未公告Q4/FY26日期;依慣例推估2027年1月下旬,僅供參考</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">$127.49</div><div class="note">前一日 $125.34(+1.7%);距今年高點 -36%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">101.91~199.87</div><div class="note">低點 11/25、高點 09/09</div></div>
+<div class="card"><div class="label">近四季毛利率</div><div class="value green">77.38%</div><div class="note">營業利益率 74.50%</div></div>
+<div class="card"><div class="label">2026E → 2027E EPS</div><div class="value ">360.67K → 532.59K 韓元</div><div class="note">每股普通股;1 單位 ADS 等於 0.1 股</div></div>
+<div class="card"><div class="label">分析師目標價</div><div class="value ">$129~$400</div><div class="note">平均 $238.14、中位數 $237.5</div></div>
+<div class="card"><div class="label">預估本益比</div><div class="value ">3.4x</div><div class="note">美光 4.0x、SanDisk 2.9x</div></div>
 </div>
-
-<h2>⓪ 事件影響分析 — 財報強、股價仍破底:是倍數壓縮,不是論點破裂</h2>
-<h3>事件摘要:10/28 SK海力士公布Q3(初步數字,獨立會計師查核未完成);ADR當日+13.30%至$164.70,但10/29 -1.58%、10/30 -7.95%至$149.21</h3>
-<div class="flow">Q3營收104.6155兆韓元(YoY+328%,首度破百兆)、營業利益83.3338兆韓元(YoY+632%,利益率約80%),優於市場預期約76.7~78兆(Reuters經roic.ai轉述約76.7兆;本頁舊版共識約78兆,來源不一)。但淨利僅39.8兆韓元,因營業外淨損32.6兆(外匯淨損11.6兆、投資評價損22.9兆;兩者合計34.5兆與32.6兆差約1.9兆,逐字稿摘要未說明)。管理層表示DRAM與HBM供給已「實質售罄」至2029年,供不應求持續到2030年,2027/2028年產能逾50%已有長約;HBM4將於Q4出貨量與營收超越HBM3E;M15X年底滿載;Q3 DRAM ASP QoQ高20%區間、NAND中20%區間;2027年資本支出將「顯著增加」但金額未揭露。股東回饋:2026年約100兆韓元(含至少30兆現金股利、逾60兆庫藏股,含已完成的40兆);Q3股利14兆(每股2萬韓元,其中1萬為Kioxia投資收益特別股利)、新庫藏股20兆(10兆註銷、10兆員工獎酬,後者不計入回饋計畫)。(Korea Times 10/28、StockHub逐字稿摘要)</div>
-<h3>為什麼從$178.25跌到$149.21?拆解:ADR=韓股×匯率×溢價,主因是韓股本身下跌,不是溢價崩</h3>
-<div class="flow">①韓股:10/8收1,681,000韓元(-2.44%,Ajupress),推算10/7約172.2萬;10/28收1,487,000韓元(+10.89%,Korea Times;Korea Herald寫1,490,000,兩者略有出入,本頁採前者);10/30收142萬韓元(-7.08%,Korea Herald)。10/7至10/30韓股約-17.5%,ADR約-16.3%,幅度相近,故溢價並未崩解(10/6約38%→10/30自行估算約40%)。②韓股下跌原因(Korea Times):市場擔憂AI記憶體榮景一至兩年內失去動能(KOSPI曾連續9個交易日低於6,000)、Solidigm IPO取消(消息當日股價+3.3%);10/30再受美股科技財報衝擊:Alphabet財報不如預期、股價-12.64%,Amazon財報與財測低於預期,市場質疑AI投資報酬,KOSPI -3.48%至5,730.74、SK海力士-7.08%。③ADR鎖定期10/8到期:當日ADR-4.35%、10/9 -0.86%、10/12 -4.02%,有賣壓但無單獨證據顯示其為主因,本頁不歸因。④匯率:10/28韓元1,337.7、10/30約1,334.3,變動小,非主因。結論:跌幅來自「AI資本支出報酬疑慮」引發的整體記憶體/科技股倍數壓縮。</div>
-<h3>論點是否破裂?逐項檢驗</h3>
-<div class="flow">未破:Q3營業利益優於預期、供給售罄至2029年、HBM4換代、回饋計畫約100兆;分析師15位(S&amp;P)中9強力買進/5買進/1持有/0賣出,均值目標價$260.64(中位$255,高$400、低$164)。已破或需下修:①舊版目標價$215建立在無法重驗的隱含EPS $36.76上;以共識韓元EPS換算僅約$26.88,舊EPS高估約37%,目標價必須下修,與股價下跌無關;②舊失效價$160(溢價收斂情境)已被觸及並跌破,但原因是韓股下跌而非溢價收斂,舊失效假設不適用;③淨利僅39.8兆,獲利品質受匯率與投資評價損益拖累,但屬非營業性、非現金性質居多(逐字稿未逐項說明,本頁不下定論)。結論:營運論點未破,是估值錨與倍數在AI資本支出報酬疑慮下被壓縮,且ADR仍含約40%溢價,故由偏多降為中性。</div>
-
-<div class="grid cards6" style="margin:10px 0 6px">
-  <div class="card"><div class="label">Q3營業利益(10/28)</div><div class="value green">83.33兆韓元</div><div class="note">YoY+632%、利益率約80%;預期約76.7~78兆(來源不一)</div></div>
-  <div class="card"><div class="label">Q3淨利</div><div class="value amber">39.78兆韓元</div><div class="note">營業外淨損32.6兆(匯損11.6兆、投資評價損22.9兆)</div></div>
-  <div class="card"><div class="label">股東回饋</div><div class="value green">約100兆韓元</div><div class="note">Q3股利14兆+新庫藏股20兆(10兆註銷、10兆員工獎酬)</div></div>
-  <div class="card"><div class="label">供給能見度</div><div class="value green">售罄至2029年</div><div class="note">2027/28年產能逾50%有長約;HBM4 Q4超越HBM3E</div></div>
-</div>
-
-<h2>① 催化劑分析 — 基本面與ADR溢價,哪個力量更大?</h2>
-<ul class="timeline">
-  <li><span class="date">2026/10/05~10/08</span>ADR自$195.02高點連跌:10/6 -6.39%、10/7 -2.36%、10/8 -4.35%(鎖定期到期日)至$170.50;10/6溢價約38%(Bloomberg 10/7)。</li>
-  <li><span class="date">2026/10/12~10/16</span>續跌:10/12 -4.02%、10/13 -3.19%、10/14 -6.06%、10/16 -6.58%至$136.49;自10/7累計-23.4%。</li>
-  <li><span class="date">2026/10/22</span>ADR單日-8.07%,收盤$131.69(盤中低$130.79),為上市以來收盤低點。當日具體原因本頁查無可靠來源。</li>
-  <li><span class="date">2026/10/23~10/27</span>反彈至$145.36;SK海力士宣布取消Solidigm IPO(韓股當日+3.3%,Korea Times)。</li>
-  <li><span class="date">2026/10/28</span><b class="green">Q3財報</b>:營業利益83.33兆、回饋約100兆、供給售罄至2029年;韓股+10.89%、KOSPI +6.63%至6,012.44,ADR +13.30%至$164.70。同日Rosenblatt目標價$320→$400、Cantor $300→$250(下修)、RBC重申$200。</li>
-  <li><span class="date">2026/10/29~10/30</span><b class="red">AI資本支出報酬疑慮</b>:10/29 Barclays維持$300;JPMorgan(10/30)目標價$245→$260;但美股科技財報(Alphabet -12.64%、Amazon不如預期)使ADR 10/30 -7.95%至$149.21,韓股同日-7.08%。</li>
-  <li><span class="date">2027年1月下旬(推估)</span>Q4/FY26財報:公司尚未公告日期,查無。年底另有Kioxia收益特別股利(逐字稿:會計年度結束後發放)。</li>
-  <li><span class="date">警訊</span>市場較少討論的資訊:①ADR溢價約40%並未收斂,表示ADR持有者同時承擔「韓股倍數壓縮」與「溢價日後收斂」兩層風險;②Q3淨利僅營業利益的約48%,財報頭條與每股盈餘落差大;③舊版「FY26E隱含EPS $36.76」與共識韓元EPS換算值($26.88)差約37%,舊版估值偏樂觀,已更正;④2027年資本支出將顯著增加、金額未揭露,是AI報酬疑慮下的潛在壓力點。</li>
-</ul>
-
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/11/20</span>AI 估值殺盤:費城半導體單日跌逾 10%,道瓊與標普進入修正區。 <span class="src">[<a href="https://news.cnyes.com/news/id/6669311" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/24</span>報導:SK 海力士 2028 年利潤恐暴跌 86%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6670120" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/07~12/08</span>川普再提最高 300% 記憶體關稅,施壓赴美投資。 <span class="src">[<a href="https://news.cnyes.com/news/id/6684927" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/12</span>FactSet 目標價降到 240 美元。 <span class="src">[<a href="https://news.cnyes.com/news/id/6691356" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/14</span>摩根大通大砍三星、SK 海力士目標價,估 NAND 2027 年 Q2 見頂、HBM 漲勢可到 2028 年。 <span class="src">[<a href="https://news.cnyes.com/news/id/6693580" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/24</span>三星與 SK 海力士長約延長到最長 7 年。 <span class="src">[<a href="https://news.cnyes.com/news/id/6703373" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/22~12/23</span>國會通過對中晶片管制法案,費半 12/22 跌 4.6%;美中 12/23 宣布貿易休兵延長到 2027/07/10,費半反彈 1.75%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6703128" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>股價低迷的真正原因是<b>市場已經在交易 2028 年的獲利崩落與關稅</b>;但很少人討論的是客戶願意簽 7 年長約,代表買方也怕缺貨。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">供給售罄至2029年、短缺延續到2030年、HBM4換代、約100兆回饋,盈餘能見度遠高於以往週期;Rosenblatt把目標價拉高到$400。<div class="src">— Korea Times 10/28、stockanalysis.com(分析師異動)10/28~10/30</div></div>
-    <div class="quote">分析師均值目標價$260.64,現價低於均值約43%;15位分析師無人給賣出,最低目標$164仍高於現價9.9%。<div class="src">— S&amp;P Global彙整,經stockanalysis.com 10/30</div></div>
-  </div>
-  <div>
-    <h2>空方觀點</h2>
-    <div class="quote">AI記憶體榮景可能一至兩年內失去動能;Alphabet、Amazon財報讓市場質疑AI資本支出的報酬,記憶體為最敏感的受害族群。<div class="src">— Korea Times 10/28、10/30</div></div>
-    <div class="quote">ADR較韓股溢價約40%,即使基本面不變,溢價收斂就能造成雙位數下跌;Q3淨利受32.6兆營業外損失拖累,2027年資本支出顯著增加。<div class="src">— 本頁自行估算、StockHub逐字稿摘要 10/28</div></div>
-  </div>
+<div><h3>多方論點</h3><div class="quote">長約延長到 7 年,客戶把供應鎖到 2033 年。<div class="src">— <a href="https://news.cnyes.com/news/id/6703373" rel="noopener">鉅亨網,2026/12/24</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">2028 年利潤恐大減 86%。<div class="src">— <a href="https://news.cnyes.com/news/id/6670120" rel="noopener">鉅亨網,2026/11/24</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">$144</td><td>2027E EPS(每單位 ADS) × 3.6x</td></tr><tr><td>S&amp;P 共識(12 月)</td><td class="n">$238.14</td><td>區間 $129~$400</td></tr><tr><td>摩根大通(12/14)</td><td class="n">$175</td><td>由 260 下調</td></tr></table></div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>預估本益比</th><th>股價營收比</th><th>毛利率</th><th>營益率</th><th>次年 EPS 成長</th><th>次年營收成長</th><th>定位差異</th></tr><tr class="hl"><td>SKHY</td><td class="n">3.40x</td><td class="n">3.17x</td><td class="n">77.38%</td><td class="n">74.50%</td><td class="n">+48%</td><td class="n">+58%</td><td class="n">HBM 市占第一</td></tr><tr><td>MU</td><td class="n">4.00x</td><td class="n">4.76x</td><td class="n">84.64%</td><td class="n">79.69%</td><td class="n">+14%</td><td class="n">+13%</td><td class="n">美國本土產能,淨現金高</td></tr><tr><td>SNDK</td><td class="n">2.88x</td><td class="n">3.43x</td><td class="n">79.95%</td><td class="n">72.68%</td><td class="n">+25%</td><td class="n">+23%</td><td class="n">純 NAND</td></tr><tr><td>TSM</td><td class="n">16.85x</td><td class="n">10.43x</td><td class="n">65.85%</td><td class="n">57.96%</td><td class="n">+35%</td><td class="n">+38%</td><td class="n">HBM 封裝夥伴</td></tr></table></div>
+<div class="note">SKHY 的成長率以韓元計算。取自 stockanalysis.com(S&amp;P Global 共識,12/21~12/23 擷取);毛利率與營益率為近四季。各公司會計年度不同,成長率是各自的下一個年度。</div>
+<div class="flow"><b>估值判斷:合理偏低</b>。近四季本益比 6.4x、預估 3.4x,營益率 74.5% 略低於美光 79.7%,預估本益比折價約 15%。折價來自關稅、地緣與韓股評價。<br><b>現價隱含什麼:</b>若用 3.6x 回推,$127.49 等於市場只相信 $35.41 的 2027E EPS(每單位 ADS),比本頁採用的 $39.9 低 11%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 $127.49 vs 中值</th></tr><tr class="hl"><td>★ 2027E EPS(每單位 ADS) × 倍數(採用)</td><td>共識每股 532.59 千韓元 × 0.1 股 ÷ 匯率 1,335.28(12/23)</td><td class="n">$128~160(中值 144)</td><td class="green">低於中值 11.5%</td></tr><tr><td>對齊美光倍數</td><td>39.9 美元 × 4~5.5x</td><td class="n">$160~219(中值 189.5)</td><td class="muted">低於中值 32.7%;僅對照</td></tr><tr><td>分析師平均目標價</td><td>$129~$400,平均 $238.14</td><td class="n">$129~400(中值 238.1)</td><td class="muted">低於中值 46.5%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>EPS 假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">2026</td><td>$27(共識換算)</td><td class="n">4.6~5.4x</td><td class="n">$124~146(中值 135)</td><td class="green">約 +5.9%</td></tr><tr><td class="n">2027(+1年)</td><td>$39.9(共識換算)</td><td class="n">3.2~4x</td><td class="n">$128~160(中值 144)</td><td class="green">約 +13.0%</td></tr><tr><td class="n">2028(+2年)</td><td>$25(本站假設回落約四成)</td><td class="n">4.5~5.5x</td><td class="n">$112~138(中值 125)</td><td class="red">約 -2.0%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 50~300 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:19.6%"><div class="lbl">Bear(3~6月)</div><div class="price red">$83~102</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:38.6%"><div class="lbl">Base(6~12月)</div><div class="price amber">$128~160</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:66.0%"><div class="lbl">Bull(12~18月)</div><div class="price green">$202~235</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark hi" style="left:79.1%"><div class="lbl">Stretched(24月)</div><div class="price purple">$238~270</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:32.5%"><div class="arrow">▲</div><div class="price">$127.49</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構/調查</th><th>目標價</th><th>依據</th></tr>
-  <tr class="hl"><td>分析師共識(S&amp;P Global,經stockanalysis.com 10/30)</td><td class="green">均值$260.64/中位$255(高$400/低$164)</td><td>15位:9強力買進、5買進、1持有、0賣出;評等人數由7月6位增至10月15位</td></tr>
-  <tr><td>JPMorgan(10/30)</td><td class="green">$260(Buy,原$245)</td><td>上修</td></tr>
-  <tr><td>Rosenblatt(10/28)</td><td class="green">$400(Buy,原$320)</td><td>上修</td></tr>
-  <tr><td>Barclays(10/29)</td><td class="green">$300(Buy,維持)</td><td>維持</td></tr>
-  <tr><td>Cantor Fitzgerald(10/28)</td><td class="amber">$250(Buy,原$300)</td><td>下修</td></tr>
-  <tr><td>RBC Capital(10/28)</td><td class="amber">$200(Buy,重申)</td><td>重申</td></tr>
-  <tr><td>FY26E/FY27E共識EPS(韓元,37位)</td><td>358,672/527,160</td><td>FY26E區間268,436~426,371;FY27E區間查無(付費牆);事件前後對照表查無(無財報前EPS存檔)</td></tr>
-  <tr><td colspan="3" style="color:var(--muted)">舊版「BofA上修至$268」、「Vera Rubin約70%訂單份額」、「HBM4市佔54%」仍查無來源,維持移除。分析師目標價多以美元ADR價格為基礎、未必一致處理ADR溢價,故本頁不以均值作錨。</td></tr>
-</table>
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">FY26E共識EPS</div><div class="value">358,672韓元/股</div><div class="note">每ADS約35,867韓元≈$26.88(×1,334.3);舊版$36.76無法重驗,已移除</div></div>
-  <div class="card"><div class="label">FY27E共識EPS</div><div class="value">527,160韓元/股</div><div class="note">每ADS約$39.51;YoY約+47%</div></div>
-  <div class="card"><div class="label">FY26E營收共識</div><div class="value">363.55兆韓元</div><div class="note">區間339.2~387.6兆;FY27E 576.17兆(S&amp;P)</div></div>
-  <div class="card"><div class="label">Q3營業利益</div><div class="value green">83.33兆韓元</div><div class="note">營收104.62兆、利益率約80%;Q2為60.54兆(舊版資料)</div></div>
-  <div class="card"><div class="label">HBM營收份額(Q2)</div><div class="value amber">50%(Q1:58%)</div><div class="note">三星33%(Q1:21%);Seoul Economic Daily 10/1(舊版引用);Q3份額查無</div></div>
-  <div class="card"><div class="label">ADR溢價</div><div class="value red">約40%</div><div class="note">自行估算,10/30;10/6 Bloomberg 約38%</div></div>
-</div>
-
-<h2>同業與相關公司比較</h2>
-<table>
-  <tr><th>代號</th><th>公司</th><th>估值倍數</th><th>近期動能</th><th>與SK海力士的差異</th></tr>
-  <tr class="hl"><td>SKHY</td><td>SK海力士(ADR)</td><td>FY26E約5.5x/FY27E約3.8x</td><td>10/30 $149.21,自10/5高點-23.5%</td><td>HBM龍頭,但ADR含約40%溢價</td></tr>
-  <tr><td>000660.KS</td><td>SK海力士(韓股)</td><td>FY26E約4.0x(142萬÷358,672)</td><td>10/30收142萬韓元(-7.08%)</td><td>ADR的標的股;ADR=韓股×0.1×匯率×(1+溢價)</td></tr>
-  <tr><td>MU</td><td>美光</td><td>查無(本頁不引用,另有專頁)</td><td>已鎖定2027年大部分HBM供給(舊版引用)</td><td>HBM份額較小</td></tr>
-  <tr><td>005930.KS</td><td>三星電子</td><td>查無</td><td>10/28 +9.01%至242,000韓元、10/30 -3.02%;Q3初估營業利益107.4兆(10/8,舊版引用,最終數字查無)</td><td>規模最大,HBM份額由21%升至33%(Q2)</td></tr>
-  <tr><td>NVDA</td><td>Nvidia(下游客戶)</td><td>不適用</td><td>HBM4主要買方</td><td>客戶而非同業</td></tr>
-</table>
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:合理偏低(ADR基準);韓股基準下更低,但ADR溢價使「便宜」需打折。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">ADR現價$149.21對FY26E共識EPS約$26.88,Forward P/E約5.5x,落在記憶體龍頭5~7x區間($134~$188,中值$161)的中下段,現價低於中值約7.5%。目標價$160(約6.0x)取區間中值附近;未採分析師均值$260.64(對應9.7x,明顯高於5~7x區間)。5~7x倍數屬本頁對記憶體景氣循環股的判斷假設(中度信度),EPS則來自37位分析師共識(高信度,但因匯率與營業外損益,淨利預估波動大)。因現價離中值僅約8%,且ADR含約40%溢價、10/30單日-7.95%顯示風險情緒仍高,評等為中性而非偏多。</div>
-</div>
-
-<h2>估值方法交叉檢核</h2>
-<table>
-  <tr><th>方法</th><th>關鍵假設</th><th>參考價位</th><th>現價$149.21 vs 參考</th></tr>
-  <tr class="hl"><td>主錨:FY26E共識EPS×5~7x</td><td>EPS 358,672韓元/股→每ADS$26.88,倍數5~7x</td><td>$134~$188(中值$161);目標價取$160</td><td class="green">低於目標價7.2%空間</td></tr>
-  <tr><td>參考(不納入目標價計算):分析師均值目標價</td><td>S&amp;P Global彙整,均值$260.64</td><td>單點$260.64</td><td class="green">低42.8%</td></tr>
-  <tr><td>風險參考:韓股等值價</td><td>韓股142萬韓元÷1,334.3=每ADS$106.4;溢價40%→$149</td><td>溢價30%→約$138;20%→約$128</td><td class="red">溢價收斂時的下行參考</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">三列為獨立檢視,不平均:目標價只由第一列決定;第二列是外部共識對照;第三列是風險情境,對應Bear區間與$125失效價。DCF因韓元/美元匯率與ADR溢價扭曲而略去。</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">股價波動</div><div class="value red">極高</div><div class="bar"><div style="width:95%;background:var(--red)"></div></div><div class="note">10月單日漲跌:+13.30%、-8.07%、-7.95%、-6.58%、-6.39%;近月收盤區間$131.69~$195.13</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value green">強烈偏多,均值$260.64</div><div class="note">15位:9強力買進/5買進/1持有/0賣出;目標價近期上修與下修並存(JPM、Rosenblatt上修;Cantor下修)</div></div>
-  <div class="card"><div class="label">散戶情緒</div><div class="value">查無量化</div><div class="note">StockTwits/Reddit具體數據未取得;媒體描述「AI投資報酬疑慮」為主軸</div></div>
-</div>
-
-<h2>三年估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>EPS假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(中值)</th></tr>
-  <tr><td>2026(FY26E)</td><td>共識約$26.88</td><td>5~7x</td><td>$134~$188(中值$161)</td><td class="green">約 +8%</td></tr>
-  <tr><td>2027(FY27E)</td><td>共識約$39.51(YoY+47%)</td><td>5~7x</td><td>$198~$277(中值$237)</td><td class="green">約 +59%</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">EPS為共識韓元EPS依10/30匯率1,334.3換算;2027年推演另受2027年資本支出增加、AI投資報酬疑慮與三星追趕影響。以上未計入ADR溢價變動;FY27E EPS區間查無,信度低於FY26E。</div>
-
-<h2>四種股價情境</h2>
-<!-- 刻度 80~320;left% = (價格-80)/240×92+4;各情境取中值定位 -->
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:17.4%"><div class="lbl">Bear(3~6月)</div><div class="price red">$105~$125</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:34.7%"><div class="lbl">Base(6~12月)</div><div class="price amber">$140~$180</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:54.8%"><div class="lbl">Bull(12~18月)</div><div class="price green">$190~$235</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:80.7%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">$260~$300</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:30.5%"><div class="arrow">▲</div><div class="price">$149.21</div><div class="lbl">現價</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬(中值)</th></tr>
-  <tr><td class="red">Bear</td><td>$105~$125</td><td>韓股回到120~130萬韓元(AI報酬疑慮延續)且ADR溢價降至25%:每ADS 12~13萬韓元÷1,334.3×1.25≈$112~$122,下緣再扣匯率;對應FY26E約3.9~4.7x</td><td class="red">約 -22.9%(中值$115)</td></tr>
-  <tr><td class="amber">Base</td><td>$140~$180</td><td>FY26E EPS $26.88×5.2~6.7x;Q4 HBM4換代順利、溢價維持30~40%,AI報酬疑慮不惡化</td><td class="green">約 +7.2%(中值$160)</td></tr>
-  <tr><td class="green">Bull</td><td>$190~$235</td><td>FY27E EPS $39.51×4.8~5.9x;2027年供給仍緊、EPS上修、溢價維持</td><td class="green">約 +42.4%(中值$212.5)</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>$260~$300</td><td>FY27E EPS $39.51×6.6~7.6x(接近分析師均值$260.64);短缺延續至2030年且AI投資報酬疑慮消退</td><td class="green">約 +87.7%(中值$280)</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|逆勢分批,適合中長期</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>倉位</th></tr>
-      <tr><td>第一批</td><td class="green">$138~$146</td><td>30%</td></tr>
-      <tr><td>第二批</td><td class="green">$131~$137</td><td>35%(10/22收盤低點$131.69附近)</td></tr>
-      <tr><td>第三批</td><td class="green">$126~$130</td><td>35%(貼近失效價,視溢價與韓股走勢再決定)</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">失效價:收盤跌破 <b class="red">$125</b>(約FY26E 4.7x,亦低於10/22盤中低點$130.79)= 韓股與溢價同時惡化、Bear區間被打穿,出場</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢突破,適合波段</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:收盤站回$165(10/28收盤$164.70)+量能確認,且韓股站回150萬韓元<br>
-    進場區:<b class="green">$166~$174</b><br>
-    移動停利:跌破20日線或高點回檔15%<br>
-    假突破失效:觸發後3日內跌回$158即出場</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">$83~102</td><td>EPS $32 × 2.6~3.2x;關稅落地或 HBM 降價</td><td class="red">約 -27.4%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">$128~160</td><td>EPS $39.9 × 3.2~4x;長約支撐,DRAM 高檔走平</td><td class="green">約 +13.0%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">$202~235</td><td>EPS $42 × 4.8~5.6x;關稅豁免,HBM 續漲</td><td class="green">約 +71.4%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">$238~270</td><td>EPS $45 × 5.3~6x;市場相信 2028 年不會崩落</td><td class="green">約 +99.2%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div class="tw fit"><table><tr><th>批次</th><th>價位</th><th>倉位</th></tr><tr><td>第一批</td><td class="green n">121~125</td><td>35%(約 3.0~3.1x)</td></tr><tr><td>第二批</td><td class="green n">117~120</td><td>35%(約 2.9~3.0x)</td></tr><tr><td>第三批</td><td class="green n">113~116</td><td>30%(約 2.8~2.9x)</td></tr></table></div>
+<div class="note">硬停損:收盤跌破 <b class="red">112</b>,距現價 -12.1%。約 2.8x 2027E;位於 11/20 收盤低點 103.57 與現價之間,跌破代表 HBM 報價轉弱。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">$141</b>,且站上 12/3 收盤高點 140.42 美元<br>
+進場區:$141~145<br>
+假突破:觸發後兩日內收回 $137 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">第一次減碼(兩軌共用)</div><div class="value amber">$160~$180</div><div class="note">目標價$160至Base區上緣;賣出30~50%</div></div>
-  <div class="card"><div class="label">第二次減碼(兩軌共用)</div><div class="value amber">$260~$300</div><div class="note">Stretched區;續抱條件是2027年供給仍緊且AI投資報酬疑慮消退</div></div>
+<div class="card"><div class="label">第一次減碼</div><div class="value amber">$144~160</div><div class="note">賣出 25~35%;到達目標價與 Base 區上緣</div></div>
+<div class="card"><div class="label">第二次減碼</div><div class="value amber">$202~235</div><div class="note">再賣 25~35%;續抱條件是 Bull 情境的假設已兌現</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">⓪ <b>事件影響</b>:Q3營業利益83.3兆韓元優於預期、供給售罄至2029年,但ADR自10/7的$178.25跌至10/30的$149.21(-16.3%),主因是韓股同期約-17.5%(AI報酬疑慮、10/30美股科技財報衝擊),ADR溢價自約38%變為自估約40%並未收斂;營運論點未破,舊版以無法重驗的EPS $36.76建立的$215目標價則已更正下修。</div>
-<div class="concl">② <b>估值</b>:合理偏低——以共識FY26E EPS換算約$26.88,Forward P/E約5.5x,5~7x區間為$134~$188(中值$161),現價低於中值約7.5%,目標價取$160;分析師均值$260.64未反映ADR約40%溢價,不採為錨。</div>
-<div class="concl">③ <b>結論</b>:中性——Base +7.2%、Bull +42%對Bear -23%,風險報酬不對稱程度不足以偏多;左側$138~$146起分批,收盤跌破$125出場,下一個驗證點為公司尚未公告日期的Q4財報(推估2027年1月下旬)與韓股、ADR溢價走勢。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/01/28(約)</span>SK 海力士 Q4 財報(日期為推估):HBM 2027 年報價、長約占比與中國廠設備許可</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:股價低迷的真正原因是<b>市場已經在交易 2028 年的獲利崩落與關稅</b>;但很少人討論的是客戶願意簽 7 年長約,代表買方也怕缺貨。</div>
+<div class="concl">② <b>估值</b>:如果你相信 HBM 漲價能延續到 2028 年,現價 3.2x 屬於<b>合理偏低</b>。</div>
+<div class="concl">③ <b>結論</b>:中性——目標價 $144(+13.0%),失效價 $112(-12.1%),報酬風險比 1.1。等關稅與設備許可明朗。</div>
 <footer>
-資料時間:股價(2026/10/30美股正規盤收盤,美東時間,<a href="https://stockanalysis.com/stocks/skhy/history/" target="_blank" rel="noopener">stockanalysis.com</a>;ADR僅於2026/07/10掛牌,區間非完整52週);分析師共識、目標價、EPS與營收預估(<a href="https://stockanalysis.com/stocks/skhy/forecast/" target="_blank" rel="noopener">stockanalysis.com,S&amp;P Global彙整,2026/10/30</a>);Q3財報、股東回饋、供給與股價反應(<a href="https://www.koreatimes.co.kr/business/companies/20261028/sk-hynix-logs-record-q3-operating-profit-of-628-bil" target="_blank" rel="noopener">Korea Times 2026/10/28</a>、<a href="https://www.placera.se/pressmeddelanden/sk-hynix-announces-3q26-financial-results-20261028" target="_blank" rel="noopener">SK hynix 3Q26新聞稿</a>);法說會要點(<a href="https://stockhub.kr/en/insights/view_1793152574975_d6cb11f87d-20261028-000660-cy26q3-earnings-call" target="_blank" rel="noopener">StockHub逐字稿摘要</a>,屬AI輔助摘要,細節待公司原文驗證);Q3營業利益預期(<a href="https://www.roic.ai/news/wolfe-research-bullish-on-sk-hynix-as-record-q3-earnings-and-hbm4-ramp-up-accelerate-10-28-2026" target="_blank" rel="noopener">roic.ai</a>);10/28韓股收盤與匯率(<a href="https://www.koreatimes.co.kr/economy/20261028/sk-hynix-eases-ai-peak-fears-pushing-kospi-above-6000" target="_blank" rel="noopener">Korea Times 2026/10/28</a>);10/30 KOSPI與美股科技財報(<a href="https://www.koreatimes.co.kr/economy/others/20261030/kospi-falls-348-as-us-tech-earnings-fuel-ai-investment-concerns" target="_blank" rel="noopener">Korea Times 2026/10/30</a>、<a href="https://www.koreaherald.com/article/10920828" target="_blank" rel="noopener">Korea Herald</a>);10/6溢價與鎖定期(<a href="https://www.bloomberg.com/news/articles/2026-10-07/sk-hynix-lockup-expiry-stirs-anxiety-over-bumper-adr-premium" target="_blank" rel="noopener">Bloomberg 2026/10/07</a>);10/8韓股收盤(<a href="https://www.ajupress.com/view/20261008164704063" target="_blank" rel="noopener">Ajupress</a>);HBM份額與價格(<a href="https://en.sedaily.com/finance/2026/10/01/hbm-prices-to-more-than-double-next-year-as-shortage" target="_blank" rel="noopener">Seoul Economic Daily 2026/10/01</a>)。<br>
-來源衝突:①10/28韓股收盤Korea Times為1,487,000韓元、Korea Herald為1,490,000韓元,本頁採前者;②Q3營業利益預期約76.7兆(Reuters經roic.ai)與約77~78兆並存;③股東回饋標題寫「現金股利30兆/庫藏股60兆」為2026全年計畫,Q3當季為股利14兆+庫藏股20兆,兩者不矛盾;④Q3數字為初步數字,獨立會計師查核未完成。ADR溢價約40%、10/7韓股約172.2萬韓元(由10/8收盤反推)、10/29韓股約152.8萬韓元(由10/30跌幅反推)為本頁推算,非原始報導;ADR與韓股收盤時間不同,屬近似值。<br>
-查無:下次財報公司公告日期、10/22單日-8.07%的具體原因、FY27E EPS區間、Q3 HBM份額、散戶情緒量化、同業(MU、三星)最新倍數、事件前後共識EPS對照、Samsung Q3最終數字。<br>
-「查無」欄位代表公開來源未取得精確數字,不做推測。四情境價位與交易計畫為分析框架推導,非精確預測。<br>
-<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
+股價基準:2026/12/23 收盤(美東);製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>中國廠設備許可展延結果;2028 年 EPS 共識。
+<br>主要來源:<ul><li><a href="https://stockanalysis.com/stocks/skhy/forecast/" rel="noopener">stockanalysis.com SKHY 預估與財務數據</a></li><li><a href="https://finance.yahoo.com/quote/SKHY/history" rel="noopener">Yahoo Finance 日線收盤價</a></li><li><a href="https://news.cnyes.com/news/id/6703373" rel="noopener">鉅亨網 長約延至 7 年</a></li><li><a href="https://news.cnyes.com/news/id/6670120" rel="noopener">鉅亨網 2028 年利潤預警</a></li><li><a href="https://news.cnyes.com/news/id/6684927" rel="noopener">鉅亨網 300% 關稅</a></li><li><a href="https://news.cnyes.com/news/id/6693580" rel="noopener">鉅亨網 小摩記憶體報告</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>
