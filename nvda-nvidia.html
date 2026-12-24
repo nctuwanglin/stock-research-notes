@@ -4,292 +4,185 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>輝達 Nvidia (NVDA) 股票分析儀表板</title>
+<title>輝達 (NVDA) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .backhome{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:8px;}
-  .backhome:hover{color:var(--blue);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin:0 0 20px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdict{font-size:15px;margin-bottom:8px;}
-  .verdict b{font-size:18px;font-weight:800;}
-  .verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-/* ==== shared-overrides v3 ==== */
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
 <body>
-
+<!-- 本頁由 scripts/build_note.py 依 data/notes/NVDA.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>輝達 Nvidia (NVDA) <span class="badge green">估值:被低估(以FY2028獲利力計)</span> <span class="badge green">結論:偏多</span></h1>
-<div class="sub">美股(NASDAQ: NVDA)・AI晶片/GPU/資料中心加速運算龍頭|事件後估值版(AI變現疑慮殺盤,前次 2026/10/08)|股價截至 2026/10/30 收盤,製表 2026/10/31(週六,美股休市)</div>
-
+<h1>輝達 (NVDA) <span class="badge green">評等:偏多</span><span class="autodispo" data-code="NVDA"></span></h1>
+<div class="sub">AI 晶片、GPU|股價為 2026/12/23 收盤(美東)|財報資料到 FY2027 Q3(10/25 止)|製表 2026/12/24</div>
+<div class="keyline"><b>事件</b> 執行長去職又復職、財報內控重大缺陷、國會與 SEC 檢視;另改以租賃方式供貨給部分區域雲</div>
+<div class="keyline"><b>估值</b> 便宜|現價 8.5x FY2028E EPS,低於標普 500 的 17x 與費半的 14x</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate green">偏多</span><span class="vtag">失效價 <span class="vstop">$165</span>(收盤跌破即出場)</span></div>
-  <div class="verdict" data-code="NVDA">現價 <b>$141.44</b> → 目標價 <b>$300</b><span class="up"> (+112.1%)</span><span class="stopalert">⚠ 停損已觸發:收盤 $141.44 已跌破失效價 $165,左側分批計畫暫停適用,待重新分析後更新</span></div>
-  <div class="vbasis">推導依據:以單一高信度方法為錨——FY2028E共識EPS約$15.91(stockanalysis,2026/10/26,較10/7的約$15.70微升)× 約18.9x ≈ $300。此價落在FY2028E P/E法合理區間($286~$382,18~24x)內且貼近區間下緣,不與其他方法平均;倍數較前次的20.5x下調,是因為AI變現/客戶債務融資疑慮使整個產業估值壓縮,EPS並未下修。分析師均值$328.95(62位,Strong Buy;中位$315)僅作對照。現價$204.64較10/7的$237.47下跌13.8%,位於200日均線($204.15)附近,上檔空間遠高於+10%門檻。2026/11/17(美股盤後,公司已公告)Q3 FY27財報(guide約$108B,已排除中國運算營收)為下一驗證點。收盤跌破$165(約等於52週低點$164.27,且為FY27E EPS×17.7x)代表資本支出趨勢轉弱、邏輯失效。</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate green">偏多</span><span class="vtag">失效價 <span class="vstop">$118</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 2.6</span></div>
+<div class="verdict" data-code="NVDA">現價 <b>$140.81</b> → 目標價 <b>$199</b><span class="up"> (+41.3%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>FY2028E EPS $16.62 × 10~14x = $166~233,取 12x = <b>$199</b>。上次用 18.9x。治理與管制風險無法量化,倍數上限壓在費半的 14x,中間取 12x。</div>
 </div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/10/30</th><th>本次<br>2026/12/23</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">$204.64</td><td class="n">$140.81</td><td class="red">-31.2%</td></tr><tr><td>目標價</td><td class="n">$300</td><td class="n">$199</td><td class="red">-33.7%</td></tr><tr><td>分析當時的上檔</td><td class="n">+46.6%</td><td class="n">+41.3%</td><td>—</td></tr><tr><td>失效價</td><td class="n">$165</td><td class="n">$118</td><td>舊失效價已在 2026/11/13 收盤跌破;期間最低收盤 $119.22(12/15)</td></tr><tr><td>評等</td><td class="green">偏多</td><td class="green">偏多</td><td>不變</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>EPS 共識反而從 15.91 升到 16.62 美元,但倍數從 18.9x 砍到 12x,目標價從 $300 降到 $199。評等維持偏多,但風險等級比上次高很多:這次的主要變數是治理與政策,不是產品。</div>
+<div class="flow warn"><b>已持有者留意:</b>舊失效價 165 美元在 11 月中跌破,依紀律應已出場。要重新進場請當成新部位,並把單一持股上限減半。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價</div><div class="value">$204.64</div><div class="note">2026/10/30收盤 -4.2%(前日10/29 $213.66);成交量168.4M股,約為平均148.8M的1.13倍;較10/7的$237.47 -13.8%</div></div>
-  <div class="card"><div class="label">市值</div><div class="value">約$4.93兆</div><div class="note">MarketBeat,2026/10/30;仍為全球市值最大公司之一(排名未重驗)</div></div>
-  <div class="card"><div class="label">TTM EPS</div><div class="value green">$7.91</div><div class="note">TTM P/E約25.9x(204.64/7.91)</div></div>
-  <div class="card"><div class="label">Forward P/E</div><div class="value green">22.0x</div><div class="note">FY27E EPS$9.31→22.0x;FY28E約$15.91→12.9x</div></div>
-  <div class="card"><div class="label">52週區間</div><div class="value">$164.27~$243.37</div><div class="note">現價距52週高點(盤中)約-15.9%、高於52週低點約+24.6%(區間數值沿用10/7頁面,未重驗)</div></div>
-  <div class="card"><div class="label">下次財報</div><div class="value amber">2026/11/17</div><div class="note">Q3 FY27(季度結束10/25),太平洋時間約13:20公布、14:00電話會;公司已公告,guide營收約$108B</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">$140.81</div><div class="note">前一日 $134.93(+4.4%);今年以來 -24.5%;距今年高點 -42%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">118.25~243.37</div><div class="note">低點 12/16、高點 10/06</div></div>
+<div class="card"><div class="label">FY27 Q3 營收</div><div class="value ">1,158.4 億美元</div><div class="note">毛利率 74.82%</div></div>
+<div class="card"><div class="label">近四季自由現金流</div><div class="value green">1,487 億美元</div><div class="note">獲利能力未受損</div></div>
+<div class="card"><div class="label">分析師目標價</div><div class="value ">$135~$360</div><div class="note">平均 $233.39、中位數 $230</div></div>
+<div class="card"><div class="label">預估本益比</div><div class="value ">9.8x</div><div class="note">2008 年以來低檔</div></div>
 </div>
-
-<h2>⓪ 事件影響分析 — 10/29~10/30 AI變現疑慮殺盤</h2>
-<ul class="timeline">
-  <li><span class="date">2026/10/30</span><b class="red">NVDA收$204.64(-4.2%,盤中低$200.92)</b>:Intel財測遠低於預期(Q4調整後EPS $0.25、營收$15~16B,對照共識$0.43、$17.1B)重挫約29%,Amazon稱TTM自由現金流為-$424億並維持2026資本支出約$2,200億,Nasdaq約-2.5~-2.9%、費半約-7%(各來源數字不一)。前一日Alphabet(見<a href="goog-alphabet.html" style="color:var(--blue)">Alphabet頁</a>)的負自由現金流已先壓抑情緒。</li>
-  <li><span class="date">2026/10/29~30</span><b class="amber">Nvidia洽談為Nscale替Anthropic建置的西維吉尼亞資料中心提供信用支撐</b>(Bloomberg;The Information稱為殘值保證,金額未揭露、尚未簽署)——被市場解讀為「循環融資」又一例;同日NYT報導Megaspeed前高管疑為中國情報蒐集者、與黃仁勳有往來,Nvidia稱先前分流指控「已調查並澄清」;另有Reuters報導DOJ詢問Hugging Face(約$12.93B)收購是否使Nvidia掌控重要AI分發管道(僅詢問,不代表採取行動)。</li>
-  <li><span class="date">傳導路徑</span>事件並非NVDA需求面崩壞:四大雲端業者2026資本支出指引未被下修(Alphabet維持$195~205B並稱2027「顯著增加」、Meta $135~145B、Amazon約$220B;Microsoft由約$175B微降至約$170B,有來源歸因於會計處理,CFO另稱第三方GPU供應商延遲使部分產能推至2027上半年);傷害來自「投資報酬率/自由現金流」疑慮壓縮倍數。對EPS的量化影響:FY28E共識EPS在殺盤後未見下修(約$15.91,10/26資料);「市場尚未量化」循環融資與DOJ審查對EPS的影響。</li>
-</ul>
-<table>
-  <tr><th>指標</th><th>事件前(10/7頁面)</th><th>事件後(10/30)</th><th>變化</th></tr>
-  <tr><td>股價</td><td>$237.47</td><td>$204.64</td><td class="red">-13.8%</td></tr>
-  <tr><td>FY2028E共識EPS</td><td>約$15.70</td><td>約$15.91</td><td class="green">+1.3%(未下修)</td></tr>
-  <tr><td>FY2027E共識EPS</td><td>$9.31</td><td>$9.31</td><td>持平</td></tr>
-  <tr><td>FY2028E Forward P/E(現價)</td><td>15.1x</td><td>12.9x</td><td class="red">壓縮2.2倍</td></tr>
-  <tr><td>分析師均值目標價</td><td>$328.72(61位)</td><td>$328.95(62位,10/26;殺盤後調整查無)</td><td>持平</td></tr>
-  <tr class="hl"><td>本站目標價(倍數)</td><td>$320(20.5x)</td><td>$300(18.9x)</td><td class="amber">-6.3%,下調倍數、不下調EPS</td></tr>
-</table>
-
-<h2>① 催化劑分析 — 為什麼漲/跌?</h2>
-<ul class="timeline">
-  <li><span class="date">2026/10/30</span><b class="red">最近下跌的真正原因是「AI基礎建設報酬率」疑慮,而非NVDA自身基本面惡化</b>:Intel財測與Amazon自由現金流為負同日出現,費半單日約-7%(來源區間-7~-8.7%);NVDA跌4.2%小於費半與AMD(約-10%),屬相對抗跌。</li>
-  <li><span class="date">2026/10/28~29</span>四大雲端財報週:Microsoft、Alphabet(10/28)、Amazon(10/29)皆維持高資本支出;Alphabet稱2027資本支出將「顯著增加」,Meta(10/21)把2026指引下緣由$130B上調至$135B;第三方估算2027年四大合計約$0.93~1.14兆美元(預估值,非公司指引)。有利NVDA需求面,但投資人聚焦自由現金流轉負。</li>
-  <li><span class="date">2026/08/26</span><b class="green">Q2 FY2027財報大幅超預期</b>:營收$96.22B(YoY+106%),EPS $2.22(共識$2.09);資料中心營收$89.02B(YoY+117%);Q3 guide約$108B,明確「假設中國運算營收為零」。</li>
-  <li><span class="date">2026/10/02~07</span>Morgan Stanley重列半導體首選(目標價報導約$300)、Citi $315、SpaceX洽談約$400億購買晶片——股價於10/6創收盤歷史高$239.24;此後三週回吐。</li>
-  <li><span class="date">中國/出口管制</span><b class="amber">仍為灰色地帶,無實質放量</b>:美方已核准H200在審查下出口(約10家業者各上限7.5萬顆、部分營收須分給美國政府),但來源對實際出貨說法不一(商務部次長Kessler稱「very few」;另有來源稱北京端仍擋進口)。10/29 NYT的Megaspeed報導與Singapore調查增添分流疑慮。guide已排除中國,故屬非對稱的潛在上檔而非下修風險。</li>
-  <li><span class="date">警訊</span>市場容易忽略的資訊:①Nscale信用支撐若成真,Nvidia開始以資產負債表承擔客戶債務(循環融資從股權擴及擔保);②DOJ審視Hugging Face收購及更廣的投資/銷售行為;③記憶體成本推升使Q4毛利率預期壓縮至71~72%(沿用10/7資料,未重驗);④Microsoft稱GPU供應商延遲把部分產能推至2027上半年,意味營收認列可能遞延而非消失。</li>
-</ul>
-
+<h2>⓪ 事件影響分析</h2><div class="flow"><b>事件</b>:董事會 11/11 接受黃仁勳辭職、11/22 恢復其職務;12/9 延後提交的 10-Q 揭露內部控制重大缺陷,涉及高階主管利益衝突揭露。<b>傳導路徑</b>:①治理疑慮壓低本益比;②H200 對中出口需許可,黃仁勳稱影響約 400 億美元營收;③對部分區域雲改用租賃,StoneX 估 FY2028 營收少約 246 億美元。<b>量化</b>:本頁把這些影響放在倍數,EPS 沿用共識;若 EPS 再打 95 折,同倍數目標價約 $189。</div>
+<div class="tw fit"><table><tr><th>項目</th><th>事件前</th><th>事件後</th></tr><tr><td>收盤價</td><td>$204.64(10/30)</td><td>$140.81(12/23)</td></tr><tr><td>FY2028E EPS 共識</td><td>$15.91</td><td>$16.62</td></tr><tr><td>分析師平均目標價</td><td>$328.95</td><td>$233.39</td></tr><tr><td>本頁倍數</td><td>18.9x</td><td>12x</td></tr></table></div>
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/11/11~11/22</span>董事會接受黃仁勳辭職,11 天後恢復其職務。 <span class="src">[<a href="https://news.cnyes.com/news/id/6693766" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/20</span>AI 估值殺盤:費城半導體單日跌逾 10%,道瓊與標普進入修正區。 <span class="src">[<a href="https://news.cnyes.com/news/id/6669311" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/09</span>提交延後的 10-Q:內控有重大缺陷,但未造成歷史財報錯報;正審查一筆交付台灣的受管制產品。 <span class="src">[<a href="https://news.cnyes.com/news/id/6693766" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/11~12/12</span>改以租賃方式向部分區域雲供應 Vera Rubin 系統。 <span class="src">[<a href="https://news.cnyes.com/news/id/6691557" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/14</span>美銀目標價 280 → 180 美元,維持買進。 <span class="src">[<a href="https://news.cnyes.com/news/id/6693722" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/22</span>標普把信用評等由 AA 降到 AA−;國會通過晶片管制法案。 <span class="src">[<a href="https://news.cnyes.com/news/id/6702497" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/23</span>美中休兵延長,股價反彈 4.36%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6703128" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>股價從 10/06 收盤高點 239.24 一度腰斬到 119.22 美元,真正原因是<b>治理危機與管制風險壓垮本益比</b>,獲利預估其實還在上修;但很少人討論的是信評展望仍是負向,內控缺陷若沒補強可能再降。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">四大雲端2026年資本支出合計約$7,000億以上,2027年估計逾$1兆;Nvidia CFO引述第三方預測2027年超大規模雲端資本支出逾$1兆,雲端積壓訂單約$1.82兆(來源皆為第三方彙整)。<div class="src">— tmtfinance、io-fund等彙整,2026年10月(非公司公告,數字請以財報為準)</div></div>
-    <div class="quote">一位分析師認為Intel疲弱財報對Nvidia影響有限(內文未列推理);FY2028E共識EPS在殺盤後未下修,P/E僅12.9x。<div class="src">— StockTwits報導,2026/10/30;本站計算</div></div>
-  </div>
-  <div>
-    <h2>空方觀點</h2>
-    <div class="quote">Amazon、Alphabet等業者自由現金流轉負,「資本支出能否換到足夠報酬」成為產業共同疑慮;Nvidia為Nscale背書更讓「供應商資助客戶買自家晶片」的疑慮升級。<div class="src">— CNBC(2026/10/30)、Bloomberg(2026/10/29)</div></div>
-    <div class="quote">Q4毛利率壓縮、DOJ審視收購、中國分流指控與出口政策反覆,都可能令倍數停留在較低區間;跌破200日均線($204.15)後技術面也轉弱。<div class="src">— MarketBeat(2026/10/30)、本站觀察</div></div>
-  </div>
+<div><h3>多方論點</h3><div class="quote">Vera Rubin 每瓦產出優勢明顯,維持增持、目標價 260 美元。<div class="src">— <a href="https://news.cnyes.com/news/id/6693766" rel="noopener">摩根士丹利,2026/12/14</a></div></div><div class="quote">預估本益比低於費半與標普,具安全邊際。<div class="src">— <a href="https://news.cnyes.com/news/id/6693722" rel="noopener">美銀,2026/12/14</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">撤回買進建議,跌破 125 美元後看 100 美元支撐。<div class="src">— <a href="https://news.cnyes.com/news/id/6694794" rel="noopener">巴隆周刊,2026/12/15</a></div></div><div class="quote">租賃模式使 FY2028 營收少約 246 億美元。<div class="src">— <a href="https://news.cnyes.com/news/id/6693722" rel="noopener">StoneX,2026/12/11</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">$199</td><td>FY2028E EPS × 12x</td></tr><tr><td>S&amp;P 共識(12 月)</td><td class="n">$233.39</td><td>區間 $135~$360</td></tr><tr><td>摩根士丹利(12/14)</td><td class="n">$260</td><td>增持</td></tr><tr><td>StoneX(12/11)</td><td class="n">$200</td><td>由 270 下調</td></tr><tr><td>美銀(12/14)</td><td class="n">$180</td><td>由 280 下調,維持買進</td></tr><tr><td>瑞銀(12/21)</td><td class="n">$170</td><td>—</td></tr></table></div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>預估本益比</th><th>股價營收比</th><th>毛利率</th><th>營益率</th><th>次年 EPS 成長</th><th>次年營收成長</th><th>定位差異</th></tr><tr class="hl"><td>NVDA</td><td class="n">9.77x</td><td class="n">9.36x</td><td class="n">74.92%</td><td class="n">66.08%</td><td class="n">+72%</td><td class="n">+72%</td><td class="n">AI 訓練晶片與軟體生態系</td></tr><tr><td>AMD</td><td class="n">32.33x</td><td class="n">17.78x</td><td class="n">56.00%</td><td class="n">17.82%</td><td class="n">+118%</td><td class="n">+84%</td><td class="n">AI 晶片第二供應商</td></tr><tr><td>AVGO</td><td class="n">20.23x</td><td class="n">17.95x</td><td class="n">74.15%</td><td class="n">51.74%</td><td class="n">+56%</td><td class="n">+56%</td><td class="n">客製 ASIC 與網通</td></tr><tr><td>INTC</td><td class="n">41.57x</td><td class="n">5.15x</td><td class="n">40.15%</td><td class="n">10.32%</td><td class="n">+20%</td><td class="n">+12%</td><td class="n">轉型中,獲利剛轉正</td></tr><tr><td>TSM</td><td class="n">16.85x</td><td class="n">10.43x</td><td class="n">65.85%</td><td class="n">57.96%</td><td class="n">+35%</td><td class="n">+38%</td><td class="n">共同的晶圓代工廠</td></tr></table></div>
+<div class="note">取自 stockanalysis.com(S&amp;P Global 共識,12/21~12/23 擷取);毛利率與營益率為近四季。各公司會計年度不同,成長率是各自的下一個年度。</div>
+<div class="flow"><b>估值判斷:便宜</b>。博通預估本益比 20.2x、AMD 32.3x,輝達只有 9.8x,毛利率卻最高。差距幾乎全是治理與管制折價。<br><b>現價隱含什麼:</b>若用 12x 回推,$140.81 等於市場只相信 $11.73 的 FY2028E EPS,比本頁採用的 $16.62 低 29%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 $140.81 vs 中值</th></tr><tr class="hl"><td>★ FY2028E EPS × 倍數(採用)</td><td>S&amp;P Global 共識(stockanalysis,12 月)</td><td class="n">$166~233(中值 199)</td><td class="green">低於中值 29.2%</td></tr><tr><td>EPS 打 95 折(租賃影響)</td><td>15.79 美元 × 10~14x</td><td class="n">$158~221(中值 189.5)</td><td class="muted">低於中值 25.7%;僅對照</td></tr><tr><td>分析師平均目標價</td><td>$135~$360,平均 $233.39</td><td class="n">$135~360(中值 233.4)</td><td class="muted">低於中值 39.7%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>EPS 假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">FY2027</td><td>$9.65(共識)</td><td class="n">14~17x</td><td class="n">$135~164(中值 149.5)</td><td class="green">約 +6.2%</td></tr><tr><td class="n">FY2028</td><td>$16.62(共識)</td><td class="n">10~14x</td><td class="n">$166~233(中值 199.5)</td><td class="green">約 +41.7%</td></tr><tr><td class="n">FY2029</td><td>$19(本站假設年增 14%)</td><td class="n">9~12x</td><td class="n">$171~228(中值 199.5)</td><td class="green">約 +41.7%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 50~350 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:19.8%"><div class="lbl">Bear(3~6月)</div><div class="price red">$88~115</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:49.7%"><div class="lbl">Base(6~12月)</div><div class="price amber">$166~233</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:72.7%"><div class="lbl">Bull(12~18月)</div><div class="price green">$249~299</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark" style="left:90.3%"><div class="lbl">Stretched(24月)</div><div class="price purple">$312~351</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:31.8%"><div class="arrow">▲</div><div class="price">$140.81</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構/調查</th><th>目標價</th><th>依據</th></tr>
-  <tr class="hl"><td>62位分析師共識(stockanalysis/S&amp;P,2026/10/26)</td><td class="green">均值$328.95、中位$315(區間$180~$515)</td><td>Strong Buy(49 Strong Buy、10 Buy、2 Hold、1 Strong Sell);MarketBeat另列共識$321.47(5 Strong Buy/49 Buy/1 Hold)</td></tr>
-  <tr><td>Citi(Atif Malik)</td><td class="green">$315(買進)</td><td>沿用10/7頁面,未重驗是否於殺盤後調整</td></tr>
-  <tr><td>Morgan Stanley(Joseph Moore)</td><td class="green">約$300(報導)</td><td>半導體首選,10月初;未重驗</td></tr>
-  <tr><td>Wedbush</td><td class="green">$345(8/28)</td><td>Q2財報後調升,未重驗</td></tr>
-  <tr><td>Daiwa Securities</td><td class="amber">$245(Outperform,9/17自$255下調)</td><td>MarketBeat列示</td></tr>
-  <tr><td colspan="3" style="color:var(--muted)">FY2027E共識EPS $9.31(高$10.10、低$9.01;營收均值$411.7B)、FY2028E約$15.91(營收約$692B)(stockanalysis,2026/10/26)。10/30殺盤後的個別目標價調整:本次搜尋查無。</td></tr>
-</table>
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">營收成長(TTM)</div><div class="value green">+83.4%</div><div class="note">TTM營收$302.97B(截至2026/07/26,沿用10/7)</div></div>
-  <div class="card"><div class="label">EPS成長(TTM)</div><div class="value green">+125.3%</div><div class="note">TTM EPS $7.91</div></div>
-  <div class="card"><div class="label">毛利率</div><div class="value green">74.67%</div><div class="note">營業利益率65.21%(9/21資料);Q4預期毛利率71~72%</div></div>
-  <div class="card"><div class="label">現金部位</div><div class="value">$62.47B</div><div class="note">總負債$38.86B,淨現金$23.61B(9/21資料,未重驗;Nscale保證若成真將帶來表外或有負債,金額未揭露)</div></div>
-  <div class="card"><div class="label">股本稀釋</div><div class="value" style="color:var(--muted)">查無精確年增%</div><div class="note">公司持續執行庫藏股買回</div></div>
-  <div class="card"><div class="label">管理層財測(Q3)</div><div class="value green">約$108B</div><div class="note">已排除中國運算營收</div></div>
-</div>
-
-<h2>同業與相關公司比較</h2>
-<table>
-  <tr><th>代號</th><th>公司</th><th>Fwd P/E</th><th>成長動能</th><th>與輝達的差異</th></tr>
-  <tr class="hl"><td>NVDA</td><td>輝達</td><td>22.0x(FY27E,10/30);FY28E 12.9x</td><td>TTM營收+83.4%,資料中心Q2營收$89.02B(YoY+117%)</td><td>GPU+CUDA生態系護城河最深,橫跨訓練/推論/系統平台</td></tr>
-  <tr><td>AMD</td><td>Advanced Micro Devices</td><td>約40x(10/7,未重驗;10/30股價約-10%)</td><td>TTM營收$41.31B(YoY+39.5%,9/21資料)</td><td>MI系列直接對標,資料中心規模遠小於NVDA</td></tr>
-  <tr><td>AVGO</td><td>博通 Broadcom</td><td>20.95x(9/21,未重驗)</td><td>AI營收Q3'26 YoY+221%至$16.7B</td><td>客製化ASIC路線,與NVDA互補大於取代</td></tr>
-  <tr><td>TSM</td><td>台積電</td><td>19.89x(9/21,未重驗)</td><td>TTM營收約$143B(YoY+30.6%)</td><td>NVDA晶圓代工與CoWoS核心供應商,非直接競爭</td></tr>
-  <tr><td>MRVL</td><td>Marvell</td><td>47.17x(9/21,未重驗)</td><td>TTM營收$9.45B</td><td>客製化AI ASIC與光互連,規模遠小於NVDA</td></tr>
-  <tr><td>INTC</td><td>英特爾</td><td>查無(10/30單日約-29%,財測遠低於預期)</td><td>轉機題材受挫</td><td>與NVDA差距懸殊,僅為本次殺盤的觸發者而非可比對象</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">同業Fwd P/E多為9/21~10/7舊值,10/30殺盤後股價已變動,僅供相對位置參考,不用於推導目標價。</div>
-
-<h2>估值方法交叉檢核</h2>
-<table>
-  <tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價$204.64 vs 中值</th></tr>
-  <tr><td>FY2027E P/E×EPS(共識)</td><td>共識EPS $9.31,套用20~28x</td><td>$186~$261(中值約$223.5)</td><td class="amber">現價低於中值 -8.4%</td></tr>
-  <tr class="hl"><td>FY2028E P/E×EPS(共識)——目標價錨點</td><td>共識EPS約$15.91(殺盤後未下修),套用18~24x</td><td>$286~$382(中值約$334)</td><td class="green">現價低於中值 -38.7%</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">僅保留兩種以共識EPS為基礎、可核對的P/E法,並以時間窗口最吻合12個月目標的FY2028E P/E區間為單一錨點(不跨方法平均)。目標價取區間下緣附近的18.9x($300),而非前次的20.5x,以反映產業倍數壓縮;分析師均值$328.95僅作對照。殺盤後現價已回到FY2027E區間內(低於中值8.4%),代表市場不再為FY2028獲利預先付費。</div>
-
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:被低估(以FY2028獲利力計)。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">NVDA的FY27E P/E 22.0x、FY28E僅12.9x,仍擁有最大規模(TTM營收$302.97B)、74.67%毛利率與最快成長。若相信FY2028 EPS約$15.91兌現,18.9x對應$300;若成長不如預期、倍數再壓縮至16x,FY28E EPS×16≈$255,仍高於現價,但FY2027視角下的下檔(17x×$9.31≈$158)出現在Bear情境。折價的合理原因:循環融資/客戶槓桿與自由現金流轉負疑慮、DOJ審視、中國營收不確定、Q4毛利率受記憶體成本壓縮。</div>
-</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">散戶情緒</div><div class="value amber">查無最新值</div><div class="bar"><div style="width:50%;background:var(--amber)"></div></div><div class="note">10/30殺盤後的StockTwits/Reddit/AltIndex情緒數字本次未取得(查無);報導僅見個別投資人逢低買進,不構成情緒統計。此處長條僅為中性示意</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value green">Strong Buy,均值$328.95</div><div class="note">62位分析師;中位$315、區間$180~$515;現價距均值約+60.8%</div></div>
-  <div class="card"><div class="label">獲利預估路徑</div><div class="value">$7.91(TTM)→$9.31(FY27E)→約$15.91(FY28E)</div><div class="note">11/17 Q3財報為下一個驗證點</div></div>
-</div>
-
-<h2>三年估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>共識EPS</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(中值)</th></tr>
-  <tr><td>FY2027(現行財年)</td><td>共識均值$9.31(高$10.10、低$9.01)</td><td>20~28x</td><td>$186~$261(中值約$223.5)</td><td class="green">約 +9.2%</td></tr>
-  <tr><td>FY2028(+1年)</td><td>共識約$15.91(查無低高區間)</td><td>18~24x</td><td>$286~$382(中值約$334)</td><td class="green">約 +63.2%</td></tr>
-  <tr><td>FY2029(+2年,推演)</td><td style="color:var(--muted)">查無共識;以FY28成長放緩至+30%推估約$20.7(推演)</td><td>16~22x</td><td>$331~$455(中值約$393,推演)</td><td class="green">約 +92.0%</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">FY2027、FY2028為多分析師共識,信度較高;FY2029為推演,降低權重。報酬 =(價位區間中值/現價 $204.64)-1。</div>
-
-<h2>四種股價情境</h2>
-<!-- 刻度 140~500;left% = (價格-140)/360×92+4 -->
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:11.0%"><div class="lbl">Bear(3~6月)</div><div class="price red">$158~$177</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:23.0%"><div class="lbl">Base(6~12月)</div><div class="price amber">$196~$233</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:47.4%"><div class="lbl">Bull(12~18月)</div><div class="price green">$286~$334</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:76.6%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">$393~$455</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:20.5%"><div class="arrow">▲</div><div class="price">$204.64</div><div class="lbl">現價</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬(中值)</th></tr>
-  <tr><td class="red">Bear</td><td>$158~$177</td><td>AI資本支出報酬率疑慮演變為實質削減,或循環融資/客戶債務事件惡化,FY27E EPS $9.31 × 17~19x ≈ $158~$177,重回52週低點$164.27 support區(收盤跌破$165即觸發停損)</td><td class="red">約 -18.2%</td></tr>
-  <tr><td class="amber">Base</td><td>$196~$233</td><td>11/17 Q3財報符合guide約$108B但毛利率壓縮、未大幅超預期,產業倍數停留低檔,FY27E EPS $9.31 × 21~25x ≈ $196~$233,現價落於此區間內</td><td class="green">約 +4.8%</td></tr>
-  <tr><td class="green">Bull</td><td>$286~$334</td><td>Q3/Q4延續beat-and-raise、2027資本支出指引確認上修,FY28E EPS約$15.91 × 18~21x ≈ $286~$334;目標價$300落於此區</td><td class="green">約 +51.5%</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>$393~$455</td><td>中國恢復出貨(guide完全未計入)疊加FY29成長延續(EPS推演約$20.7)× 約19~22x(推演)</td><td class="green">約 +107.2%</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|逆勢分批,適合中長期</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>倉位</th></tr>
-      <tr><td>第一批</td><td class="green">$195~$205</td><td>30%</td></tr>
-      <tr><td>第二批</td><td class="green">$180~$192</td><td>30%</td></tr>
-      <tr><td>第三批</td><td class="green">$165~$178</td><td>40%</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">第一批對應現價與200日均線($204.15)、10/30低點$200.92區;硬停損:收盤跌破 <b class="red">$165</b>(逼近52週低點$164.27)= 四大雲端資本支出趨勢確認轉弱或循環融資疑慮升溫為實質衝擊,投資邏輯失效,無條件出場</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢突破,適合波段</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:收盤站回50日均線(約$222)+成交量放大確認,且Q3財報或資本支出口徑無負面意外<br>
-    進場區:<b class="green">$222~$232</b><br>
-    移動停利:跌破20日均線或高點回檔12%<br>
-    假突破失效:觸發後5個交易日內跌回$212以下即出場</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">$88~115</td><td>EPS $13.5 × 6.5~8.5x;調查擴大、客製晶片搶市占</td><td class="red">約 -27.9%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">$166~233</td><td>EPS $16.62 × 10~14x;治理改善、管制不再加碼</td><td class="green">約 +41.3%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">$249~299</td><td>EPS $16.62 × 15~18x;調查以罰款結案,本益比回到標普水準</td><td class="green">約 +94.6%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">$312~351</td><td>EPS $19.5 × 16~18x;Rubin 世代延續領先</td><td class="green">約 +135.4%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div class="tw fit"><table><tr><th>批次</th><th>價位</th><th>倉位</th></tr><tr><td>第一批</td><td class="green n">133~140</td><td>35%(約 8.0~8.4x)</td></tr><tr><td>第二批</td><td class="green n">126~132</td><td>35%(約 7.6~7.9x)</td></tr><tr><td>第三批</td><td class="green n">119~125</td><td>30%(約 7.2~7.5x)</td></tr></table></div>
+<div class="note">硬停損:收盤跌破 <b class="red">118</b>,距現價 -16.2%。在 12/15 收盤低點 119.22 美元之下,約 7.1x;跌破代表調查結果或管制比市場預期更糟。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">$157</b>,且站上 12/1 收盤高點 156.67 美元且無新調查<br>
+進場區:$157~162<br>
+假突破:觸發後兩日內收回 $152 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">第一次減碼(兩軌共用)</div><div class="value amber">$286~$334</div><div class="note">賣出25~40%;Bull區/目標價$300附近分批獲利了結</div></div>
-  <div class="card"><div class="label">第二次減碼(兩軌共用)</div><div class="value amber">$393~$455</div><div class="note">Stretched區;續抱條件是中國市場實際恢復出貨、FY2029獲利路徑獲更多機構驗證</div></div>
+<div class="card"><div class="label">第一次減碼</div><div class="value amber">$199~233</div><div class="note">賣出 25~35%;到達目標價與 Base 區上緣</div></div>
+<div class="card"><div class="label">第二次減碼</div><div class="value amber">$249~299</div><div class="note">再賣 25~35%;續抱條件是 Bull 情境的假設已兌現</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">⓪ <b>事件</b>:10/29~30 Intel財測、Amazon/Alphabet自由現金流轉負引爆AI變現疑慮,NVDA一週內由10/7的$237.47跌至10/30的$204.64(單日-4.2%),但四大雲端2026資本支出指引未下修、Alphabet稱2027顯著增加,FY28E共識EPS不減反增至約$15.91——是倍數壓縮而非獲利下修。</div>
-<div class="concl">① <b>催化劑</b>:最近下跌的真正原因是產業性的「AI基礎建設報酬率與自由現金流」疑慮;但很少人討論的是Nvidia正洽談替Nscale/Anthropic資料中心提供信用支撐(循環融資由股權延伸到擔保)、DOJ審視Hugging Face收購,以及Q4毛利率預期壓縮至71~72%。</div>
-<div class="concl">② <b>估值</b>:如果你相信FY2028共識EPS約$15.91兌現,那麼現價僅12.9x FY28E、22.0x FY27E,相較AMD約40x(舊值)屬於便宜——FY2028E P/E區間$286~$382(中值$334)高於現價63%。</div>
-<div class="concl">③ <b>結論</b>:這是一筆偏多的中長期投資,目標價$300(+46.6%)對停損$165(-19.4%)報酬風險比約2.4:1;現價在200日均線附近,宜在$195~$205起分批,收盤跌破$165即代表邏輯失效;11/17 Q3財報是下一個驗證點。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/02/24(約)</span>NVDA FY27 Q4 財報(日期依往例推估):內控缺陷改善進度、租賃占比、中國營收假設</li><li><span class="date">2027/01/04(約)</span>美國晶片管制法案:總統簽署或否決(日期不定)</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:股價從 10/06 收盤高點 239.24 一度腰斬到 119.22 美元,真正原因是<b>治理危機與管制風險壓垮本益比</b>,獲利預估其實還在上修;但很少人討論的是信評展望仍是負向,內控缺陷若沒補強可能再降。</div>
+<div class="concl">② <b>估值</b>:如果你相信治理問題會以罰款或改組收場,現價 8.5x 屬於<b>便宜</b>;便宜的理由很明確,不是市場看漏。</div>
+<div class="concl">③ <b>結論</b>:偏多——目標價 $199(+41.3%),失效價 $118(-16.2%),報酬風險比 2.6。上檔大、波動也最大,部位上限應比一般持股減半。</div>
 <footer>
-資料時間:股價/成交量/52週區間參考(2026/10/30收盤,美東時間,<a href="https://stockanalysis.com/stocks/nvda/history/" target="_blank" rel="noopener">stockanalysis歷史股價</a>、<a href="https://www.marketbeat.com/instant-alerts/price-nvidia-nasdaq-nvda-stock-price-down-42-heres-why-2026-10-30/" target="_blank" rel="noopener">MarketBeat</a>);分析師共識與FY27/FY28 EPS(<a href="https://stockanalysis.com/stocks/nvda/forecast/" target="_blank" rel="noopener">stockanalysis.com/forecast</a>,2026/10/26);殺盤原因(<a href="https://www.cnbc.com/2026/10/30/amazon-intel-earnings-big-tech-ai-spending-concerns.html" target="_blank" rel="noopener">CNBC</a>、<a href="https://invezz.com/news/2026/10/30/why-nvidia-shares-are-down-over-4-on-friday/" target="_blank" rel="noopener">Invezz</a>、<a href="https://financefeeds.com/nvidia-stock-falls-5-3-as-ai-spending-concerns-hit-chipmakers/" target="_blank" rel="noopener">FinanceFeeds</a>);Nscale信用支撐(<a href="https://www.bloomberg.com/news/articles/2026-10-29/nvidia-in-talks-to-offer-credit-support-for-nscale-project" target="_blank" rel="noopener">Bloomberg</a>、<a href="https://techcrunch.com/2026/10/30/nvidia-weighs-playing-the-cosigner-for-nscales-ai-data-center-in-west-virginia/" target="_blank" rel="noopener">TechCrunch</a>);雲端資本支出(<a href="https://www.cnbc.com/2026/10/29/microsoft-google-ai-capex-estimates.html" target="_blank" rel="noopener">CNBC</a>、<a href="https://www.tmtfinance.com/intel/2026-hyperscaler-capex-tops-us700bn-analysis" target="_blank" rel="noopener">tmtfinance</a>,部分為第三方彙整);中國/Megaspeed(<a href="https://www.cnbc.com/2026/10/29/nvidia-jensen-huang-chinese-intelligence-asset.html" target="_blank" rel="noopener">CNBC</a>);財報日(<a href="https://www.stocktitan.net/news/NVDA/nvidia-sets-conference-call-for-third-quarter-financial-rgdf7hquxgar.html" target="_blank" rel="noopener">NVIDIA公告/StockTitan</a>,2026/11/17);Q2 FY2027財報(<a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000073/q2fy27pr.htm" target="_blank" rel="noopener">NVIDIA 8-K</a>,2026/08/26)。「查無」欄位代表公開來源未取得精確數字,不做推測;標「未重驗」者沿用10/7或9/21舊值(52週區間、毛利率、淨現金、同業Fwd P/E、Citi/MS/Wedbush目標價)。四情境價位與交易計畫為分析框架推導,非精確預測。<br>
-<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
+股價基準:2026/12/23 收盤(美東);製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>SEC 與 DOJ 調查的正式範圍;租賃合約的實際占比。
+<br>主要來源:<ul><li><a href="https://stockanalysis.com/stocks/nvda/forecast/" rel="noopener">stockanalysis.com NVDA 預估與財務數據</a></li><li><a href="https://finance.yahoo.com/quote/NVDA/history" rel="noopener">Yahoo Finance 日線收盤價</a></li><li><a href="https://news.cnyes.com/news/id/6693766" rel="noopener">鉅亨網 大摩與 10-Q 內控缺陷</a></li><li><a href="https://news.cnyes.com/news/id/6693722" rel="noopener">鉅亨網 美銀、StoneX 下修</a></li><li><a href="https://news.cnyes.com/news/id/6694794" rel="noopener">鉅亨網 巴隆撤回買進</a></li><li><a href="https://news.cnyes.com/news/id/6691557" rel="noopener">鉅亨網 以租代售</a></li><li><a href="https://news.cnyes.com/news/id/6697375" rel="noopener">鉅亨網 400 億美元營收影響</a></li><li><a href="https://news.cnyes.com/news/id/6702299" rel="noopener">鉅亨網 晶片管制法案分析</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>

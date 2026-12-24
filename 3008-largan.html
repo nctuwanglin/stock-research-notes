@@ -6,319 +6,183 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>大立光 (3008) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  h3{font-size:14.5px;margin:6px 0 6px;color:var(--text);}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  .badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
-  .badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
-  .badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.8;margin-bottom:10px;}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .backhome{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:8px;}
-  .backhome:hover{color:var(--blue);}
-  .instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin:0 0 20px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdict{font-size:15px;margin-bottom:8px;}
-  .verdict b{font-size:18px;font-weight:800;}
-  .verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-  .warncard{background:rgba(231,76,60,.10);border:1px solid var(--red);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.8;margin-bottom:10px;}
-  .warncard b{color:#ff8a80;}
-/* ==== shared-overrides v3 ==== */
-  /* 停損已觸發提示(由 update_freshness.py 每日重算後注入 .verdict 內) */
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  /* 平板以下:多欄表格改為可局部橫捲,避免撐破整頁 */
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    /* 卡片內的長數字串(如 YoY+30.83%)屬不可斷詞,會把 flex 項目撐寬 */
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  /* 手機:縮邊距、四情境圖改縱向清單(絕對定位的 nowrap 標籤在窄螢幕必然互相遮疊) */
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  /* 鍵盤操作可見焦點 */
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  /* 列印:深色底改白底、避免卡片與表格被切斷 */
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
 <body>
-
+<!-- 本頁由 scripts/build_note.py 依 data/notes/3008.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>大立光 (3008) <span class="badge purple">事件:10月營收58.46億(11/5公告)、11/5~6市場殺盤停損價被收盤擊穿後反彈</span> <span class="badge amber">估值:略貴(2027E 25.7x,高於錨點5000約6.5%)</span> <span class="badge amber">結論:觀望,目標價降為5000,等11月營收(約12/7)與Q4毛利率;失效價4550維持</span><span class="autodispo" data-code="3008"></span></h1>
-<div class="sub">台股(TWSE)・光學鏡頭龍頭轉進CPO光纖陣列(FA/FAU),完整重分析(10月營收與11/5~6殺盤後版)|股價截至 2026/11/11 收盤,製表 2026/11/12|<span class="dispostat" data-code="3008">未列入處置股/注意股名單(對照處置股儀表板 2026/12/23 資料)</span></div>
-
+<h1>大立光 (3008) <span class="badge amber">評等:中性</span><span class="autodispo" data-code="3008"></span></h1>
+<div class="sub">手機鏡頭、光通訊 FAU|股價為 2026/12/24 收盤|財報資料到 2026 Q3|製表 2026/12/24|<span class="dispostat" data-code="3008">未列入處置股/注意股名單(對照處置股儀表板 2026/12/24 資料)</span></div>
+<div class="keyline"><b>事件</b> 11 月營收年減 6.3%,公司預告 12 月出貨再減;光通訊 FAU 要到 2027 年下半年才量產</div>
+<div class="keyline"><b>估值</b> 合理|現價 19.8x 2027E EPS;近四季本益比 22.2x</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">觀望</span><span class="vtag">失效價 <span class="vstop">4550</span>(收盤跌破即出場)</span></div>
-  <div class="verdict" data-code="3008">現價 <b>3845</b> → 目標價 <b>5000</b><span class="up"> (+30.0%)</span><span class="stopalert">⚠ 停損已觸發:收盤 3845 已跌破失效價 4550,左側分批計畫暫停適用,待重新分析後更新</span></div>
-  <div class="vbasis">推導依據:單一錨點 = 2027E EPS 207元(沿用10/29版:高盛207.41、瑞銀214、伯恩斯坦208.38、野村192.28、本土法人216,區間192~216;10/29後新的EPS調整查無)× 24倍 = 4968,取整5000(區間22~26x = 4550~5380)。倍數由舊版26x下調2x(約-8%),依據是10/29~11/11三家可比公司的實際股價變化:玉晶光1200→995(-17.1%)、光聖1305→1170(-10.3%)、亞光128→133.5(+4.3%),平均-7.7%,26×(1-7.7%)=24.0x;大立光自身同期-8.4%,與此相符。基本面方面,10月營收58.46億(MoM+1.15%)高於9月、Q4毛利率報導稱可望較Q3的42.21%小幅回升,屬小幅正面,但11月出貨轉降、蘋果下修拉貨、FAU量產時程報導由「2027年中」偏向「2027下半年」,因此不上調倍數。EPS 207仍是法說前後的舊共識,信度為中。野村8300、花旗8500、高盛11000、本土投顧8200(EPS 215.7×38x)皆以2028年以後FAU規模為前提,只列為上緣對照、不與本益比法平均。現價5325較目標價高6.5%、目標價空間-6.1%,落在觀望帶(-10%~+10%)內,評等維持觀望。<b>注意:</b>此結論距「迴避」門檻(-10%,對應目標價約4790)只差約4%,若2027E EPS共識下修至約200以下(同24x)或倍數降到23x以下,評等會轉為迴避。</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">3600</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 0.1</span></div>
+<div class="verdict" data-code="3008">現價 <b>3870</b> → 目標價 <b>3900</b><span class="up"> (+0.8%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>2027E EPS 195 × 18~22x = 3510~4290,取 20x = <b>3900</b>。手機鏡頭出貨轉弱、共識尚未更新,所以 EPS 先打折。倍數從 24x 降到 20x,玉晶光目前近四季為 19x。</div>
 </div>
-
-<div class="warncard">
-  <b>⚠ 與上次分析(2026/10/29,基準價5815)相比的變化</b>:①<b>價格</b>:5815→5325(-8.4%),但路徑劇烈——10/30收5430、11/2收5490、11/3收4945(-9.93%)、11/4收5010、<b>11/5收4525(-9.68%)</b>、11/6收4480(盤中一度4075跌停價,最低收盤4480)、11/9收4925、11/10收5065、11/11收5325(基準價)。補充(非基準價):11/12收5055(-5.07%),加權指數同日-2.63%收43,091.87;②<b>舊停損4550已被收盤擊穿</b>:11/5收4525與11/6收4480兩個交易日收盤低於4550,依舊版「收盤跌破即出場」規則,11/5收盤已是出場訊號,這一點不迴避。當時的背景是全市場恐慌而非大立光自身惡化:11/5美股那斯達克-5.52%、費城半導體-12.25%(市場擔心期中選舉後美國加強AI/資料中心監管),11/6加權指數收39,701.64(-1,873.08點、-4.51%,盤中最大跌3,737點,融資斷頭),而大立光10月營收同期公布創近一年高點;股價之後三個交易日回升至5325(自4480反彈+18.9%)。本頁選擇維持4550而非下移或刪除,理由與條件見下方「交易計畫」,但持股者應知道:依舊規則該出場的訊號已出現過一次,只是之後被市場收復;③<b>10月營收</b>:公司11/5(早於原預期的11/10)公告10月營收<b>58.46億</b>(MoM+1.15%、YoY-7.05%,近一年單月新高;1~10月507.05億、YoY+0.97%),高於9月57.79億,滿足舊版右側條件中「不低於9月」的一項;董事長稱10月與9月相近、<b>11月出貨動能下滑</b>(新機拉貨高峰已過,客戶已下修出貨預估);10月出貨以1,000萬畫素為主(70~80%),2,000萬畫素以上約10~20%;④<b>Q4毛利率</b>:報導轉述公司看法為可變光圈良率改善、稼動率維持高檔,Q4毛利率可望較Q3的42.21%小幅回升,但綠電成本仍是壓力;精確指引數字查無,尚待Q4財報;⑤<b>蘋果FQ4(11/2公布)</b>:營收1,144.8億美元(YoY+12%)、iPhone 575.8億美元(優於預期565.4億,但不含10/23才上市的折疊機iPhone Duo);12月季度營收指引YoY+7~10%(優於預期5.9%),但毛利率指引45~46%低於預期47%,管理層稱記憶體成本漲勢前所未見、已將產品調漲100美元;iPhone Duo供不應求、螢幕破裂回報僅極少數退回並整機更換。對大立光的意義兩面:iPhone整體需求不差,但記憶體成本推高售價恐壓抑旺季換機,與公司11月轉弱說法一致;蘋果財報未談及鏡頭,對大立光單機光學含量的直接影響:查無;⑥<b>FAU時程</b>:報導指FA已於9月通過客戶認證,FAU量產「2027年下半年」(ftnn 11/6)、另一則報導稱新產能2027年中開始建置、GC設計對位精度已低於0.3微米;10/29版採「2027年中量產」,屬小幅延後或表述不一,不影響2027E EPS 207的假設但降低FAU選擇權價值;公司今年購置約1.71萬坪土地供光通訊產線;⑦<b>分析師</b>:10/29後的新目標價或EPS調整查無,本頁EPS仍為法說前後舊值;⑧<b>同業10月營收</b>(TWSE OpenAPI,11/11出表):玉晶光21.26億(MoM-20.4%、YoY-5.8%)、光聖18.37億(MoM-10.9%、YoY+82.6%);⑨<b>估值倍數</b>:10/29版錨點26x,本版降為24x(見推導依據),因此目標價由5400降為5000,屬倍數下調而非EPS下調。
-</div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/11/11</th><th>本次<br>2026/12/24</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">5325</td><td class="n">3870</td><td class="red">-27.3%</td></tr><tr><td>目標價</td><td class="n">5000</td><td class="n">3900</td><td class="red">-22.0%</td></tr><tr><td>分析當時的上檔</td><td class="n">-6.1%</td><td class="n">+0.8%</td><td>—</td></tr><tr><td>失效價</td><td class="n">4550</td><td class="n">3600</td><td>舊失效價已在 2026/11/17 收盤跌破;期間最低收盤 3,620(11/23)</td></tr><tr><td>評等</td><td class="amber">中性</td><td class="amber">中性</td><td>不變</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>11 月營收轉弱、12 月預告再降,EPS 從 207 元打折到 195 元、倍數從 24x 降到 20x,目標價從 5,000 元降到 3900。股價也已跌 27%,上檔只剩 +0.8%,維持中性。</div>
+<div class="flow warn"><b>已持有者留意:</b>舊失效價 4,550 元在 11 月中跌破。要續抱的理由只剩 2027 年下半年的 FAU 量產,時間還早。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價</div><div class="value">5325</div><div class="note">2026/11/11收盤(+260,+5.13%);較上次分析價5815 -8.4%;11/12收5055(基準價之後)</div></div>
-  <div class="card"><div class="label">市值</div><div class="value">約6,965億</div><div class="note">發行股數130,798,197股 × 5325</div></div>
-  <div class="card"><div class="label">近30天</div><div class="value red">-27.3%</div><div class="note">10/12收7325(漲停)→11/11收5325;其間11/6最低收盤4480</div></div>
-  <div class="card"><div class="label">今年區間</div><div class="value">2135~7995</div><div class="note">低點4月(沿用上版,未重新核實)、高點9/1盤中7995(TWSE核實);2025年底收2495(沿用上版),YTD約+113.4%</div></div>
-  <div class="card"><div class="label">10月營收</div><div class="value amber">58.46億</div><div class="note">MoM+1.15%、YoY-7.05%;1~10月507.05億 YoY+0.97%;11/5公告;公司預告11月出貨低於10月</div></div>
-  <div class="card"><div class="label">P/E(近四季 / 2027E)</div><div class="value amber">30.5x / 25.7x</div><div class="note">近四季EPS 174.59(含Q3 39.62,本站推算);2027E EPS 207;TWSE官方P/E 30.69、P/B 3.64、殖利率1.50%(11/11,財報採至Q3)</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">3,870</div><div class="note">前一日 3,845(+0.7%);今年以來 +55.1%;距今年高點 -52%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">2,135~7,995</div><div class="note">低點 04/02、高點 09/01</div></div>
+<div class="card"><div class="label">11 月營收</div><div class="value ">49.79 億</div><div class="note">月增 -14.8%、年增 -6.3%;前 11 月累計 +0.3%</div></div>
+<div class="card"><div class="label">本益比 / 淨值比</div><div class="value ">22.16x / 2.63x</div><div class="note">交易所公布,近四季 EPS、12/23 收盤價計</div></div>
+<div class="card"><div class="label">前三季毛利率 / 營益率</div><div class="value ">46.90% / 34.99%</div><div class="note">Q3 單季毛利率 42.21%</div></div>
+<div class="card"><div class="label">前三季 EPS</div><div class="value ">121.98 元</div><div class="note">每股淨值 1,462.73 元,負債比約 13%</div></div>
 </div>
-
-<h2>① 催化劑分析 — 從5815到5325中間發生了什麼?</h2>
-<ul class="timeline">
-  <li><span class="date">2026/10/08</span><b>Q3法說</b>(沿用):營收156.51億、毛利率42.21%(13年新低)、EPS 39.62元;客戶新機9月中開賣後已下修拉貨,10月與9月相當、11月起轉弱;FA 9月通過客戶認證、FAU認證「應該算通過」。</li>
-  <li><span class="date">2026/10/29~10/30</span>10/29單日-8.21%收5815(光學族群重挫、玉晶光跌停,查無個股新利空);10/30收5430;加權指數10/29收46,368.33。</li>
-  <li><span class="date">2026/11/02</span>蘋果公布FQ4:營收1,144.8億美元、iPhone 575.8億美元優於預期,12月季度營收指引+7~10%,但毛利率指引45~46%低於預期、記憶體成本壓力持續;盤後蘋果股價跌逾3%。大立光11/2收5490(+60),加權收44,920.14(-291.69)。</li>
-  <li><span class="date">2026/11/03~11/04</span>11/3加權-1,612.60點收43,307.54,大立光-545(-9.93%)收4945(盤中最低4945即收盤最低);11/4收5010(+65)。</li>
-  <li><span class="date">2026/11/05</span>大立光公告10月營收58.46億(近一年高點、MoM+1.15%、YoY-7.05%),但同時預告11月出貨低於10月、客戶下修出貨預估,擔憂記憶體成本推升手機售價壓抑旺季換機。當日收4525(-485,-9.68%,收在全日最低附近,盤中4905~4520),<b>收盤首度跌破舊停損4550</b>;加權-1,374.19點收41,574.72。</li>
-  <li><span class="date">2026/11/06</span>前夜美股AI/半導體崩跌(那斯達克-5.52%、費城半導體-12.25%,市場憂慮期中選舉後美國AI與資料中心監管趨嚴),台股盤中最大跌3,737點、台積電跌停開出、融資斷頭;加權收39,701.64(-1,873.08點、-4.51%),成交約1.25兆。大立光開4075(跌停價)後買盤進場,收4480(-45,-0.99%),成交約162億元,為本輪最低收盤。法人解讀為美國資料中心建置放緩造成的訂單遞延而非取消。</li>
-  <li><span class="date">2026/11/09~11/11</span>政府釋出穩市訊號與買盤進場:加權11/9+1,960.06點收41,661.70、11/10+1,050.22點收42,711.92、11/11+1,545.23點收44,257.15;大立光收4925→5065→5325(基準價)。11/10外資賣超436張,11/11外資買超150張。</li>
-  <li><span class="date">市場容易忽略的資訊</span>①<b>停損被擊穿是市場事件、不是公司事件</b>:11/5當天公司同時公布了近一年最高的月營收,殺盤主因是美股AI資產重估;但「價格已到過那裡」是事實,不能事後說沒發生;②<b>高目標價仍共用同一個FAU故事</b>:野村、高盛2028E EPS近乎相同(276.67/278.57),2027年FAU營收占比僅約3%(高盛),2026~2027年的本業(10月營收YoY-7.05%、前10月YoY+0.97%)並未成長;③<b>2027E EPS 207需較2026E約165成長約25%</b>,而毛利率因綠電成本短期難大幅回升(Q4僅「小幅」回升);④<b>倍數已被市場普遍下調</b>:玉晶光、光聖本輪回檔幅度與大立光相近,代表這次是族群評價重設,不是大立光獨有的利空;⑤長期技術風險:康寧6/24公布的Glass Bridge玻璃光連接器理論上可取代FAU,時間未定(沿用上版)。</li>
-</ul>
-
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/10/13</span>高盛目標價上調到 11,000 元,2026~2028E EPS 162.6 / 207.41 / 278.57 元,看好 FAU。 <span class="src">[<a href="https://money.udn.com/money/story/5607/9808162" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/16~11/20</span>AI 估值殺盤:加權指數 11/16 跌 2,635 點、11/20 跌 2,393 點,當週跌 17.5%;費城半導體 11/20 單日跌逾 10%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6668992" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/05</span>11 月營收 49.79 億元,月減 14.8%、年減 6.3%;公司估 12 月出貨再下滑。 <span class="src">[<a href="https://news.cnyes.com/news/id/6681347" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/16</span>今年持續購地擴產,與台光電合計購地 137 億元。 <span class="src">[<a href="https://news.cnyes.com/news/id/6695143" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/21~12/23</span>美國參眾兩院通過對中晶片管制法案,加權 12/23 跌 3.61%;同日美中宣布貿易休兵延長半年,加權 12/24 反彈 2.06% 收 38,040 點。 <span class="src">[<a href="https://news.cnyes.com/news/id/6702566" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>股價從 7,995 元腰斬的真正原因是<b>光通訊題材退燒,手機本業又進入淡季</b>;但很少人討論的是 FAU 產線 2027 年 Q2 才建完、下半年才出貨,上半年沒有新動能。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">FA 9月通過客戶認證,FAU 2027年量產,10月營收創近一年新高,Q4毛利率可望小幅回升;本土投顧(法說後)維持買進、目標價8,200元,2027E EPS 215.7、目標本益比由27x上調至38x。<div class="src">— 大立光10月營收報導(11/5~11/6,ftnn/UDN/鉅亨);ETtoday(法說後本土投顧)</div></div>
-    <div class="quote">蘋果12月季度營收指引+7~10%優於預期,iPhone Duo供不應求,iPhone整體需求未見塌陷。<div class="src">— 蘋果FQ4財報(11/2,科技新報/UDN整理)</div></div>
-  </div>
-  <div>
-    <h2>空方觀點</h2>
-    <div class="quote">公司自己預告11月出貨低於10月、客戶下修出貨預估;記憶體成本上漲推高手機售價,旺季換機動能恐不如往年;綠電成本仍壓抑毛利率。<div class="src">— 大立光10月營收說明(11/5,ftnn、Yahoo轉述董事長林恩平)</div></div>
-    <div class="quote">蘋果12月季度毛利率指引45~46%低於預期47%,管理層稱記憶體漲勢前所未見;大中華區營收低於預期逾10億美元。<div class="src">— 蘋果FQ4財報(11/2)</div></div>
-    <div class="quote">瑞銀:CPO驗證仍早期、本益比遠高於歷史13~18倍區間,維持賣出與目標價5000(9/7;之後更新查無)。<div class="src">— 瑞銀降評報告(9/7,聯合新聞網彙整)</div></div>
-  </div>
-</div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構(日期)</th><th>目標價</th><th>評等/重點</th></tr>
-  <tr class="hl"><td>高盛(2026/10/11)</td><td>11000</td><td>買進(維持);EPS 162.6/207.41/278.57(2026/27/28E),以2028E × 39.8x;10/29後更新查無</td></tr>
-  <tr class="hl"><td>花旗(2026/10/12報導)</td><td>8500</td><td>買進(維持);EPS假設查無;之後更新查無</td></tr>
-  <tr class="hl"><td>野村(2026/10/08)</td><td>8300</td><td>EPS 177.11/192.28/276.67;FAU市占2027年約10%、2028年約15%;評等查無</td></tr>
-  <tr class="hl"><td>本土投顧(法說後,約10月上旬,ETtoday)</td><td>8200</td><td>買進;2026E EPS下修16%至168、2027E 215.7,目標本益比27x→38x;機構名稱未於本次取得全文,僅作對照</td></tr>
-  <tr><td>瑞銀證券(2026/09/07,法說前)</td><td class="red">5000</td><td>賣出;2026E/2027E EPS 190/214;法說後更新查無</td></tr>
-  <tr><td>伯恩斯坦(2026/07,較舊)</td><td style="color:var(--muted)">5150</td><td>2027E EPS 208.38;僅見標題與摘要</td></tr>
-  <tr><td colspan="3" style="color:var(--muted)">10月營收(11/5)與11/5~6殺盤之後的新目標價、EPS調整:<b>查無</b>。上表高目標價皆建立在2028年以後FAU假設,且早於本輪市場去槓桿,不作支撐;最保守的瑞銀5000與伯恩斯坦5150貼近本版目標價5000,但皆為舊資料。內部人申報:查無。</td></tr>
-</table>
-
-<h2>三大法人籌碼流向(近 10 個交易日)</h2>
-<div class="instflow" data-code="3008"><table><tr><th>法人</th><th>近 10 日累計</th><th>買超天數</th><th>最近一日</th></tr><tr><td>外資及陸資</td><td><span class="green">+341</span></td><td>6/10</td><td><span class="red">-19</span></td></tr><tr><td>投信</td><td><span class="red">-269</span></td><td>2/10</td><td><span class="red">-16</span></td></tr><tr><td>自營商</td><td><span class="green">+23</span></td><td>5/10</td><td><span class="red">-25</span></td></tr><tr class="hl"><td>三大法人合計</td><td><span class="green">+96</span></td><td>4/10</td><td><span class="red">-60</span></td></tr></table><table style="margin-top:10px"><tr><th>日期</th><th>外資及陸資</th><th>投信</th><th>自營商</th><th>合計</th></tr><tr><td>12/23</td><td><span class="red">-19</span></td><td><span class="red">-16</span></td><td><span class="red">-25</span></td><td><span class="red">-60</span></td></tr><tr><td>12/22</td><td><span class="red">-22</span></td><td><span class="red">-40</span></td><td><span class="red">-19</span></td><td><span class="red">-81</span></td></tr><tr><td>12/21</td><td><span class="green">+304</span></td><td><span class="green">+27</span></td><td><span class="green">+9</span></td><td><span class="green">+340</span></td></tr><tr><td>12/18</td><td><span class="red">-326</span></td><td><span class="red">-21</span></td><td><span class="red">-25</span></td><td><span class="red">-372</span></td></tr><tr><td>12/17</td><td><span class="red">-9</span></td><td><span class="green">+2</span></td><td><span class="green">+2</span></td><td><span class="red">-6</span></td></tr><tr><td>12/16</td><td><span class="green">+25</span></td><td><span class="red">-20</span></td><td><span class="green">+65</span></td><td><span class="green">+71</span></td></tr><tr><td>12/15</td><td><span class="green">+77</span></td><td><span class="red">-32</span></td><td><span class="green">+35</span></td><td><span class="green">+80</span></td></tr><tr><td>12/14</td><td><span class="green">+276</span></td><td><span class="red">-17</span></td><td><span class="green">+33</span></td><td><span class="green">+292</span></td></tr><tr><td>12/11</td><td><span class="green">+33</span></td><td><span class="red">-37</span></td><td><span class="red">-22</span></td><td><span class="red">-26</span></td></tr><tr><td>12/10</td><td><span class="green">+2</span></td><td><span class="red">-115</span></td><td><span class="red">-30</span></td><td><span class="red">-142</span></td></tr></table><div class="note" style="font-size:11.5px;margin-top:8px;color:var(--muted);line-height:1.7">資料期間 12/10~12/23(共 10 個交易日)|單位:張|外資及陸資已含外資自營商,自營商為自行買賣+避險合計|來源:TWSE T86 / TPEx 三大法人買賣明細,每日盤後自動更新。<br>僅呈現<b>買賣超流量</b>:交易所每日只公布外資及陸資持股比率,投信與自營商持股比率未公布,故三者一律以流量口徑呈現以便直接比較。</div></div>
+<div><h3>多方論點</h3><div class="quote">FAU 占比將提升,給予 2028 年獲利 39.8x。<div class="src">— <a href="https://money.udn.com/money/story/5607/9808162" rel="noopener">高盛,2026/10</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">11 月營收月減、年減,12 月出貨動能再下滑。<div class="src">— <a href="https://news.cnyes.com/news/id/6681347" rel="noopener">鉅亨網,2026/12/05</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">3900</td><td>2027E EPS × 20x</td></tr><tr><td>高盛(10 月)</td><td class="n">11,000 元</td><td>以 2028E EPS × 39.8x;早於評價崩跌,不採用</td></tr><tr><td>其他美系外資(10 月)</td><td class="n">7,100~9,040 元</td><td>同樣早於 11 月殺盤</td></tr></table></div>
+<h3>三大法人籌碼流向(近 10 個交易日)</h3>
+<div class="instflow" data-code="3008"><table><tr><th>法人</th><th>近 10 日累計</th><th>買超天數</th><th>最近一日</th></tr><tr><td>外資及陸資</td><td><span class="green">+625</span></td><td>6/10</td><td><span class="green">+286</span></td></tr><tr><td>投信</td><td><span class="red">-228</span></td><td>2/10</td><td><span class="red">-74</span></td></tr><tr><td>自營商</td><td><span class="green">+69</span></td><td>6/10</td><td><span class="green">+16</span></td></tr><tr class="hl"><td>三大法人合計</td><td><span class="green">+466</span></td><td>5/10</td><td><span class="green">+228</span></td></tr></table><table style="margin-top:10px"><tr><th>日期</th><th>外資及陸資</th><th>投信</th><th>自營商</th><th>合計</th></tr><tr><td>12/24</td><td><span class="green">+286</span></td><td><span class="red">-74</span></td><td><span class="green">+16</span></td><td><span class="green">+228</span></td></tr><tr><td>12/23</td><td><span class="red">-19</span></td><td><span class="red">-16</span></td><td><span class="red">-25</span></td><td><span class="red">-60</span></td></tr><tr><td>12/22</td><td><span class="red">-22</span></td><td><span class="red">-40</span></td><td><span class="red">-19</span></td><td><span class="red">-81</span></td></tr><tr><td>12/21</td><td><span class="green">+304</span></td><td><span class="green">+27</span></td><td><span class="green">+9</span></td><td><span class="green">+340</span></td></tr><tr><td>12/18</td><td><span class="red">-326</span></td><td><span class="red">-21</span></td><td><span class="red">-25</span></td><td><span class="red">-372</span></td></tr><tr><td>12/17</td><td><span class="red">-9</span></td><td><span class="green">+2</span></td><td><span class="green">+2</span></td><td><span class="red">-6</span></td></tr><tr><td>12/16</td><td><span class="green">+25</span></td><td><span class="red">-20</span></td><td><span class="green">+65</span></td><td><span class="green">+71</span></td></tr><tr><td>12/15</td><td><span class="green">+77</span></td><td><span class="red">-32</span></td><td><span class="green">+35</span></td><td><span class="green">+80</span></td></tr><tr><td>12/14</td><td><span class="green">+276</span></td><td><span class="red">-17</span></td><td><span class="green">+33</span></td><td><span class="green">+292</span></td></tr><tr><td>12/11</td><td><span class="green">+33</span></td><td><span class="red">-37</span></td><td><span class="red">-22</span></td><td><span class="red">-26</span></td></tr></table><div class="note" style="font-size:11.5px;margin-top:8px;color:var(--muted);line-height:1.7">資料期間 12/11~12/24(共 10 個交易日)|單位:張|外資及陸資已含外資自營商,自營商為自行買賣+避險合計|來源:TWSE T86 / TPEx 三大法人買賣明細,每日盤後自動更新。<br>僅呈現<b>買賣超流量</b>:交易所每日只公布外資及陸資持股比率,投信與自營商持股比率未公布,故三者一律以流量口徑呈現以便直接比較。</div></div>
 <!--/instflow-->
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">Q3 EPS / 前三季 EPS</div><div class="value">39.62 / 121.98</div><div class="note">Q3 QoQ+10.9%、純益YoY-26.8%(沿用10/8法說)</div></div>
-  <div class="card"><div class="label">Q3毛利率</div><div class="value red">42.21%</div><div class="note">QoQ-7.20pp;2013年Q1以來新低;Q4報導稱可望小幅回升(指引數字查無)</div></div>
-  <div class="card"><div class="label">2026E / 2027E EPS</div><div class="value">165 / 207</div><div class="note">2026E:高盛162.6、本土法人168、野村177.11;2027E:五個來源192~216,10/29後更新查無</div></div>
-  <div class="card"><div class="label">P/B・殖利率</div><div class="value">3.64x・1.50%</div><div class="note">TWSE 11/11(價5325,財報採至2026Q3)</div></div>
-  <div class="card"><div class="label">主動式ETF持有度</div><div class="value amber">19檔,合計1,743張</div><div class="note">active-etf資料庫(2026/11/11更新);市值約92.8億(按11/11收盤5325);較10/28的1,778張減少約2.0%;單檔權重最高00410A約3.85%</div></div>
-  <div class="card"><div class="label">FAU營收貢獻</div><div class="value amber">2026年:0;2027E約3%</div><div class="note">高盛估;公司:FA已認證,FAU 2027年(中至下半年,報導不一)量產;多排FA最快2028年</div></div>
+<div class="note">主動式台股 ETF 持有:20/25 檔,合計約 1,990 張(各檔 12/22~12/24 公布的持股)。</div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>公司</th><th>12/24 收盤</th><th>本益比(近四季)</th><th>淨值比</th><th>11 月營收年增</th><th>累計年增</th><th>定位差異</th></tr><tr class="hl"><td>3008</td><td class="n">大立光</td><td class="n">3,870</td><td class="n">22.16x</td><td class="n">2.63x</td><td class="n">-6.3%</td><td class="n">+0.3%</td><td class="n">高階手機鏡頭龍頭,跨入光通訊</td></tr><tr><td>3406</td><td class="n">玉晶光</td><td class="n">650</td><td class="n">19.2x</td><td class="n">2.6x</td><td class="n">-6.8%</td><td class="n">+6.8%</td><td class="n">手機與 VR 鏡頭</td></tr><tr><td>3019</td><td class="n">亞光</td><td class="n">124</td><td class="n">17.4x</td><td class="n">2.17x</td><td class="n">-0.4%</td><td class="n">+11.0%</td><td class="n">相機與車用鏡頭</td></tr></table></div>
+<div class="note">本益比與淨值比為交易所 12/23 公布值,同一天、同一口徑;營收取自 11 月月報。</div>
+<div class="flow"><b>估值判斷:合理</b>。近四季本益比 22.2x 比玉晶光 19.2x 高 16%,溢價來自 FAU 期待。營收正在年減,沒有理由再給更高倍數。<br><b>現價隱含什麼:</b>若用 20x 回推,3870 等於市場只相信 193.5 的 2027E EPS,比本頁採用的 195 低 1%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 3870 vs 中值</th></tr><tr class="hl"><td>★ 2027E EPS × 倍數(採用)</td><td>高盛 207.41 元(10 月報告)打 94 折;接近先前共識下緣 192 元</td><td class="n">3510~4290(中值 3900)</td><td class="green">低於中值 0.8%</td></tr><tr><td>高盛 EPS 未打折</td><td>207.41 元 × 18~22x</td><td class="n">3733~4563(中值 4148)</td><td class="muted">低於中值 6.7%;僅對照</td></tr><tr><td>淨值比</td><td>每股淨值 1,462.73 元 × 2.4~2.9x</td><td class="n">3511~4242(中值 3876.5)</td><td class="muted">低於中值 0.2%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>EPS 假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">2026</td><td>162.6(高盛 10 月)</td><td class="n">21~25x</td><td class="n">3415~4065(中值 3740)</td><td class="red">約 -3.4%</td></tr><tr><td class="n">2027(+1年)</td><td>195(高盛打 94 折)</td><td class="n">18~22x</td><td class="n">3510~4290(中值 3900)</td><td class="green">約 +0.8%</td></tr><tr><td class="n">2028(+2年)</td><td>250(高盛 278.57 打 9 折)</td><td class="n">16~19x</td><td class="n">4000~4750(中值 4375)</td><td class="green">約 +13.0%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 2500~7000 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:13.7%"><div class="lbl">Bear(3~6月)</div><div class="price red">2720~3230</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:32.6%"><div class="lbl">Base(6~12月)</div><div class="price amber">3510~4290</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:61.0%"><div class="lbl">Bull(12~18月)</div><div class="price green">4980~5600</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark" style="left:86.7%"><div class="lbl">Stretched(24月)</div><div class="price purple">6130~6965</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:32.0%"><div class="arrow">▲</div><div class="price">3870</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>同業與相關公司比較</h2>
-<table>
-  <tr><th>代號</th><th>公司</th><th>估值(資料日)</th><th>近期動能</th><th>與大立光的差異</th></tr>
-  <tr class="hl"><td>3008.TW</td><td>大立光</td><td>TWSE P/E 30.69、P/B 3.64(11/11,財報至Q3);2027E 25.7x</td><td>10月營收58.46億;10/29→11/11 -8.4%(收5325)</td><td>高階手機鏡頭龍頭,FA/FAU為第二曲線</td></tr>
-  <tr><td>3406.TW</td><td>玉晶光</td><td>TWSE P/E 26.92、P/B 4.15(11/11,財報採至Q2,與10/29同基準32.47)</td><td>收995(10/29為1200,-17.1%);10月營收21.26億 MoM-20.4%</td><td>同為蘋果鏡頭供應鏈並跨足CPO,規模較小</td></tr>
-  <tr><td>3019.TW</td><td>亞光</td><td>TWSE P/E 18.88、P/B 2.36(11/11,財報已採至Q3;10/29為21.59採至Q2)</td><td>收133.5(10/29為128,+4.3%);P/E下降主要是Q3 EPS納入,非股價下跌</td><td>車用/安控/手機鏡頭,代表「純鏡頭」基準</td></tr>
-  <tr><td>6442.TW</td><td>光聖(本站另篇)</td><td>TWSE P/E 34.62、P/B 7.03(11/11,財報採至Q2;10/29為38.61)</td><td>收1170(10/29為1305,-10.3%);10月營收18.37億 MoM-10.9%、YoY+82.6%</td><td>純CPO族群估值參考</td></tr>
-  <tr><td>2454.TW</td><td>聯發科(本站另篇)</td><td>TWSE P/E 65.90(財報採至Q2,不適合比較)</td><td>收3990</td><td>僅作AI/半導體族群風險偏好參照,不作倍數基準</td></tr>
-  <tr><td>2382.HK / 3363.TWO</td><td>舜宇光學 / 上詮</td><td>查無(本次未更新)</td><td>查無</td><td>舜宇為Android鏡頭龍頭;上詮為FAU直接競爭者</td></tr>
-</table>
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:略貴——2027E本益比25.7x,較錨點24x(對應4968)高約7.2%(現價較目標價5000高6.5%)。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">計算依據:現價5325 ÷ 2027E EPS 207 = 25.7x;錨點倍數24x(區間22~26x)= 舊版26x × (1 − 三家可比公司10/29→11/11平均股價變化7.7%)。這個調整只用「已發生的股價重設」,沒有主觀加碼或減碼;大立光自身同期股價-8.4%,與族群重設幅度一致,故相對同業的溢價結構大致未變。需要誠實說明的限制:①TWSE本益比三家基準期不同(亞光已含Q3、玉晶光與光聖仍採Q2),不能直接橫比,故本頁不以同業P/E水準當錨點,只用其價格變動量;②EPS 207仍是法說前後共識,10月營收後的新EPS查無,若Q4毛利率只小幅回升而11月營收下滑,2027E可能下修;③FAU 2026年零營收、2027年約3%,不以玉晶光或光聖的CPO倍數作為錨點。敏感度:EPS 192~216 × 24x = 4608~5184(-13.5%~-2.7%);EPS 207 × 22~26x = 4554~5382(-14.5%~+1.1%)。</div>
-</div>
-
-<h2>估值方法交叉檢核</h2>
-<table>
-  <tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價5325 vs 中值</th></tr>
-  <tr class="hl"><td>本益比法(錨點)</td><td>2027E EPS 207 × 22~26x(舊26x依可比公司平均股價變化下調至24x)</td><td>4550~5380(中值4965;目標價取24x=5000)</td><td class="red">貴 約7%</td></tr>
-  <tr><td>瑞銀目標價(9/07,法說前)</td><td>2027E EPS 214,隱含約23.4x</td><td>5000(單點)</td><td class="red">貴 6.5%</td></tr>
-  <tr><td>伯恩斯坦目標價(7月,較舊)</td><td>2027E EPS 208.38,隱含約24.7x</td><td>5150(單點)</td><td class="red">貴 3.4%</td></tr>
-  <tr><td>近四季本業法(下緣)</td><td>近四季EPS 174.59 × 21~28x(不計FAU成長)</td><td>3670~4890(中值4280)</td><td class="red">貴 24.4%</td></tr>
-  <tr><td>本土投顧目標價(法說後,對照不採)</td><td>2027E EPS 215.7 × 38x;FAU 2027下半年量產</td><td>8200(單點)</td><td class="green">便宜 35.1%</td></tr>
-  <tr><td>野村目標價(10/8,對照不採)</td><td>2028E EPS 276.67 × 約30x</td><td>8300(單點)</td><td class="green">便宜 35.8%</td></tr>
-  <tr><td>高盛目標價(10/11,對照不採)</td><td>2028E EPS 278.57 × 39.8x</td><td>11000(單點)</td><td class="green">便宜 51.6%</td></tr>
-  <tr><td>歷史本益比法(書擋)</td><td>2027E EPS 207 × 歷史13~18x,完全不計CPO價值</td><td>2690~3730(中值3210)</td><td class="red">貴 65.9%</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">交集/分歧意涵:高信度方法仍是2027年共識EPS × 同業基準倍數的本益比法(單一錨點5000,不跨方法平均);瑞銀5000與伯恩斯坦5150是獨立的舊資料,恰好落在錨點附近,但兩者皆法說前、不算本版支撐。野村、高盛與本土投顧的8200~11000為2028年以後FAU情境,與本益比法假設不同、不平均;近四季本業法與歷史本益比法為下緣書擋(FAU完全落空)。簡化DCF略去:FAU量產時程、單價、良率與市占皆無可靠揭露。</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">散戶情緒</div><div class="value amber">恐慌後修復中</div><div class="bar"><div style="width:40%;background:var(--amber)"></div></div><div class="note">PTT/股市爆料同學會具體討論查無;價格行為顯示11/3、11/5連兩日約-10%、11/6盤中觸及跌停價後V轉,11/9~11/11三連升,屬恐慌殺盤後的修復反彈;11/12又-5.07%,波動仍大。</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value amber">目標價5000~11000,極度分歧</div><div class="note">高盛11000、花旗8500、野村8300、本土投顧8200 vs 瑞銀5000、伯恩斯坦5150;2027E 192~216;10/29後調整查無</div></div>
-  <div class="card"><div class="label">籌碼</div><div class="value red">三大法人10日賣超791張</div><div class="note">10/29~11/11:外資-334張(4/10日買超)、投信-61張、自營商-397張;11/11三大法人買超214張;主動式ETF持有較10/28減少約2.0%</div></div>
-</div>
-
-<h2>三年估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>EPS假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr>
-  <tr><td>2026(今年)</td><td>165(高盛162.6、本土法人168;野村177.11為上緣)</td><td>22~26x</td><td>3630~4290(中值 3960)</td><td class="red">約 -25.6%</td></tr>
-  <tr><td>2027(+1年)</td><td>207(五個來源192~216)</td><td>22~26x</td><td>4550~5380(中值 4965)</td><td class="red">約 -6.8%</td></tr>
-  <tr><td>2028(+2年,推演)</td><td>250(假設FAU開始放量;高盛278.57、野村276.67為較樂觀情境)</td><td>20~24x</td><td>5000~6000(中值 5500)</td><td class="green">約 +3.3%</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">現價買入並持有至2028年,以本站保守推演(EPS 250)僅約+3%;若採兩家外資2028E約277元 × 20~24x(5540~6650,中值約6100),隱含報酬約+14.4%。2028E為推演或單一至兩家機構估計,非共識;兩家報告共用同一個FAU放量假設,不是獨立驗證。</div>
-
-<h2>四種股價情境</h2>
-<!-- 刻度 3200~8800;left% = (價格-3200)/5600×92+4 -->
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:13.5%"><div class="lbl">Bear(3~6月)</div><div class="price red">3600~3960</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:33.0%"><div class="lbl">Base(6~12月)</div><div class="price amber">4550~5380</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:51.2%"><div class="lbl">Bull(12~18月)</div><div class="price green">5850~6300</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:71.4%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">6760~7840</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:38.9%"><div class="arrow">▲</div><div class="price">5325</div><div class="lbl">現價</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬(中值)</th></tr>
-  <tr><td class="red">Bear</td><td>3600~3960</td><td>11月起拉貨續弱、記憶體成本壓抑旺季、FAU延後,2027E EPS下修至180 × 20~22x(CPO溢價消退,接近純鏡頭同業)</td><td class="red">約 -29.0%</td></tr>
-  <tr><td class="amber">Base</td><td>4550~5380</td><td>FA/FAU按公司時程、本業持平,2027E EPS 207 × 22~26x</td><td class="red">約 -6.8%</td></tr>
-  <tr><td class="green">Bull</td><td>5850~6300</td><td>可變光圈良率與毛利率回升、FAU客戶擴大使2027E上修至225,× 26~28x</td><td class="green">約 +14.1%</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>6760~7840</td><td>FAU放量使2028E EPS達260~280(高盛278.57、野村276.67為上緣)× 26~28x;高盛11000(39.8x)為更遠期對照</td><td class="green">約 +37.1%</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|逆勢分批,適合中長期(現價5325仍高於錨點,不追;11/12收5055已接近第一批)</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>倉位</th></tr>
-      <tr><td>第一批</td><td class="green">4950~5100</td><td>25%(約23.9~24.6倍2027E,貼近錨點5000)</td></tr>
-      <tr><td>第二批</td><td class="green">4750~4940</td><td>35%(約22.9~23.9倍,錨點下緣)</td></tr>
-      <tr><td>第三批</td><td class="green">4550~4740</td><td>40%(約22.0~22.9倍,接近純鏡頭同業上緣)</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">硬停損:收盤跌破 <b class="red">4550</b>(= 區間下緣22倍×2027E EPS 207的4554,取整)= 市場連「鏡頭本業+少量FAU選擇權」都不願給,投資邏輯失效,無條件出場。<br><b>為何維持4550而非下移或刪除</b>:①11/5收4525、11/6收4480已兩度收盤低於此價,依舊規則本應出場,本頁不否認;②當時擊穿源於全市場恐慌與融資斷頭(11/6加權-4.51%、費半-12.25%),大立光自身同期公布的是近一年高點月營收,未出現舊版定義的基本面失效訊號(舊版:毛利率續破底或2027E EPS大幅下修);③4550仍等於新錨點區間下緣22x×207,數學上與舊版同價,並非為了容納擊穿而放寬;④<b>但容忍度已用掉一次</b>:此後再收盤跌破4550即視為確認失效、不再以市場恐慌為由豁免;持股者若無法承受4480以下再現,應自行調整部位。11月營收(約12/7)若年減幅明顯擴大、或Q4毛利率未高於Q3的42.21%,即使價格未破4550也應重新評估(EPS下修會使錨點下移)。</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢突破,適合波段(條件未成立前不追價)</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:11月營收(約12/7)降幅小於公司預告、Q4毛利率高於42.21%,且股價放量收盤站上10/12高點7325(10月營收「不低於9月」一項已於11/5滿足)<br>
-    進場區:<b class="green">7350~7550</b>(倉位從嚴)<br>
-    移動停利:跌破10日線或高點回檔12%<br>
-    假突破失效:觸發後2日內收盤跌回6900即出場</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">2720~3230</td><td>EPS 170 × 16~19x;手機鏡頭降規,FAU 延後</td><td class="red">約 -23.1%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">3510~4290</td><td>EPS 195 × 18~22x;淡季後恢復出貨,FAU 下半年量產</td><td class="green">約 +0.8%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">4980~5600</td><td>EPS 207.41 × 24~27x;FAU 提前認證並有大單</td><td class="green">約 +36.7%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">6130~6965</td><td>EPS 278.57 × 22~25x;2028 年高盛預估實現</td><td class="green">約 +69.2%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div class="tw fit"><table><tr><th>批次</th><th>價位</th><th>倉位</th></tr><tr><td>第一批</td><td class="green n">3735~3795</td><td>35%(約 19.2~19.5x)</td></tr><tr><td>第二批</td><td class="green n">3675~3730</td><td>35%(約 18.8~19.1x)</td></tr><tr><td>第三批</td><td class="green n">3620~3670</td><td>30%(約 18.6~18.8x)</td></tr></table></div>
+<div class="note">硬停損:收盤跌破 <b class="red">3600</b>,距現價 -7.0%。在 11/23 收盤低點 3,620 元之下;約 18.5x 2027E EPS,跌破代表市場不再給光通訊溢價。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">4230</b>,且月營收止跌<br>
+進場區:4230~4355<br>
+假突破:觸發後兩日內收回 4105 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">第一次減碼(持股者適用)</div><div class="value amber">5850~6300</div><div class="note">Bull區間,賣出25~50%;較錨點5000溢價17~26%,需2027E上修才有支撐</div></div>
-  <div class="card"><div class="label">第二次減碼(持股者適用)</div><div class="value amber">6760~7840</div><div class="note">Stretched區;續抱條件是FAU已實際認列營收且毛利率回升</div></div>
+<div class="card"><div class="label">第一次減碼</div><div class="value amber">3900~4290</div><div class="note">賣出 25~35%;到達目標價與 Base 區上緣</div></div>
+<div class="card"><div class="label">第二次減碼</div><div class="value amber">4980~5600</div><div class="note">再賣 25~35%;續抱條件是 Bull 情境的假設已兌現</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">① <b>催化劑</b>:10/29以來真正改變的是市場評價與10月營收的細節——10月營收58.46億創近一年高點但公司同時預告11月轉降,11/5~6在美股AI崩跌與融資斷頭下大立光收盤擊穿舊停損4550(收4525與4480)後反彈至5325;蘋果FQ4的iPhone優於預期但記憶體成本壓抑旺季,對鏡頭的直接影響查無,10/29後分析師調整查無。</div>
-<div class="concl">② <b>估值</b>:如果你相信FA/FAU仍將於2027年量產,那麼現價對應2027E約25.7x,較本站錨點24x(目標價5000,由舊26x依可比公司平均股價-7.7%下調)略貴約6.5%,屬略貴但未到明顯高估;EPS 207仍是舊共識、信度為中。</div>
-<div class="concl">③ <b>結論</b>:這是一筆建議觀望的標的,原因是目標價5000較現價5325為-6.1%、落在觀望帶內,且離迴避門檻(約4790)僅約4%;失效價4550維持(已兩度被收盤擊穿但屬市場恐慌、再破即確認失效),左側自5100以下分批,11月營收(約12/7)與Q4毛利率是下一個驗證點。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/01/06(約)</span>大立光 12 月營收(慣例每月 5 日前後):是否如公司預告再降</li><li><span class="date">2027/01/14(約)</span>大立光 Q4 法說(日期依往例推估):FAU 產線進度與 2027 年上半年手機鏡頭訂單</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:股價從 7,995 元腰斬的真正原因是<b>光通訊題材退燒,手機本業又進入淡季</b>;但很少人討論的是 FAU 產線 2027 年 Q2 才建完、下半年才出貨,上半年沒有新動能。</div>
+<div class="concl">② <b>估值</b>:如果你相信 FAU 會成為第二成長曲線,現價 19.8x 算<b>合理</b>;若只看手機鏡頭,這個倍數偏高。</div>
+<div class="concl">③ <b>結論</b>:中性——目標價 3900(+0.8%),失效價 3600(-7.0%),報酬風險比只有 0.1。等本業止穩或 FAU 訂單明朗。</div>
 <footer>
-資料時間:股價 2026/11/11收盤(TWSE STOCK_DAY,當日收5325、+260;11/12收5055僅作補充)、加權指數(TWSE FMTQIK 11/11收44,257.15、11/6收39,701.64、11/12收43,091.87);本益比/淨值比/殖利率(TWSE BWIBBU_d,2026/11/11);10月營收(2026/11/5公告,TWSE OpenAPI t187ap05_L 11/11出表,大立光/玉晶光/光聖);蘋果FQ4(11/2,科技新報、UDN、星島整理);Q3法說(2026/10/08)沿用;野村(10/08)、高盛(10/11)、花旗(10/12報導)、瑞銀(9/07)沿用;主動式ETF持有度(本機active-etf資料庫2026/11/11更新);處置/注意股狀態由頁面腳本自動填入;三大法人籌碼區塊由每日盤後腳本自動更新。近四季EPS 174.59、2026E 165/2028E 250為本站推演/沿用。Q4毛利率「可望小幅回升」為媒體轉述,公司精確指引查無;FAU量產時點各報導不一(2027年中/下半年)。舜宇光學與上詮估值、PTT具體討論、內部人申報、10/29後分析師更新、蘋果財報對鏡頭供應鏈的直接說明:查無。<br>
-主要來源:
-<a href="https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261101&stockNo=3008&response=json" style="color:var(--muted)">TWSE STOCK_DAY</a>、
-<a href="https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?date=20261101&response=json" style="color:var(--muted)">TWSE FMTQIK</a>、
-<a href="https://www.twse.com.tw/rwd/zh/afterTrading/BWIBBU_d?date=20261111&selectType=ALL&response=json" style="color:var(--muted)">TWSE BWIBBU</a>、
-<a href="https://openapi.twse.com.tw/v1/opendata/t187ap05_L" style="color:var(--muted)">TWSE OpenAPI 月營收</a>、
-<a href="https://money.udn.com/money/story/5710/9859920" style="color:var(--muted)">經濟日報(10月營收)</a>、
-<a href="https://www.ftnn.com.tw/news/593391" style="color:var(--muted)">FTNN(10月營收與11/6)</a>、
-<a href="https://news.cnyes.com/news/id/6649668" style="color:var(--muted)">鉅亨(11/6台股崩跌)</a>、
-<a href="https://money.udn.com/money/story/5607/9861015" style="color:var(--muted)">經濟日報(11/6盤前)</a>、
-<a href="https://finance.technews.tw/2026/11/03/apple-inc-condensed-consolidated-statements-of-operations" style="color:var(--muted)">科技新報(蘋果財報)</a>、
-<a href="https://finance.ettoday.net/news/3253012" style="color:var(--muted)">ETtoday(本土投顧8200)</a>、
-<a href="https://finance.technews.tw/2026/10/12/largan-precisions-silicon-photonics-layout-is-a-highlight/" style="color:var(--muted)">科技新報(高盛/花旗)</a>、
-<a href="https://uanalyze.com.tw/articles/3808656783" style="color:var(--muted)">優分析/鉅亨(Q3法說)</a>、
-<a href="https://udn.com/news/story/7252/9739795" style="color:var(--muted)">聯合新聞網(瑞銀降評)</a>、
-<a href="https://nctuwanglin.github.io/twse-disposition/" style="color:var(--muted)">處置股儀表板</a>。<br>
-「查無」欄位代表公開來源未取得精確數字,不做推測。四情境價位與交易計畫為分析框架推導,非精確預測。<br>
-<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
+股價基準:2026/12/24 收盤;製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>法說後的 2027E EPS 共識;iPhone Duo 減產消息的正式數字。
+<br>主要來源:<ul><li><a href="https://www.twse.com.tw/zh/trading/historical/stock-day-all.html" rel="noopener">證交所/櫃買中心 每日收盤行情</a></li><li><a href="https://openapi.twse.com.tw/" rel="noopener">證交所 OpenAPI:月營收、綜合損益、資產負債</a></li><li><a href="https://www.twse.com.tw/zh/trading/historical/bwibbu-day.html" rel="noopener">證交所/櫃買中心 本益比、股價淨值比(12/23)</a></li><li><a href="https://news.cnyes.com/news/id/6681347" rel="noopener">鉅亨網 大立光 11 月營收</a></li><li><a href="https://money.udn.com/money/story/5607/9808162" rel="noopener">經濟日報 高盛看大立光 FAU</a></li><li><a href="https://my-finance.com.tw/tw/News_detail/2397/3008-largan-stock-analysis" rel="noopener">大立光個股整理(my-finance)</a></li><li><a href="https://news.cnyes.com/news/id/6695143" rel="noopener">鉅亨網 購地擴產</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>

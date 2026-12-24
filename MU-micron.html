@@ -4,313 +4,183 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>美光 Micron (MU) 股票分析儀表板</title>
+<title>美光 (MU) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .backhome{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:8px;}
-  .backhome:hover{color:var(--blue);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin:0 0 20px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdict{font-size:15px;margin-bottom:8px;}
-  .verdict b{font-size:18px;font-weight:800;}
-  .verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-/* ==== shared-overrides v3 ==== */
-  /* 停損已觸發提示(由 update_freshness.py 每日重算後注入 .verdict 內) */
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  /* 平板以下:多欄表格改為可局部橫捲,避免撐破整頁 */
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    /* 卡片內的長數字串(如 YoY+30.83%)屬不可斷詞,會把 flex 項目撐寬 */
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  /* 手機:縮邊距、四情境圖改縱向清單(絕對定位的 nowrap 標籤在窄螢幕必然互相遮疊) */
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  /* 鍵盤操作可見焦點 */
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  /* 列印:深色底改白底、避免卡片與表格被切斷 */
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
 <body>
-
+<!-- 本頁由 scripts/build_note.py 依 data/notes/MU.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>美光 Micron (MU) <span class="badge purple">事件:11/4收盤跌破失效價$800、11/5單日-17.5%,11/13收$778.31</span> <span class="badge amber">估值:合理偏低,現價約4.4x FY27E EPS,同業現價3.9~5.1x、目標取5.0x</span> <span class="badge amber">結論:中性,舊失效價$800已破、倍數腿二度失效;目標價$880、新失效價$650</span></h1>
-<div class="sub">美股(NASDAQ)・DRAM+NAND+HBM綜合記憶體大廠|事件後重分析(失效價跌破後重估;11月記憶體股殺盤)|股價截至 2026/11/13 美股正規盤收盤(<a href="https://stockanalysis.com/stocks/mu/history/" target="_blank" rel="noopener" style="color:inherit">stockanalysis.com</a>/Yahoo Finance),製表 2026/11/14</div>
+<h1>美光 (MU) <span class="badge amber">評等:中性</span><span class="autodispo" data-code="MU"></span></h1>
+<div class="sub">記憶體(DRAM、HBM、NAND)|股價為 2026/12/23 收盤(美東)|財報資料到 FY2027 Q1(12 月初止)|製表 2026/12/24</div>
+<div class="keyline"><b>事件</b> FY27 Q1 財報與財測都優於預期,但財報後股價下跌;多家券商降評,認為記憶體週期 2027 年見頂</div>
+<div class="keyline"><b>估值</b> 合理|現價只有 4.3x FY2027E EPS,但市場認為這是獲利高點</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">$650</span>(收盤跌破即出場)</span></div>
-  <div class="verdict" data-code="MU">現價 <b>$800</b> → 目標價 <b>$880</b><span class="up"> (+10.0%)</span></div>
-  <div class="vbasis">推導依據:單一高信度方法——FY27(財年至2027年8月)共識EPS $176.50(43位分析師,S&amp;P Global彙整,經stockanalysis.com 2026/11/09更新;高$214.70/低$161.00,與10/30版相同、殺盤後未見下修)× 5.0x = $882.5,取整$880(+13.1%)。【為何由6x降為5.0x】前版取站內記憶體慣用區間5~7x的中點6x(目標$1060),但市場自10/9起就沒有再付過6x:10/12~11/13共25個交易日,MU收盤對應3.72x~5.60x、中位4.98x;11/13同業現價倍數為SanDisk 3.91x、群聯3.93x、SK海力士ADR 4.91x、華邦電4.93x、旺宏4.94x、南亞科5.07x(六家中位4.92x)。故本版取5~7x區間的下緣5.0x(≈同業中位與MU近25日中位),不再假設倍數回升;敏感度4.5x=$794、5.5x=$971、6.0x=$1,059。不與分析師均值$1,562(隱含約8.9x,殺盤後幾乎未調整)或單一券商目標(Bernstein $1,300)平均。【評等】上檔+13.1%名目上過+10%門檻,但未通過品質檢查:①舊失效價$800於11/4收盤($795.23)被跌破,且之後8個交易日有7日收在$800下;②共識EPS在11/5殺盤、Kioxia保守財測、Apple/Qualcomm點名記憶體成本後仍未更新,須待約12/16財報驗證;③對新失效價$650的風險報酬僅約0.8比1(+13.1%對-16.5%)。故評等由偏多降為中性(落在中性帶上緣延伸區)。【失效價】$650 = 11/5恐慌日盤中低點$650.00(收盤$656.39),亦≈FY27共識EPS低標$161×4.0x=$644;這是把失效價由$800<b>放寬</b>到$650,不是原計畫的延續,理由與代價見下方「停損失效」一節。</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">$690</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 1.0</span></div>
+<div class="verdict" data-code="MU">現價 <b>$771.03</b> → 目標價 <b>$856</b><span class="up"> (+11.0%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>FY2027E EPS $180.22 × 4~5.5x = $721~991,取 4.75x = <b>$856</b>。上次用 5x。Bernstein、富國等降評後,市場開始用週期高點評價,倍數略降到 4.75x。</div>
 </div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/11/13</th><th>本次<br>2026/12/23</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">$778.31</td><td class="n">$771.03</td><td class="red">-0.9%</td></tr><tr><td>目標價</td><td class="n">$880</td><td class="n">$856</td><td class="red">-2.7%</td></tr><tr><td>分析當時的上檔</td><td class="n">+13.1%</td><td class="n">+11.0%</td><td>—</td></tr><tr><td>失效價</td><td class="n">$650</td><td class="n">$690</td><td>舊失效價已在 2026/11/20 收盤跌破;期間最低收盤 $594.51(11/20)</td></tr><tr><td>評等</td><td class="amber">中性</td><td class="amber">中性</td><td>不變</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>EPS 從 176.5 升到 180.22 美元,倍數從 5x 降到 4.75x,目標價從 $880 降到 $856。財報很好卻跌,代表好消息已反映,維持中性。</div>
+<div class="flow warn"><b>已持有者留意:</b>舊失效價 650 美元在 11/20 收盤 594.51 美元時跌破,之後反彈。新失效價上移到 $690。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價</div><div class="value">$778.31</div><div class="note">2026/11/13收盤,當日-2.52%;較10/30分析價$884.74 -12.0%,較11/5收盤低點$656.39 +18.6%</div></div>
-  <div class="card"><div class="label">市值</div><div class="value">約$8,806億</div><div class="note">Motley Fool報價頁(11/13收盤);52週高點$1,255.00,現價距高點約-38.0%</div></div>
-  <div class="card"><div class="label">FY2026 調整後EPS</div><div class="value green">$75.52</div><div class="note">較FY25成長811%;P/E約10.3x($778.31÷$75.52)</div></div>
-  <div class="card"><div class="label">Forward P/E(FY27E)</div><div class="value amber">約4.4x</div><div class="note">$778.31÷共識EPS $176.50(43位,S&amp;P Global,11/09);10/30為約5.0x、10/7為約6.5x;11/5收盤低點僅3.72x</div></div>
-  <div class="card"><div class="label">52週區間</div><div class="value">$192.59~$1,255.00</div><div class="note">Yahoo Finance;11/5盤中低$650.00、收盤$656.39為本波低點;最新均線值查無</div></div>
-  <div class="card"><div class="label">下次財報</div><div class="value amber">約2026/12/16(估)</div><div class="note">Q1 FY27(季底約11月下旬);公司尚未公告日期,依往例推估,本次查無確認</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">$771.03</div><div class="note">前一日 $773.92(-0.4%);今年以來 +170.1%;距今年高點 -39%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">294.86~1,255</div><div class="note">低點 01/02、高點 06/25</div></div>
+<div class="card"><div class="label">FY27 Q1 營收</div><div class="value green">636.1 億美元</div><div class="note">年增 366%;毛利率 86.7%</div></div>
+<div class="card"><div class="label">FY27 Q2 財測</div><div class="value ">680 億美元</div><div class="note">EPS 43.15 美元,市場預估 42.33</div></div>
+<div class="card"><div class="label">淨現金</div><div class="value ">1,179 億美元</div><div class="note">買回計畫增加 360 億美元</div></div>
+<div class="card"><div class="label">分析師目標價</div><div class="value ">$361~$3,000</div><div class="note">平均 $1,287、中位數 $1,175;分歧極大</div></div>
 </div>
-
-<h2>⓪ 事件影響分析 — 失效價被收盤跌破:先是記憶體族群自己跌,隔天才是大盤恐慌</h2>
-<div class="card" style="margin-bottom:10px">
-  <b>摘要:</b>10/30分析價$884.74後,MU於11/2 -5.78%、11/4 -7.00%收$795.23(<b>首次收盤跌破失效價$800</b>),11/5再-17.46%收$656.39(盤中低$650.00,成交量7,787萬股、約為平日2.8倍),10/29~11/5累計-29.7%;之後反彈至11/11的$811.30,11/13收$778.31。期間FY27共識EPS維持$176.50未動,跌的仍是倍數(5.0x→4.4x,最低3.72x)。
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">
-  <b>事件一(族群,11/2~11/4):</b>Kioxia 11/2因10~12月財測持平(約2兆日圓)、資料中心儲存產品出貨遞延,東京股價單日約-15.8%;Apple財務長稱12月季毛利率降至45~46%(9月季47.9%)主要來自記憶體成本上升,Qualcomm手機晶片營收年減26%至$51.4億(TIKR);CXMT公布客戶預付款$10億(較2025年底增15.7倍)與4F² DRAM開發(Motley Fool引DigiTimes,同文稱其HBM3E良率僅20~30%)。市場解讀為「記憶體漲價開始傷害終端需求+供給回應」。11/4當日S&amp;P 500 +1.58%、費半-3.13%、MU -7.00%:<b>跌破$800的那一天是記憶體/半導體自己的賣壓,不是大盤拖累</b>。<br>
-  <b>事件二(大盤,11/5):</b>美國期中選舉後,市場擔心國會對資料中心建設設限、AI建置放緩(Benzinga/Trefis;查無已成案的具體法規,屬市場推測),S&amp;P 500 -4.36%、Nasdaq -5.5%、費半-12.25%;MU -17.46%、SanDisk -22.26%、SK海力士ADR -13.40%、WDC -17.4%、AMD -17.3%。這一天屬市場性恐慌。<br>
-  <b>事件三(MU自身,11/5):</b>Bloomberg報導美光桃園新廠(投資$30~45億美元、原訂2028年投產)因勞資薪酬爭議幾近停工;台灣約占美光DRAM產出60%。公司回應「目前營運照常」,未直接回應停工;同日8-K公告一名董事退休。對近兩年獲利無直接影響(該廠尚未量產),對供給是延後(利於價格),但凸顯台灣勞資成本與執行風險。<br>
-  <b>傳導路徑:</b>需求端雜音(Apple/Qualcomm/Kioxia)+供給端雜音(CXMT、三星與SK海力士擴產)+政策雜音(資料中心設限)→ 市場把FY27 EPS $176.50視為循環高點而非常態 → 倍數由5.0x壓到3.7~4.6x。<b>EPS是否下修,市場尚未量化</b>:共識11/09更新仍為$176.50,查無殺盤後明確下修者。
-  </div>
-</div>
-<table>
-  <tr><th>項目</th><th>10/30 前版</th><th>11/13 本版</th></tr>
-  <tr><td>分析基準價</td><td>$884.74</td><td>$778.31(-12.0%)</td></tr>
-  <tr><td>FY27E共識EPS</td><td>$176.50(41位)</td><td>$176.50(43位,11/09更新;未變)</td></tr>
-  <tr><td>Forward P/E(FY27E)</td><td>約5.0x</td><td>約4.4x(11/5低點3.72x)</td></tr>
-  <tr><td>目標價錨點倍數</td><td>5~7x取中點6x</td><td>5.0x(5~7x下緣=同業現價中位4.92x附近)</td></tr>
-  <tr><td>目標價 / 失效價</td><td>$1060 / $800</td><td>$880 / $650</td></tr>
-  <tr><td>評等</td><td>偏多(信心下降)</td><td>中性</td></tr>
-  <tr><td>分析師均值目標價</td><td>$1,562(49位)</td><td>$1,562(49位,11/09;36強力買進/9買進/4持有/0賣出,幾乎未調整)</td></tr>
-</table>
-
-<h2>停損失效 = 論點破滅嗎?</h2>
-<div class="card">
-  <div class="note" style="font-size:13px;color:var(--text)"><b>事實:</b>舊失效價$800於<b>11/4收盤$795.23首次跌破</b>,之後11/5 $656.39、11/6 $690.00、11/9 $733.15、11/10 $725.11皆在其下,11/11曾收回$811.30,11/12 $798.44、11/13 $778.31再度收在$800之下(8個交易日中7日)。這不是盤中假跌破。<br>
-  <b>是大盤還是個股?</b>首次跌破的11/4,S&amp;P 500上漲1.58%,是記憶體族群自身賣壓(Kioxia財測、Apple/Qualcomm、CXMT);11/5的-17.46%才是期中選舉後的市場性恐慌。所以不能把跌破歸咎於大盤。<br>
-  <b>照前版自己的定義,論點是否失效?</b>前版寫明:收盤跌破$800「代表市場連最悲觀EPS($161)都只給5x以下,或EPS本身遭下修,論點(獲利續升+倍數不再壓縮)失效」。檢驗兩條腿:<b>①獲利腿:尚未被否定、但也未被驗證</b>——共識EPS $176.50未下修、Q1 FY27財測EPS $38.15未變、公司9月稱FY27產出逾75%已被預訂(TIKR);但共識在Kioxia/Apple/Qualcomm訊號後仍未更新,有落後風險,須待約12/16財報。<b>②倍數腿:第二次失效</b>——前版已把7~9x降為5~7x並賭「不再壓縮」,結果又由5.0x掉到4.4x(最低3.72x)。結論:「倍數不再壓縮」這半個論點已失效,依紀律應在11/4收盤附近出場;當時出場價$795.23較現價$778.31高2.2%,並避開了11/5的$656.39。<br>
-  <b>本版處置(誠實說明):</b>不沿用$800,也不假裝它沒破。新失效價$650是<b>放寬</b>(距現價-16.5%,前版為-9.6%),依據改為「11/5恐慌低點不得再破」+「EPS低標$161×4.0x=$644」;收盤跌破代表恐慌低點失守、市場開始定價EPS下修,屆時獲利腿也算失效。放寬的代價是風險報酬變差:目標$880(+13.1%)對失效價$650(-16.5%)僅約<b>0.8比1</b>,不足以支持偏多,故評等降為中性;已依紀律出場者不必急著買回,等左側階梯價位(均價約$705時風險報酬約3.2比1)或12月財報驗證獲利腿。</div>
-</div>
-
-<h2>① 催化劑分析 — 為什麼跌?還有哪些事件?</h2>
-<ul class="timeline">
-  <li><span class="date">2026/10/30(前次分析)</span>股價收$884.74,偏多(信心下降)、目標價$1060、失效價$800;當日費半-7.20%、SanDisk -13.47%。</li>
-  <li><span class="date">2026/11/02</span><b class="red">MU -5.78%至$833.59</b>;Kioxia因10~12月財測持平、資料中心產品出貨遞延,東京股價約-15.8%(Bloomberg經各媒體轉述),市場再度討論記憶體循環見頂。</li>
-  <li><span class="date">2026/11/04</span><b class="red">MU -7.00%至$795.23,首次收盤跌破失效價$800</b>;當日S&amp;P 500 +1.58%、費半-3.13%。Bernstein Mark Li同日重申Buy、目標$1,300。</li>
-  <li><span class="date">2026/11/05</span><b class="red">MU -17.46%至$656.39</b>(盤中低$650.00,成交量7,787萬股);期中選舉後資料中心設限疑慮,S&amp;P 500 -4.36%、費半-12.25%;Bloomberg同日報導桃園新廠因勞資爭議幾近停工。Trefis稱此為MU過去365天最大單日跌幅。</li>
-  <li><span class="date">2026/11/06~11/11</span>反彈:11/6 +5.12%、11/9 +6.25%、11/11 +11.89%收$811.30(費半11/9 +6.85%、11/11 +5.66%);BofA 11/9維持Buy(目標價本次查無)。</li>
-  <li><span class="date">2026/11/12~11/13</span>再度回落:11/12 $798.44(-1.59%)、11/13 $778.31(-2.52%;費半-3.43%),重新收在$800之下。</li>
-  <li><span class="date">約2026/12/16(估)</span><b class="amber">Q1 FY27財報</b>:財測營收$61.5B±$1.5B、毛利率約86.25%、EPS $38.15±$1.00;管理層9/30稱FY27其餘季度毛利率將高於Q1、漲價「以較溫和步調」持續。這是獲利腿的第一個驗證點,日期未確認。</li>
-  <li><span class="date">警訊</span>市場容易忽略的資訊:①分析師均值目標價$1,562在股價腰斬式修正後幾乎沒動,隱含8.9x,已與市場定價(4.4x)脫節,不能當作支撐;②共識EPS同樣沒動——若12月財測暗示漲價趨緩,下修才會開始;③桃園廠停工對供給是利多、對成本與台灣營運穩定是利空,台中廠勞資協議亦有被推翻的疑慮(Bloomberg經Taipei Times);④TrendForce 4Q26估傳統DRAM合約價季增10~15%、NAND 15~20%,漲幅已收斂,並預期2027年DRAM仍緊、NAND下半年轉鬆;1Q27合約價預估查無。</li>
-</ul>
-
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/11/20</span>AI 估值殺盤:費城半導體單日跌逾 10%,道瓊與標普進入修正區。 <span class="src">[<a href="https://news.cnyes.com/news/id/6669311" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/25</span>法國巴黎、高盛、摩根士丹利集體下修,擔心獲利懸崖。 <span class="src">[<a href="https://news.cnyes.com/news/id/6671672" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/07</span>Bernstein 降評到與大盤同步,目標價 1,300 → 760 美元:週期 2027 年觸頂。 <span class="src">[<a href="https://news.cnyes.com/news/id/6682738" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/11</span>TrendForce:NAND 現貨單週跌 20.46%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6690270" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/17</span>FY27 Q1 營收 636.1 億美元、調整後 EPS 39.93 美元,都優於預期;盤後跌逾 5%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6697258" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/18</span>2027 會計年度 80% 供應已被預訂,HBM 2027 年售罄。 <span class="src">[<a href="https://news.cnyes.com/news/id/6698440" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/22~12/23</span>國會通過對中晶片管制法案,費半 12/22 跌 4.6%;美中 12/23 宣布貿易休兵延長到 2027/07/10,費半反彈 1.75%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6703128" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>財報後下跌的真正原因是<b>市場在交易 2028 年的獲利下滑</b>,不是現在的數字;但很少人討論的是長約設有價格下限,涵蓋約四成營收到 2030 年,這輪回落可能比以往淺。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">MU一週跌近30%後約4.7倍未來12個月獲利,Bernstein重申Buy、目標$1,300(約7.3倍);公司9月稱FY27產出逾75%已被預訂。<div class="src">— TIKR整理(數據日11/2~11/11)、Bernstein Mark Li 2026/11/04</div></div>
-    <div class="quote">CXMT由DRAM轉進HBM並不順利,HBM3E良率僅20~30%;若這是它的最佳表現,美光投資人不必太擔心。<div class="src">— Motley Fool引DigiTimes,2026/11/05</div></div>
-  </div>
-  <div>
-    <h2>空方觀點</h2>
-    <div class="quote">AI相關股可能要再跌20%~30%才值得買進,理由是三星與SK海力士新增供給、AI資本支出可能進入高原。<div class="src">— Morningstar Lorraine Tan,經二手媒體轉述(2026/11,本頁未查得原文)</div></div>
-    <div class="quote">風險在於記憶體成本壓抑手機需求、資料中心投資放緩或建設受限、記憶體價格回落引發獲利預估下修。<div class="src">— TIKR風險整理,2026/11;Apple財務長稱毛利率下滑「多數來自記憶體成本上升」</div></div>
-  </div>
+<div><h3>多方論點</h3><div class="quote">2027 會計年度 80%、2028 會計年度約半數供應已被預訂。<div class="src">— <a href="https://news.cnyes.com/news/id/6698440" rel="noopener">美光法說,2026/12/17</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">記憶體價格 2027 年觸頂,2028 年回落。<div class="src">— <a href="https://news.cnyes.com/news/id/6682738" rel="noopener">Bernstein,2026/12/07</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">$856</td><td>FY2027E EPS × 4.75x</td></tr><tr><td>S&amp;P 共識(12 月)</td><td class="n">$1,287</td><td>區間 $361~$3,000</td></tr><tr><td>FactSet(12/19)</td><td class="n">$1,300</td><td>由 1,500 下調 13%</td></tr><tr><td>Bernstein(12/7)</td><td class="n">$760</td><td>降評到與大盤同步</td></tr></table></div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>預估本益比</th><th>股價營收比</th><th>毛利率</th><th>營益率</th><th>次年 EPS 成長</th><th>次年營收成長</th><th>定位差異</th></tr><tr class="hl"><td>MU</td><td class="n">4.00x</td><td class="n">4.76x</td><td class="n">84.64%</td><td class="n">79.69%</td><td class="n">+14%</td><td class="n">+13%</td><td class="n">美國本土 DRAM 廠,HBM 主要供應商</td></tr><tr><td>SKHY</td><td class="n">3.40x</td><td class="n">3.17x</td><td class="n">77.38%</td><td class="n">74.50%</td><td class="n">+48%</td><td class="n">+58%</td><td class="n">HBM 龍頭,獲利最高</td></tr><tr><td>SNDK</td><td class="n">2.88x</td><td class="n">3.43x</td><td class="n">79.95%</td><td class="n">72.68%</td><td class="n">+25%</td><td class="n">+23%</td><td class="n">純 NAND,週期先轉弱</td></tr><tr><td>WDC</td><td class="n">12.59x</td><td class="n">9.37x</td><td class="n">52.60%</td><td class="n">40.89%</td><td class="n">+61%</td><td class="n">+39%</td><td class="n">硬碟</td></tr><tr><td>STX</td><td class="n">12.90x</td><td class="n">10.08x</td><td class="n">50.35%</td><td class="n">40.49%</td><td class="n">+61%</td><td class="n">+39%</td><td class="n">硬碟,AI 儲存需求</td></tr></table></div>
+<div class="note">取自 stockanalysis.com(S&amp;P Global 共識,12/21~12/23 擷取);毛利率與營益率為近四季。各公司會計年度不同,成長率是各自的下一個年度。</div>
+<div class="flow"><b>估值判斷:合理</b>。美光預估本益比 4.0x 高於 SK 海力士 3.4x 與 SanDisk 2.9x,溢價來自淨現金與美國本土產能。<br><b>現價隱含什麼:</b>若用 4.75x 回推,$771.03 等於市場只相信 $162.32 的 FY2027E EPS,比本頁採用的 $180.22 低 10%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 $771.03 vs 中值</th></tr><tr class="hl"><td>★ FY2027E EPS × 倍數(採用)</td><td>S&amp;P Global 共識(12 月);FactSet 179.57 美元(12/18)</td><td class="n">$721~991(中值 856)</td><td class="green">低於中值 9.9%</td></tr><tr><td>Bernstein 拆分估值</td><td>超額現金 + 經營資產,目標價 $760</td><td class="n">$760~760(中值 760)</td><td class="muted">高於中值 1.5%;僅對照</td></tr><tr><td>FY2028E EPS</td><td>205.74 美元 × 3.5~4.5x</td><td class="n">$720~926(中值 823)</td><td class="muted">低於中值 6.3%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>EPS 假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">FY2027</td><td>$180.22(共識)</td><td class="n">4~5.5x</td><td class="n">$721~991(中值 856)</td><td class="green">約 +11.0%</td></tr><tr><td class="n">FY2028</td><td>$205.74(共識)</td><td class="n">3.8~4.8x</td><td class="n">$782~988(中值 885)</td><td class="green">約 +14.8%</td></tr><tr><td class="n">FY2029</td><td>$140(本站假設循環回落三成)</td><td class="n">5~6.5x</td><td class="n">$700~910(中值 805)</td><td class="green">約 +4.4%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 500~1650 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:10.8%"><div class="lbl">Bear(3~6月)</div><div class="price red">$525~645</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:32.5%"><div class="lbl">Base(6~12月)</div><div class="price amber">$721~991</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:64.3%"><div class="lbl">Bull(12~18月)</div><div class="price green">$1157~1350</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark" style="left:87.4%"><div class="lbl">Stretched(24月)</div><div class="price purple">$1440~1646</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:25.7%"><div class="arrow">▲</div><div class="price">$771.03</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構/調查</th><th>目標價</th><th>依據</th></tr>
-  <tr class="hl"><td>分析師共識(S&amp;P Global,經stockanalysis.com,更新至11/09)</td><td class="amber">均值$1,562/中位$1,550</td><td>49位:36強力買進/9買進/4持有/0賣出;高$3,000/低$361;均值隱含相對現價約+100.7%,殺盤後幾乎未調整,視為落後指標</td></tr>
-  <tr><td>Bernstein(11/04)</td><td class="green">$1,300</td><td>重申Buy(跌破$800當日)</td></tr>
-  <tr><td>Bank of America(11/09)</td><td>查無</td><td>維持Buy;目標價未揭露於來源頁(10/26為$1,550)</td></tr>
-  <tr><td>Citi(10/29)/Wedbush(10/23)</td><td class="green">$1,300 / $1,400</td><td>維持Buy,皆為殺盤前</td></tr>
-  <tr><td>24/7 Wall St.(11/09)</td><td>$913.86</td><td>媒體自估目標,評為買進;非券商,僅作低標對照</td></tr>
-  <tr><td colspan="3" style="color:var(--muted)">FY2027 EPS共識$176.50(高$214.70/低$161.00,43位),FY2028共識$207.76(TIKR 11/2;分析師人數與高低值查無);營收FY27共識$275.9B(高$314.0B/低$212.4B)。MarketBeat 11月初共識目標$1,407.88、Moderate Buy(口徑不同)。查無11/5之後明確下調評等或目標價的券商。</td></tr>
-</table>
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">Q4 FY26營收</div><div class="value green">$54.23B</div><div class="note">+379% YoY(9/30財報;11月無新財報)</div></div>
-  <div class="card"><div class="label">Q4調整後EPS</div><div class="value green">$33.42</div><div class="note">對照財測$31±1</div></div>
-  <div class="card"><div class="label">Q4毛利率</div><div class="value green">86.8%</div><div class="note">Q1 FY27財測約86.25%;管理層稱其餘季度將高於Q1</div></div>
-  <div class="card"><div class="label">Q1 FY27財測</div><div class="value green">營收$61.5B / EPS $38.15</div><div class="note">±$1.5B / ±$1.00;年化EPS約$153,現價約5.1x年化財測</div></div>
-  <div class="card"><div class="label">淨現金</div><div class="value green">$68.3B</div><div class="note">現金及投資$73.5B;Q4自由現金流$33.2B(9/30);約占現市值7.8%</div></div>
-  <div class="card"><div class="label">FY27 Capex</div><div class="value amber">逾$500億美元</div><div class="note">桃園新廠($30~45億)11/5傳幾近停工,公司未證實</div></div>
-</div>
-
-<h2>同業與相關公司比較</h2>
-<table>
-  <tr><th>代號</th><th>公司</th><th>估值倍數(11/13收盤)</th><th>近期動能</th><th>與美光的差異</th></tr>
-  <tr class="hl"><td>MU</td><td>美光</td><td>Fwd P/E約4.41x(FY27E EPS $176.50)</td><td>10/30至11/13 -12.0%;11/5低點$656.39</td><td>DRAM+NAND+HBM綜合大廠,HBM市佔僅約5~10%(第三方估計)</td></tr>
-  <tr><td>SNDK</td><td>SanDisk(本站另篇)</td><td>約3.91x(FY27E EPS $226.28,$885.01)</td><td>10/30至11/13 -23.1%;11/5 -22.26%</td><td>純NAND/SSD,無HBM;TrendForce估NAND 2027下半年轉鬆,倍數最低</td></tr>
-  <tr><td>SKHY</td><td>SK海力士ADR(本站另篇)</td><td>FY26E約4.91x(每ADS約$26.84,$131.79)</td><td>10/30至11/13 -11.7%;11/5 -13.40%</td><td>HBM市佔第一(至少50%);ADR較韓股有溢價</td></tr>
-  <tr><td>2408 / 2344</td><td>南亞科/華邦電(本站另篇)</td><td>2026E約5.07x / 4.93x(377 / 125元)</td><td>10/30至11/13 -17.1% / -24.0%</td><td>利基與commodity DRAM,無HBM;EPS為2026曆年口徑</td></tr>
-  <tr><td>2337 / 8299</td><td>旺宏/群聯(本站另篇)</td><td>2026E約4.94x / 3.93x(79.6 / 1640元)</td><td>旺宏11/11重分析取5.5x、中性</td><td>NOR/NAND控制晶片;規模與產品不同,僅作倍數帶對照</td></tr>
-</table>
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:合理偏低——現價4.41x FY27E EPS,較本版目標倍數5.0x($882.5)折價約11.8%,位於同業現價帶3.9~5.1x的中間。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">$778.31÷$176.50=4.41x;六家同業(不含MU)11/13現價倍數中位4.92x,MU低於中位約10%。但「便宜」的前提是EPS $176.50可信:該數字自10/30起未再更新,若FY27 EPS實際落在低標$161,現價即為4.83x,折價幾乎消失。相較前版(10/30)以6x中點判定「偏低、折價16.5%」,本版不再假設倍數回到6x——兩週內市場從未付過該倍數。同業EPS口徑不同(MU/SNDK為財年FY27、SK海力士與台股為2026曆年),倍數僅作帶狀對照。若相信AI記憶體供給在2027~2028年持續吃緊、EPS兌現,MU相較同業屬合理偏低;若認為FY27是獲利高點,4~5x正是循環股在高點應有的倍數,並不便宜。</div>
-</div>
-
-<h2>估值方法與目標價錨點</h2>
-<table>
-  <tr><th>項目</th><th>關鍵假設</th><th>價位</th><th>現價$778.31 vs 區間</th></tr>
-  <tr class="hl"><td>錨點:FY27E P/E×EPS</td><td>共識EPS $176.50(43位)×5.0x;敏感度4.5~5.5x</td><td>$794~$971(中值$882.5)</td><td class="amber">現價低於區間下緣2.0%、低於中值11.8%;目標價$880取5.0x</td></tr>
-  <tr><td>旁證(不平均、不納入目標價)</td><td>S&amp;P Global分析師均值目標價</td><td>$1,562</td><td>隱含約8.9x;殺盤後未調整,落後指標</td></tr>
-  <tr><td>下緣檢核(不平均)</td><td>Q1 FY27財測EPS $38.15年化約$153×4.0~5.0x</td><td>$610~$763</td><td>現價略高於上緣;即使獲利停在Q1水準、倍數維持現況,下檔約到$610~$650</td></tr>
-  <tr><td>前版錨點(已棄用)</td><td>$176.50×5~7x取中點6x</td><td>$883~$1,236(中值$1,059)</td><td>10/9後市場未再付過6x;僅列為Bull情境</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">目標價僅錨定第一列,不跨方法取平均。5.0x的依據是可觀察的市場定價(MU近25個交易日收盤倍數中位4.98x、同業現價中位4.92x、同業最高南亞科5.07x),而非隨股價機械下調:若只看現價應取4.4x(目標即現價),本版仍給到5.0x是因為獲利預估未下修、淨現金$68.3B、FY27產出逾75%已預訂。DCF不適用:capex強度極高且FY28 EPS共識細節查無。與站內旺宏(11/11版,5.5x)的差異:旺宏用2026曆年EPS且同業當時為4.1~5.4x;本版以11/13收盤重算,同業中位已降至4.92x。</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">散戶情緒</div><div class="value amber">查無最新值</div><div class="note">StockTwits頁面本次無法讀取(403);10/7版為80/100極度看多。11/5成交量7,787萬股為平日約2.8倍,屬恐慌性換手</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value amber">Strong Buy,均值$1,562</div><div class="note">49位:36/9/4/0(S&amp;P Global,11/09);股價自高點-38%而目標價未動,一面倒看多本身是警訊</div></div>
-  <div class="card"><div class="label">獲利預估路徑</div><div class="value">$75.52(FY26)→$176.50(FY27E)→$207.76(FY28E)</div><div class="note">FY27高$214.70/低$161.00;下次驗證點為約12/16 Q1 FY27財報</div></div>
-</div>
-
-<h2>三年估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>EPS假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr>
-  <tr><td>FY2026(已結算)</td><td>調整後$75.52(實績)</td><td>—</td><td>P/E 10.3x(現況)</td><td>—</td></tr>
-  <tr><td>FY2027(+1年)</td><td>共識$176.50</td><td>4.5~5.5x</td><td>$794~$971(中值 $882.5)</td><td class="amber">約 +13%</td></tr>
-  <tr><td>FY2028(+2年)</td><td>共識$207.76(TIKR 11/2;分析師人數查無)</td><td>4.5~5.5x</td><td>$935~$1,143(中值 $1,039)</td><td class="green">約 +33%</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">FY2028 EPS僅有彙整標題值,分析師數與高低值查無,故僅作參考,未納入目標價。報酬為中值相對分析基準價$778.31的累積報酬(882.5÷778.31-1=+13.4%;1,039÷778.31-1=+33.5%)。</div>
-
-<h2>四種股價情境</h2>
-<!-- 刻度 400~1800;left% = (價格-400)/1400×92+4 -->
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:15.8%"><div class="lbl">Bear(3~6月)</div><div class="price red">$520~$640</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:35.7%"><div class="lbl">Base(6~12月)</div><div class="price amber">$795~$970</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:53.1%"><div class="lbl">Bull(12~18月)</div><div class="price green">$1,060~$1,235</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:80.1%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">$1,455~$1,660</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:28.9%"><div class="arrow">▲</div><div class="price">$778.31</div><div class="lbl">現價</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬(中值)</th></tr>
-  <tr><td class="red">Bear</td><td>$520~$640</td><td>12月財測暗示漲價趨緩或資料中心設限成真,FY27 EPS下修至約$130~$160×4.0x(11/5恐慌日倍數3.72x);跌破$650即進入此區</td><td class="red">約 -25%</td></tr>
-  <tr><td class="amber">Base</td><td>$795~$970</td><td>EPS符合共識$176.50,倍數回到同業中位附近4.5~5.5x(= $794~$971);不假設回到6x</td><td>約 +13%</td></tr>
-  <tr><td class="green">Bull</td><td>$1,060~$1,235</td><td>12月財報與財測優於預期、政策疑慮消退,倍數回到前版6~7x(= $1,059~$1,236);等同前版Base上半段</td><td class="green">約 +47%</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>$1,455~$1,660</td><td>FY28 EPS $207.76×7~8x,需長約占比提升使循環折價收斂;分析師均值$1,562落在此區,說明賣方共識等同最樂觀情境</td><td class="green">約 +100%</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|逆勢分批,適合中長期(評等中性:現價不追,只在下列價位承接)</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>倉位</th></tr>
-      <tr><td>第一批</td><td class="green">$730~$760</td><td>30%</td></tr>
-      <tr><td>第二批</td><td class="green">$690~$725</td><td>30%</td></tr>
-      <tr><td>第三批</td><td class="green">$650~$685</td><td>40%</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">硬停損:收盤跌破 <b class="red">$650</b>(= 11/5恐慌日盤中低點$650.00;≈ FY27共識EPS低標$161×4.0x=$644)= 恐慌低點失守、市場開始定價EPS下修,無條件出場。三批全成交均價約$705:對目標$880約+24.8%、對失效價約-7.8%,風險報酬約3.2比1;在現價$778.31買進則僅約0.8比1。第一批$730~$760對應11/9~11/10收盤區($725~$733)上方、約4.1~4.3x。</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢確認,適合波段</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:約12/16 Q1 FY27財報後,EPS與Q2財測不低於共識,且收盤站上$885(=5.0x,亦為10/30前版基準價)<br>
-    進場區:<b class="green">$885~$930</b>(屆時目標價應依新共識重估,本頁$880不再適用)<br>
-    移動停利:跌破20日線或自高點回檔15%<br>
-    假突破失效:觸發後3日內跌回$830(11/11盤中高點$827.58附近)即出場<br>
-    財報前僅因反彈站上$830不構成進場理由:距目標$880空間不到6%</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">$525~645</td><td>EPS $150 × 3.5~4.3x;DRAM 合約價提前轉跌</td><td class="red">約 -24.1%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">$721~991</td><td>EPS $180.22 × 4~5.5x;財測達標,DRAM 價格走平</td><td class="green">約 +11.0%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">$1157~1350</td><td>EPS $192.85 × 6~7x;HBM 新價大漲,長約延伸</td><td class="green">約 +62.6%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">$1440~1646</td><td>EPS $205.74 × 7~8x;市場相信 FY2028 獲利不會下滑</td><td class="green">約 +100.1%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div class="tw fit"><table><tr><th>批次</th><th>價位</th><th>倉位</th></tr><tr><td>第一批</td><td class="green n">735~756</td><td>35%(約 4.1~4.2x)</td></tr><tr><td>第二批</td><td class="green n">714~734</td><td>35%(約 4.0~4.1x)</td></tr><tr><td>第三批</td><td class="green n">693~713</td><td>30%(約 3.8~4.0x)</td></tr></table></div>
+<div class="note">硬停損:收盤跌破 <b class="red">690</b>,距現價 -10.5%。約 3.8x FY2027E;跌破代表市場開始反映 2028 年獲利下滑。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">$825</b>,且DRAM 現貨價止跌<br>
+進場區:$825~850<br>
+假突破:觸發後兩日內收回 $800 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">第一次減碼(兩軌共用)</div><div class="value amber">$880~$970</div><div class="note">賣出25~50%;目標價至Base區上緣(5.0~5.5x)。持有至今未出場者,反彈至此區應先降部位</div></div>
-  <div class="card"><div class="label">第二次減碼(兩軌共用)</div><div class="value amber">$1,060~$1,235</div><div class="note">Bull區(6~7x);續抱條件是12月財報後共識EPS上修、毛利率維持約86%以上</div></div>
+<div class="card"><div class="label">第一次減碼</div><div class="value amber">$856~991</div><div class="note">賣出 25~35%;到達目標價與 Base 區上緣</div></div>
+<div class="card"><div class="label">第二次減碼</div><div class="value amber">$1157~1350</div><div class="note">再賣 25~35%;續抱條件是 Bull 情境的假設已兌現</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">⓪ <b>事件</b>:舊失效價$800於11/4收盤($795.23)被跌破——當天S&amp;P 500上漲、是記憶體族群自身賣壓(Kioxia財測、Apple/Qualcomm點名記憶體成本、CXMT),隔日11/5期中選舉後的市場性恐慌再跌17.46%至$656.39;共識EPS $176.50未變,「倍數不再壓縮」的半個論點第二次失效。</div>
-<div class="concl">① <b>催化劑</b>:最近下跌的真正原因是記憶體漲價開始反噬終端需求的疑慮疊加資料中心政策恐慌,使倍數由5.0x壓到4.4x;但很少人討論的是分析師目標價均值$1,562與共識EPS在殺盤後都沒動,真正的檢驗是約12/16的Q1 FY27財報,而桃園新廠停工傳聞對供給是利多、對成本是利空。</div>
-<div class="concl">② <b>估值</b>:合理偏低——現價4.41x FY27E EPS,位於同業現價帶3.9~5.1x中間、較目標倍數5.0x($882.5)折價約11.8%;如果相信FY27 EPS $176.50兌現,相較同業屬合理偏低,但不再假設倍數回到6x。</div>
-<div class="concl">③ <b>結論</b>:中性(由偏多調降)——目標價$880(+13.1%)、新失效價$650(-16.5%,較舊$800放寬),現價風險報酬約0.8比1,建議觀望等$650~$760分批或12月財報確認;收盤跌破$650出場。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/03/18(約)</span>MU FY27 Q2 財報(日期依往例推估):營收 680 億美元、EPS 43.15 美元財測能否達成、DRAM 合約價方向</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:財報後下跌的真正原因是<b>市場在交易 2028 年的獲利下滑</b>,不是現在的數字;但很少人討論的是長約設有價格下限,涵蓋約四成營收到 2030 年,這輪回落可能比以往淺。</div>
+<div class="concl">② <b>估值</b>:如果你相信長約能撐住獲利,4.3x 屬於<b>便宜</b>;如果這是典型循環,低本益比正是高點的特徵,所以只能算合理。</div>
+<div class="concl">③ <b>結論</b>:中性——目標價 $856(+11.0%),失效價 $690(-10.5%),報酬風險比 1.0。</div>
 <footer>
-資料時間:股價與成交量(2026/11/13收盤,美東時間;<a href="https://stockanalysis.com/stocks/mu/history/" target="_blank" rel="noopener">stockanalysis.com歷史報價</a>、Yahoo Finance日線,含費半^SOX、S&amp;P 500、SNDK、SKHY);共識EPS、目標價與分析師動作(<a href="https://stockanalysis.com/stocks/mu/forecast/" target="_blank" rel="noopener">stockanalysis.com/S&amp;P Global,2026/11/09更新</a>);11/5下跌原因與桃園廠報導(<a href="https://www.trefis.com/stock/mu/articles/623345/what-sent-micron-stock-lower/2026-11-06" target="_blank" rel="noopener">Trefis 11/06</a>、<a href="https://taipeitimes.com/News/biz/archives/2026/11/06/2003867231" target="_blank" rel="noopener">Taipei Times 11/06轉述Bloomberg</a>);CXMT與市值(<a href="https://www.fool.com/investing/2026/11/05/why-micron-stock-keeps-going-down/" target="_blank" rel="noopener">Motley Fool 11/05</a>);Bernstein、TIKR共識與Apple/Qualcomm引述(<a href="https://www.tikr.com/blog/micron-stock-fell-30-in-a-week-bernstein-says-it-could-nearly-double" target="_blank" rel="noopener">TIKR</a>);Kioxia 11/2股價與財測(<a href="https://www.techzine.eu/news/infrastructure/136344/kioxia-shares-plummet-after-disappointing-ai-outlook" target="_blank" rel="noopener">Techzine</a>等轉述Bloomberg);24/7 Wall St.目標價(<a href="https://247wallst.com/investing/2026/11/09/micron-has-lost-over-40-since-june-where-does-its-price-target-stand-now/" target="_blank" rel="noopener">11/09</a>);Q4 FY26財報與財測(Micron 2026/09/30,<a href="https://www.sec.gov/Archives/edgar/data/0000723125/000072312526000018/a2026q4ex991-pressrelease.htm" target="_blank" rel="noopener">SEC 8-K新聞稿</a>);同業倍數以本站各頁EPS錨點與11/13收盤重算(SK海力士以韓元兌美元約1,336換算)。<br>
-查無:Micron Q1 FY27財報確切日期(12/16為依往例推估);TrendForce 1Q27 DRAM/NAND合約價預估;11/5之後券商下修EPS或目標價的具體案例;BofA 11/09目標價;已成案的美國資料中心管制法規(目前為市場推測);最新50/200日均線;最新StockTwits/Reddit情緒;FY28 EPS共識的分析師人數與高低值;Morningstar評論原文。HBM市佔為第三方估計。同業EPS口徑(財年/曆年)不同,倍數僅作帶狀對照。四情境價位與交易計畫為分析框架推導,非精確預測。<br>
-<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
+股價基準:2026/12/23 收盤(美東);製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>長約價格下限的實際水準。
+<br>主要來源:<ul><li><a href="https://stockanalysis.com/stocks/mu/forecast/" rel="noopener">stockanalysis.com MU 預估與財務數據</a></li><li><a href="https://finance.yahoo.com/quote/MU/history" rel="noopener">Yahoo Finance 日線收盤價</a></li><li><a href="https://news.cnyes.com/news/id/6697258" rel="noopener">鉅亨網 美光 FY27 Q1</a></li><li><a href="https://news.cnyes.com/news/id/6698440" rel="noopener">鉅亨網 美光長約</a></li><li><a href="https://news.cnyes.com/news/id/6682738" rel="noopener">鉅亨網 Bernstein 降評</a></li><li><a href="https://news.cnyes.com/news/id/6698848" rel="noopener">鉅亨網 FactSet 美光目標價</a></li><li><a href="https://news.cnyes.com/news/id/6690270" rel="noopener">鉅亨網 NAND 現貨</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>

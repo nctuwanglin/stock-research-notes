@@ -4,316 +4,180 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Alphabet/Google (GOOG) 股票分析儀表板</title>
+<title>Alphabet (GOOG) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
-  .badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin-bottom:18px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdictbox .verdict{font-size:15px;margin:4px 0;}
-  .verdictbox .verdict .up{color:var(--red);} .verdictbox .verdict .down{color:var(--green);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
 <body>
-
+<!-- 本頁由 scripts/build_note.py 依 data/notes/GOOG.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>Alphabet/Google (GOOG) <span class="badge purple">事件:Q3財報後單日-12.3%</span> <span class="badge green">估值:偏低,逆勢</span> <span class="badge green">結論:偏多,等EPS下修落地分批</span></h1>
-<div class="sub">美股(NASDAQ)・搜尋廣告+雲端運算+AI|事件後重分析版(依2026/10/28 Q3財報與股價大跌更新)|股價截至 2026/10/30 美東例行盤收盤價 $278.22(來源 stockanalysis.com 歷史行情,不含盤前盤後),製表 2026/10/31</div>
-
+<h1>Alphabet (GOOG) <span class="badge green">評等:偏多</span><span class="autodispo" data-code="GOOG"></span></h1>
+<div class="sub">搜尋廣告、雲端、AI|股價為 2026/12/23 收盤(美東)|財報資料到 2026 Q3|製表 2026/12/24</div>
+<div class="keyline"><b>事件</b> 推出 Gemini Agent 與低成本模型,四個交易日漲約 10%;摩根大通列為 2027 年首選</div>
+<div class="keyline"><b>估值</b> 合理偏低|現價 18.5x 2027E EPS,是大型雲端股中最低</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate green">偏多</span><span class="vtag">失效價 <span class="vstop">$245</span>(收盤跌破即出場)</span></div>
-  <div class="verdict" data-code="GOOG">現價 <b>$285.87</b> → 目標價 <b>$333</b><span class="up"> (+16.5%)</span></div>
-  <div class="vbasis">推導依據:單一錨點為FY2027核心EPS共識 $15.14(stockanalysis.com 10/30顯示的FY2027平均;Q3前為$15.07,KeyCorp 7月稿$15.24)乘以本益比20~24x,得約$303~$363;目標價取中點22x,即$15.14×22≈$333。20~24x的下緣取「財報前兩週市場實際交易的約21~23x」(10/7為23.0x、10/28收盤$321.89為21.3x),並因FCF轉負、Q4第三方算力導致雲端利潤率短期受壓、買回歸零而不採用9月的24~28x;上緣24x為9月同業區間下緣。同業倍數本次未重新核對。EV/Sales與核心EPS(FY2026)法僅作交叉檢核,不與本益比法平均。敏感度:若FY2027 EPS被下修8%至約$13.93,22x仍約$306(+10.1%),正好在偏多門檻;若再配20x則約$279,等於現價,即現價大致已反映「EPS下修約8%+倍數壓到20x」。Q3後的EPS下修幅度查無(多數券商報告尚未被彙整),此為主要不確定性,故採分批與較低的$245失效價,而非重押。</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate green">偏多</span><span class="vtag">失效價 <span class="vstop">$252</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 1.6</span></div>
+<div class="verdict" data-code="GOOG">現價 <b>$285.5</b> → 目標價 <b>$340</b><span class="up"> (+19.1%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>2027E EPS $15.47 × 20~24x = $309~371,取 22x = <b>$340</b>。倍數與上次相同;EPS 共識從 15.14 升到 15.47 美元。</div>
 </div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/10/30</th><th>本次<br>2026/12/23</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">$278.22</td><td class="n">$285.5</td><td class="green">+2.6%</td></tr><tr><td>目標價</td><td class="n">$333</td><td class="n">$340</td><td class="green">+2.1%</td></tr><tr><td>分析當時的上檔</td><td class="n">+19.7%</td><td class="n">+19.1%</td><td>—</td></tr><tr><td>失效價</td><td class="n">$245</td><td class="n">$252</td><td>舊失效價期間未跌破;期間最低收盤 $258.92(12/15)</td></tr><tr><td>評等</td><td class="green">偏多</td><td class="green">偏多</td><td>不變</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>EPS 上修 2%,目標價從 $333 升到 $340。股價先跌到 256 再反彈,失效價從 245 上移到 $252。維持偏多。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價</div><div class="value">$278.22</div><div class="note">2026/10/30收盤,單日-1.45%;10/29收盤$282.32(-12.3%,財報後第一個交易日,量93.1M股);10/28收盤$321.89(來源:stockanalysis.com)</div></div>
-  <div class="card"><div class="label">市值</div><div class="value">約$3.40兆</div><div class="note">以約122.3億股(沿用9月股本,未重驗;Q3買回為$0,另有強制可轉換特別股)推算;較10/7約$4.25兆減約20%</div></div>
-  <div class="card"><div class="label">近 30 天(收盤價)</div><div class="value">$278.22~$347.37</div><div class="note">已核對收盤:10/7為$347.37、10/19為$340.16、10/23為$317.28、10/28為$321.89;10/8~10/16未逐日重驗,完整30日高低點查無</div></div>
-  <div class="card"><div class="label">今年區間</div><div class="value">$236.69~$404.47</div><div class="note">沿用9月核對的52週區間(低點$236.69、高點5/18 $404.47);現價距高點約-31.2%,今年低點/高點日期本次未重驗</div></div>
-  <div class="card"><div class="label">Forward P/E</div><div class="value green">約18.4x</div><div class="note">$278.22 ÷ FY2027核心EPS共識$15.14;GAAP EPS因股權評價損益失真,不採用</div></div>
-  <div class="card"><div class="label">共識目標價</div><div class="value">$406.55</div><div class="note">stockanalysis 10/30:58位分析師、中位$400、區間$325~$500、42強買/11買/5持有/0賣;部分券商10/29~30才下修,均值可能尚未吸收</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">$285.5</div><div class="note">前一日 $286.02(-0.2%);今年以來 -9.0%;距今年高點 -29%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">255.82~404.47</div><div class="note">低點 12/16、高點 05/18</div></div>
+<div class="card"><div class="label">Q3 營收</div><div class="value ">1,276 億美元</div><div class="note">營業利益率 31.8%;雲端年增 103%</div></div>
+<div class="card"><div class="label">近四季自由現金流</div><div class="value ">197.5 億美元</div><div class="note">淨現金 1,148 億美元</div></div>
+<div class="card"><div class="label">分析師目標價</div><div class="value ">$300~$500</div><div class="note">平均 $391.76、中位數 $388.5</div></div>
+<div class="card"><div class="label">預估本益比</div><div class="value ">20.7x</div><div class="note">2026E EPS 12.87 美元</div></div>
 </div>
-
-<h2>⓪ 事件影響分析 — 10/28 Q3財報</h2>
-<div class="card">
-  <b>事件摘要:</b>Alphabet 10/28(週三)盤後公布Q3(依SEC 8-K新聞稿):營收$127.58B(+25%)、營業利益$40.58B(+30%,營業利益率31.8%)、GAAP稀釋EPS $2.12(去年同期$2.87)、Google Cloud營收$30.71B(+103%)。對照LSEG共識(CNBC引述):營收$128.22B、調整後EPS $3.02、雲端$28.7B、營業利益$43.19B、資本支出$55.09B、FCF -$2.70B。盤後跌約8~10%(各媒體說法不一),實際10/29收盤$282.32(-12.3%),10/30再收$278.22(-1.45%),財報後兩日合計-13.6%(相對10/28收盤)。
-</div>
-<table style="margin-top:10px">
-  <tr><th>項目</th><th>實際(Q3 2026)</th><th>共識/去年同期</th><th>判讀</th></tr>
-  <tr><td>營收</td><td>$127.58B(+25%)</td><td>$128.22B(未達 -0.5%)</td><td>小幅未達</td></tr>
-  <tr><td>Google Cloud營收/營業利益</td><td>$30.71B(+103%)/$11.12B,利益率36.2%</td><td>共識營收$28.7B;去年同期$15.16B/$3.59B</td><td class="green">唯一明確優於預期的部門</td></tr>
-  <tr><td>Search及其他/YouTube廣告</td><td>$63.35B(+12%)/$11.21B(+9%)</td><td>Search共識$64.96B(未達 -2.5%)</td><td>搜尋略低於預期</td></tr>
-  <tr><td>營業利益</td><td>$40.58B</td><td>共識$43.19B(未達 -6.0%)</td><td class="red">本業獲利落後</td></tr>
-  <tr><td>Alphabet層級費用(未分攤)</td><td>-$7.66B</td><td>去年同期-$4.47B(+71%)</td><td class="red">成因8-K未說明,查無</td></tr>
-  <tr><td>GAAP EPS</td><td>$2.12</td><td>去年同期$2.87</td><td>被股權評價損失壓低</td></tr>
-  <tr><td>調整後EPS(扣除股權損失)</td><td>$2.67</td><td>共識$3.02(未達 -11.6%)</td><td class="red">即使還原一次性項目仍明顯未達</td></tr>
-  <tr><td>資本支出/FCF</td><td>$51.36B/-$9.07B</td><td>共識$55.09B/-$2.70B</td><td class="red">資本支出低於預期,但營業現金流降至$42.3B(去年$48.4B),FCF比預期更差</td></tr>
-  <tr><td>現金與有價證券/長期負債</td><td>$265.1B/約$125.1B(Yahoo引述)</td><td>6/30為$242.5B</td><td>淨現金約$140B</td></tr>
-  <tr><td>股票買回</td><td>$0(今年累計$0)</td><td>去年Q3$11.5B</td><td class="red">買回停止,股利維持每股$0.22</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0"><b>EPS為何差這麼多(SEC 8-K直接數字):</b>Q3「其他收支淨額」為-$8.22B(去年同期+$12.76B),其中股權證券(含已實現與未實現)損失$8.66B,使稅前少$8.66B、稅額少$1.9B、淨利少$6.7B、稀釋EPS少$0.55;Alphabet未揭露是哪些投資造成(8-K資料表以非流通證券$135.2B計)。還原後EPS $2.67仍低於共識$3.02,差距主要來自營業利益未達約$2.6B(約等於EPS -$0.17,推算)及Alphabet層級費用擴大;普通股可得淨利($26.17B)另扣除約$0.30B特別股相關項目。換言之,GAAP的$0.90缺口中約$0.55是投資評價、約$0.35是真正的獲利落後,不是單純會計雜訊。</div>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0"><b>資本支出指引(各來源衝突,以公司為準):</b>SEC 8-K新聞稿本身不含資本支出指引與2027展望。CFO Ashkenazi在法說會上的說法(CNBC、Yahoo多家轉述):2026全年維持7月調高後的<b>$195~205B</b>(未再上調,CNBC明確寫「maintained」),並稱「我們持續預期2027年資本支出將顯著增加,細節於Q4財報說明」。前三季累計資本支出$131.95B,故Q4隱含約$63~73B。「2027年將超過$300B」只見於CNBC文中及aiweekly等二手標題,公司並未給出數字;sell-side對2027的估計7月時約$265B~$350B不等,本站視$300B為市場預期而非公司指引。XTB等稱「上調」或資本支出再增的說法,與公司官方措辭不符,不採用。</div>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0"><b>傳導路徑:</b>資本支出與折舊上升 → 營業利益率與FCF承壓(Q4第三方算力上線,管理層預告雲端利潤率短期有逆風)→ 市場把倍數從約21~23x壓到18.4x(FY2027);同時雲端在手訂單$561B(Q2為$514B,+9.1%,逾55%預計24個月內轉為營收)與TPU系統銷售(近100家客戶,管理層稱2027年TPU系統營收更多)支撐2027年營收。TPU外售Q3實際金額:8-K只稱「meaningful contributor」,查無金額。</div>
-
-<table style="margin-top:10px">
-  <tr><th>事件前後對照</th><th>事件前</th><th>事件後</th></tr>
-  <tr><td>FY2027核心EPS共識</td><td>$15.07(9~10/7稿)</td><td>$15.14(stockanalysis 10/30,尚未反映下修;下修幅度查無)</td></tr>
-  <tr><td>共識目標價(均值)</td><td>$419.65(60位,10/6)</td><td>$406.55(58位,10/30)</td></tr>
-  <tr><td>個別券商目標價</td><td>JPM $425、Scotiabank $450、TD Cowen $485</td><td>JPM $375(10/30)、Scotiabank $375(10/29)、TD Cowen $460(10/29);BofA $380、Pivotal $475 重申(皆stockanalysis列示)</td></tr>
-  <tr><td>FY2027 P/E(以共識EPS)</td><td>23.0x($347.37,10/7);21.3x($321.89,10/28)</td><td>18.4x($278.22)</td></tr>
-  <tr><td>雲端在手訂單</td><td>$514B(Q2)</td><td>$561B(Q3,法說會引述Yahoo,8-K未列)</td></tr>
-</table>
-
-<h2>① 催化劑分析 — 為什麼跌?</h2>
-<ul class="timeline">
-  <li><span class="date">2026/10/30</span><b>再收$278.22(-1.45%)</b>:盤中低點$275.35,未再放量破底(量45.4M股,為10/29的49%);JPMorgan同日把目標價自$425降至$375,維持Buy。</li>
-  <li><span class="date">2026/10/29</span><b>財報後第一天-12.3%</b>:自$321.89跳空開在$283.84,盤中高點$286.43、低點$278.29,收$282.32,成交量93.1M股(為前日35.4M的2.6倍)。跳空直接跨過舊失效價$300,沒有在$300成交出場的機會。Scotiabank $450→$375、TD Cowen $485→$460、BofA重申$380(皆Buy)。</li>
-  <li><span class="date">2026/10/28</span><b>Q3財報</b>:見上方⓪事件分析。雲端+103%、利益率36.2%,但營業利益、搜尋、EPS、FCF皆低於共識;買回歸零;資本支出2026維持$195~205B,2027「顯著增加」。</li>
-  <li><span class="date">2026/10/19~10/27</span><b>財報前已回檔</b>:收盤自10/19的$340.16跌到10/26的$314.19(-7.6%),10/28反彈到$321.89;成因本次查無單一來源,不作歸因。</li>
-  <li><span class="date">2026/09/30~10/07</span><b>舊稿事件</b>:Gemini 4 Argon發布(CNBC)、9/23 AI降價戰;此為Q3財報前的背景,不再作為主要催化。</li>
-  <li><span class="date">反壟斷</span><b>廣告科技案</b>:9/2 Brinkema法官駁回AdX出售等結構性補救,改採行為矯正;雙方原需在約30天內提交共同最終判決,Google與DOJ在落實時程與範圍仍有分歧(Beinsure 10/5);簽署最終命令後再有60天才生效,Google預期上訴。10/5後的新進展、最終命令是否已簽署:查無。搜尋案(2025/12判決)的上訴進度:本次查無新資訊。</li>
-  <li><span class="date">融資</span>Q3融資現金流入$29.4B、投資現金流出$71.3B;XTB稱Q3籌資含債券約$28.7B與股權約$12.4B,8-K僅顯示有強制可轉換特別股股利(每股$15.63,11/15付),未能逐項核對,僅供參考。</li>
-</ul>
-
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/10 月底</span>Q3 財報:雲端年增 103%;前九月資本支出 1,320 億美元,已超過營運現金流。 <span class="src">[<a href="https://news.cnyes.com/news/id/6665836" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/20</span>AI 估值殺盤:費城半導體單日跌逾 10%,道瓊與標普進入修正區。 <span class="src">[<a href="https://news.cnyes.com/news/id/6669311" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/20</span>發行 60 億加元公司債,前九月已發行 450 億美元債與約 358 億美元外幣債。 <span class="src">[<a href="https://news.cnyes.com/news/id/6669368" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12 中旬</span>推出 Gemini Agent、Gemini Titanium 與 Gemini Helium,股價四日漲約 10%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6701111" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/22~12/23</span>國會通過對中晶片管制法案,費半 12/22 跌 4.6%;美中 12/23 宣布貿易休兵延長到 2027/07/10,費半反彈 1.75%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6703128" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>反彈的真正原因是<b>Gemini Agent 直接接上 Gmail、日曆與支付</b>,市場重新評價它在 AI 代理的位置;但很少人討論的是資本支出已超過營運現金流,成長靠發債支撐。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">「雲端是唯一超越預期的業務,成長103%。」Jefferies分析師Brent Thill。<div class="src">— CNBC,2026/10/28</div></div>
-    <div class="quote">Google Cloud CEO Kurian:「兩家AI實驗室都帶來極為強勁的需求與成長。」第一方模型API每分鐘處理近320億token(季增40%、年增逾4倍),Gemini App月活用戶突破10億,逾2,600家客戶過去12個月用量超過千億token。<div class="src">— CNBC / Yahoo Finance 法說會摘要,2026/10/28</div></div>
-  </div>
-  <div>
-    <h2>空方觀點</h2>
-    <div class="quote">XTB指出投資人不再單靠AI成長與支出給予溢價,轉而關注EPS缺口、FCF為負、資金籌措成本與資本支出可能再上調的風險;Q4需花約$63~73B才能達到全年指引。<div class="src">— XTB,2026/10/29</div></div>
-    <div class="quote">散戶情緒(StockTwits/Reddit)財報後數據:查無,本次未取得可靠來源。</div>
-  </div>
+<div><h3>多方論點</h3><div class="quote">Gemini Agent 內建於十億級月活服務,競品需另外連結帳號。<div class="src">— <a href="https://news.cnyes.com/news/id/6701111" rel="noopener">摩根大通,2026/12/21</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">資本支出增幅超過營運現金流,持續多幣別發債。<div class="src">— <a href="https://news.cnyes.com/news/id/6669368" rel="noopener">優分析,2026/11/20</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">$340</td><td>2027E EPS × 22x</td></tr><tr><td>S&amp;P 共識(12 月)</td><td class="n">$391.76</td><td>區間 $300~$500</td></tr><tr><td>摩根大通(12 月)</td><td class="n">2027 年首選</td><td>目標價查無</td></tr></table></div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>預估本益比</th><th>股價營收比</th><th>毛利率</th><th>營益率</th><th>次年 EPS 成長</th><th>次年營收成長</th><th>定位差異</th></tr><tr class="hl"><td>GOOG</td><td class="n">20.71x</td><td class="n">7.51x</td><td class="n">60.86%</td><td class="n">33.32%</td><td class="n">+20%</td><td class="n">+28%</td><td class="n">搜尋、雲端與自研 TPU</td></tr><tr><td>META</td><td class="n">22.47x</td><td class="n">7.73x</td><td class="n">81.03%</td><td class="n">37.78%</td><td class="n">+21%</td><td class="n">+22%</td><td class="n">社群廣告,Muse 代理領先</td></tr><tr><td>MSFT</td><td class="n">22.15x</td><td class="n">9.86x</td><td class="n">67.66%</td><td class="n">47.10%</td><td class="n">+21%</td><td class="n">+21%</td><td class="n">企業 AI</td></tr><tr><td>AMZN</td><td class="n">27.60x</td><td class="n">3.71x</td><td class="n">51.37%</td><td class="n">13.09%</td><td class="n">+14%</td><td class="n">+16%</td><td class="n">雲端規模最大</td></tr></table></div>
+<div class="note">取自 stockanalysis.com(S&amp;P Global 共識,12/21~12/23 擷取);毛利率與營益率為近四季。各公司會計年度不同,成長率是各自的下一個年度。</div>
+<div class="flow"><b>估值判斷:合理偏低</b>。預估本益比 20.7x 低於 Meta 22.5x、微軟 22.2x、亞馬遜 27.6x,雲端成長 103% 卻最快。折價來自搜尋被 AI 取代的疑慮。<br><b>現價隱含什麼:</b>若用 22x 回推,$285.5 等於市場只相信 $12.98 的 2027E EPS,比本頁採用的 $15.47 低 16%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 $285.5 vs 中值</th></tr><tr class="hl"><td>★ 2027E EPS × 倍數(採用)</td><td>S&amp;P Global 共識(stockanalysis,12 月)</td><td class="n">$309~371(中值 340)</td><td class="green">低於中值 16.0%</td></tr><tr><td>分析師平均目標價</td><td>$300~$500,平均 $391.76</td><td class="n">$300~500(中值 391.8)</td><td class="muted">低於中值 27.1%;僅對照</td></tr><tr><td>2026E EPS</td><td>12.87 美元 × 22~25x</td><td class="n">$283~322(中值 302.5)</td><td class="muted">低於中值 5.6%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>EPS 假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">2026</td><td>$12.87(共識)</td><td class="n">22~25x</td><td class="n">$283~322(中值 302.5)</td><td class="green">約 +6.0%</td></tr><tr><td class="n">2027(+1年)</td><td>$15.47(共識)</td><td class="n">20~24x</td><td class="n">$309~371(中值 340)</td><td class="green">約 +19.1%</td></tr><tr><td class="n">2028(+2年)</td><td>$18(本站假設年增 16%)</td><td class="n">19~22x</td><td class="n">$342~396(中值 369)</td><td class="green">約 +29.2%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 200~550 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:15.3%"><div class="lbl">Bear(3~6月)</div><div class="price red">$230~256</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:40.8%"><div class="lbl">Base(6~12月)</div><div class="price amber">$309~371</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:66.3%"><div class="lbl">Bull(12~18月)</div><div class="price green">$412~462</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark hi" style="left:80.2%"><div class="lbl">Stretched(24月)</div><div class="price purple">$462~518</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:26.5%"><div class="arrow">▲</div><div class="price">$285.5</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構</th><th>目標價/評等</th><th>依據</th></tr>
-  <tr><td>stockanalysis.com 共識(58位,S&P Global資料)</td><td>均值 $406.55(中位$400,區間$325~$500),Strong Buy:42強買/11買/5持有/0賣/0強賣</td><td>2026/10/30更新;最低目標$325仍高於現價16.8%,但多數券商更新尚在進行,均值可能偏高</td></tr>
-  <tr><td>J.P. Morgan(Anmuth)</td><td>Buy,$425 → $375</td><td>2026/10/30(stockanalysis列示)</td></tr>
-  <tr><td>Scotiabank(Schindler)</td><td>Buy,$450 → $375</td><td>2026/10/29</td></tr>
-  <tr><td>TD Cowen(Blackledge)</td><td>Buy,$485 → $460</td><td>2026/10/29</td></tr>
-  <tr><td>BofA Securities(Post)/Pivotal Research</td><td>Buy 重申 $380 / Buy 重申 $475</td><td>2026/10/29</td></tr>
-  <tr><td colspan="3" style="color:var(--muted)">內部人交易、財報後EPS下修明細、各券商FY2027 EPS變動:查無。美股無三大法人制度,籌碼以分析師評等/目標價與買回變化觀察:Q3買回為$0(去年同期$11.5B),此點由SEC 8-K直接確認。</td></tr>
-</table>
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">營收成長</div><div class="value green">+25%</div><div class="note">Q3 2026 YoY,$127.58B(8-K);FY2026營收共識$499.35B(+24.0%)、FY2027 $634.5B(+27.1%)</div></div>
-  <div class="card"><div class="label">雲端成長</div><div class="value green">+103%</div><div class="note">$30.71B;營業利益$11.12B,利益率36.2%(去年同期23.7%)</div></div>
-  <div class="card"><div class="label">搜尋與廣告</div><div class="value">+12%</div><div class="note">Search $63.35B(共識$64.96B);YouTube廣告$11.21B(+9%)</div></div>
-  <div class="card"><div class="label">淨現金部位</div><div class="value">約$140B</div><div class="note">現金及有價證券$265.1B - 長期負債約$125.1B(Yahoo引述),2026/9/30</div></div>
-  <div class="card"><div class="label">自由現金流</div><div class="value red">-$9.07B</div><div class="note">Q3 2026,連續第二季為負;資本支出$51.36B(+114%)、營業現金流$42.29B;近12個月FCF仍為+$19.7B</div></div>
-  <div class="card"><div class="label">雲端在手訂單</div><div class="value">約$561B</div><div class="note">Q3(法說會);Q2為$514B;預計逾55%於24個月內認列</div></div>
-</div>
-
-<h2>同業與相關公司比較</h2>
-<table>
-  <tr><th>代號</th><th>公司</th><th>Fwd P/E</th><th>成長動能</th><th>與Alphabet的差異</th></tr>
-  <tr class="hl"><td>GOOG</td><td>Alphabet/Google</td><td>約18.4x(FY27E)</td><td>營收+25%;雲端+103%</td><td>搜尋現金牛+成長最快的雲端,TPU系統銷售;但FCF轉負、買回停止、營業利益落後共識</td></tr>
-  <tr><td>MSFT</td><td>Microsoft</td><td>約25.1x(9/21資料,未重驗)</td><td>Azure +39%(9月資料)</td><td>雲端規模最大、企業軟體黏著度高</td></tr>
-  <tr><td>AMZN</td><td>Amazon</td><td>約22~29x(9月資料,未重驗)</td><td>AWS +37%(9月資料)</td><td>零售低毛利拖累整體倍數;同樣面臨資本支出與FCF轉負</td></tr>
-  <tr><td>META</td><td>Meta Platforms</td><td>約19.7x(9月資料,未重驗)</td><td>廣告營收+28%(9月資料)</td><td>純廣告曝險、無雲端分散</td></tr>
-  <tr><td>AAPL</td><td>Apple</td><td>約32.1x(9月資料,未重驗)</td><td>硬體為主</td><td>僅作大型科技估值天花板參考</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">同業倍數沿用2026/09/21彙整資料,本次未逐一重新核對;10/29~30同業股價也有變動(例:AMZN、NVDA收盤較分析價下跌),實際倍數可能已較低,故本站倍數區間不再向上引用同業上緣。</div>
-
-<h2>估值方法交叉檢核</h2>
-<table>
-  <tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 $278.22 vs 中值</th></tr>
-  <tr><td>FY2026E 核心本益比</td><td>共識核心EPS $12.15(Q3前數字,Q3後未重驗,可能偏高)×20~24x</td><td>$243~$292(中值$267)</td><td class="amber">合理 +4.2%</td></tr>
-  <tr><td><b>FY2027E 本益比×共識EPS(目標價錨點)</b></td><td>共識EPS $15.14×20~24x;目標價取中點22x</td><td>$303~$363(中值$333)</td><td class="green">便宜 -16.5%</td></tr>
-  <tr><td>簡化DCF(背景參考,未重算)</td><td>沿用9月推演:以FY2027E EPS為FCF起點,成長12%/10%/8%,r=9~11%,g=2~3%;未扣資本支出,偏樂觀;EPS幾乎未變故不重算</td><td>$204~$300(中值$252)</td><td class="red">貴 +10.4%</td></tr>
-  <tr><td>EV/Sales 同業對照(交叉檢核)</td><td>現價隱含EV/Sales約6.5x(市值約$3.40兆-淨現金$140B,÷FY2026E營收$499.35B);9月同業對照7.5~9.5x(未重驗)套用於同營收並加淨現金</td><td>$318~$399(中值$358)</td><td class="green">便宜 -22.4%</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">四法分歧:以FY2026核心獲利及簡化DCF看,現價約合理至偏貴;以FY2027共識EPS及EV/Sales看,現價偏低16~22%。本站目標價只錨定FY2027本益比法(不跨方法平均)。這個錨點的最大弱點是EPS共識尚未反映Q3後的下修,因此區間下緣刻意降到20x並在上方做了EPS -8%的敏感度檢驗。</div>
-
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:偏低,但屬「預期尚未下修」的便宜,不是無風險的便宜。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">以FY2027共識EPS $15.14計算,現價18.4x,低於財報前實際交易的21~23x約2.9~4.6個本益比點;雲端+103%與$561B在手訂單支撐2027年營收,但資本支出與折舊上升、FCF轉負、買回歸零使「EPS轉為自由現金」的品質下降。特殊情況:GAAP EPS因股權評價損益(本季-$0.55,今年前三季累計GAAP EPS $16.33含大額評價收益)嚴重失真,必須以核心EPS衡量;stockanalysis頁面的FY2026「非GAAP」EPS $16.55明顯仍混入評價損益,不可採用。</div>
-</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">散戶情緒</div><div class="value">查無</div><div class="note">財報後StockTwits/Reddit可靠數據本次未取得,不沿用10月初舊數字</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value green">Strong Buy</div><div class="note">58位:42強買/11買/5持有/0賣;均值$406.55、中位$400(stockanalysis,10/30)</div></div>
-  <div class="card"><div class="label">獲利預估</div><div class="value">核心EPS $12.15→$15.14</div><div class="note">FY2026(Q3前共識,未重驗)→FY2027(10/30共識平均);Q3後下修幅度查無</div></div>
-</div>
-
-<h2>三年估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>核心EPS(低/中/高)</th><th>合理倍數</th><th>對應價位區間</th><th>以中間EPS×22x對照現價</th></tr>
-  <tr><td>2026E</td><td>約$12.15(Q3前共識;查無Q3後數字與區間)</td><td>20~24x</td><td>$243~$292</td><td class="red">中值$267,-4.0%</td></tr>
-  <tr><td>2027E</td><td>低$13.85/中$15.14/高$17.21(高低值為9~10月資料)</td><td>20~24x</td><td>$277~$413</td><td class="green">中值$333,+19.7%</td></tr>
-  <tr><td>2028E</td><td>低約$15.9/中約$17.4/高約$18.9(推演:2027中位數再成長5%/15%/25%)</td><td>20~24x</td><td>$318~$454(推演)</td><td class="green">中值$383,+37.7%</td></tr>
-</table>
-
-<h2>四種股價情境</h2>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:0 2px 6px">刻度 150~550(美元);標記位置 = (價位中值-150)/400×92%+4%</div>
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:23.9%"><div class="lbl">Bear(3~6月)</div><div class="price red">$230~$243</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:49.5%"><div class="lbl">Base(6~12月)</div><div class="price amber">$333~$363</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:68.4%"><div class="lbl">Bull(12~18月)</div><div class="price green">$413~$447</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:85.5%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">$487~$522</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:33.5%"><div class="arrow">▲</div><div class="price">$278.22</div><div class="lbl">現價</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬</th></tr>
-  <tr><td class="red">Bear</td><td>$230~$243</td><td>Q3後的EPS下修+FCF疑慮持續:FY2027 EPS下修約11%至$13.5(推演)×17~18x(較META 9月的19.7x再低)</td><td class="red">約-17%~-13%</td></tr>
-  <tr><td class="amber">Base</td><td>$333~$363</td><td>FY2027共識EPS $15.14×22~24x(回到財報前一週的倍數);與目標價$333一致</td><td>約+20%~+31%</td></tr>
-  <tr><td class="green">Bull</td><td>$413~$447</td><td>FY2027 EPS回到高標$17.21(雲端+TPU兌現、營業利益率回升)×24~26x</td><td class="green">約+48%~+61%</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>$487~$522(推演)</td><td>2028E EPS約$17.4(2027共識再成長15%)×28~30x,AI基礎設施領導地位全面重新評價</td><td class="green">約+75%~+88%</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|逆勢分批,適合中長期(待EPS下修落地,勿一次進場)</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>倉位</th></tr>
-      <tr><td>第一批</td><td class="green">$270~276</td><td>30%</td></tr>
-      <tr><td>第二批</td><td class="green">$258~264</td><td>30%</td></tr>
-      <tr><td>第三批</td><td class="green">$248~252</td><td>40%</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">硬停損:收盤跌破 <b class="red">$245</b> = 市場同時給出「EPS下修約11%+倍數壓到18x」的Bear情境(13.5×18≈$243),即雲端高成長轉換為自由現金流的邏輯被推翻,無條件出場。誠實說明:舊失效價$300已在10/29以跳空跨過,未能在$300執行;新失效價為重新推導,距現價-11.9%,第三批比停損僅高約1%,請視為最後一批。</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢確認,適合波段</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:收盤回補財報前跳空缺口、站上10/28收盤$321.89且量能回溫<br>
-    進場區:<b class="green">$322~330</b><br>
-    移動停利:自高點回落8%或跌破20日均線<br>
-    假突破失效:觸發後5個交易日內收盤跌破$310即出場</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">$230~256</td><td>EPS $13.5 × 17~19x;搜尋流量被代理分走,折舊壓低獲利</td><td class="red">約 -14.9%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">$309~371</td><td>EPS $15.47 × 20~24x;雲端維持高成長,資本支出可控</td><td class="green">約 +19.1%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">$412~462</td><td>EPS $16.5 × 25~28x;Gemini Agent 開始收費</td><td class="green">約 +53.1%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">$462~518</td><td>EPS $18.5 × 25~28x;TPU 對外銷售成為新業務</td><td class="green">約 +71.6%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div class="tw fit"><table><tr><th>批次</th><th>價位</th><th>倉位</th></tr><tr><td>第一批</td><td class="green n">274~284</td><td>35%(約 17.7~18.4x)</td></tr><tr><td>第二批</td><td class="green n">264~273</td><td>35%(約 17.1~17.6x)</td></tr><tr><td>第三批</td><td class="green n">253~263</td><td>30%(約 16.4~17.0x)</td></tr></table></div>
+<div class="note">硬停損:收盤跌破 <b class="red">252</b>,距現價 -11.7%。在 12/16 盤中低點 255.82 美元之下,約 16.3x;跌破代表 AI 代理產品沒有改變落後印象。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">$300</b>,且站回 60 日線<br>
+進場區:$300~309<br>
+假突破:觸發後兩日內收回 $291 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">第一次減碼(兩軌共用)</div><div class="value amber">$333</div><div class="note">賣出 25~50%;等於目標價(Base情境下緣)</div></div>
-  <div class="card"><div class="label">第二次減碼(兩軌共用)</div><div class="value amber">$413</div><div class="note">接近Bull情境下緣</div></div>
+<div class="card"><div class="label">第一次減碼</div><div class="value amber">$340~371</div><div class="note">賣出 25~35%;到達目標價與 Base 區上緣</div></div>
+<div class="card"><div class="label">第二次減碼</div><div class="value amber">$412~462</div><div class="note">再賣 25~35%;續抱條件是 Bull 情境的假設已兌現</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">⓪ <b>事件</b>:10/28 Q3財報雲端+103%、在手訂單$561B,但營業利益$40.6B低於共識6%、調整後EPS $2.67低於$3.02、FCF -$9.1B、買回停止,2026資本支出維持$195~205B(公司僅稱2027「顯著增加」,$300B為市場說法),股價兩日累計-13.6%至$278.22。</div>
-<div class="concl">① <b>催化劑</b>:最近下跌的真正原因是營業利益與FCF低於預期加上資本支出將在2027年再擴大;但較少人討論的是GAAP EPS的$0.90缺口中只有約$0.55是股權評價損失,其餘約$0.35是真正的獲利落後,且Alphabet層級費用年增71%成因未披露。</div>
-<div class="concl">② <b>估值</b>:如果你相信雲端訂單與TPU銷售能在2027年轉成獲利,那麼以FY2027共識EPS $15.14×20~24x($303~$363)衡量,現價18.4x相對財報前的21~23x屬偏低;但EPS共識尚未反映Q3後下修,這份便宜包含不確定性。</div>
-<div class="concl">③ <b>結論</b>:這是一筆偏多但需分批、嚴守$245失效價的中長期部位(目標價$333,+19.7%;停損-11.9%),原因是上檔超過+10%門檻、而EPS下修8%的敏感度測試仍有約+10%,但短線動能仍弱,不宜一次進場。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/02/03(約)</span>Alphabet Q4 2026 財報(日期依往例推估):2027 年資本支出、雲端成長率與自由現金流</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:反彈的真正原因是<b>Gemini Agent 直接接上 Gmail、日曆與支付</b>,市場重新評價它在 AI 代理的位置;但很少人討論的是資本支出已超過營運現金流,成長靠發債支撐。</div>
+<div class="concl">② <b>估值</b>:如果你相信 AI 代理能放大既有服務的優勢,現價 18.5x 屬於<b>合理偏低</b>。</div>
+<div class="concl">③ <b>結論</b>:偏多——目標價 $340(+19.1%),失效價 $252(-11.7%),報酬風險比 1.6。</div>
 <footer>
-資料時間:股價 2026/10/30收盤(美東例行盤);Q3財報 2026/10/28(SEC 8-K新聞稿);分析師共識與目標價 2026/10/30(stockanalysis.com);製表 2026/10/31。<br>
-來源衝突說明:各媒體對資本支出指引說法不一(有稱「上調」、有稱「2027將超過$300B」、有稱「維持」);本站以公司新聞稿與CFO法說會措辭為準:2026維持$195~205B、2027「顯著增加」、細節待Q4財報。盤後跌幅亦有8%、10%等不同說法,本站以實際收盤價為準。同業倍數、52週區間、股本為沿用9月資料,已逐處標示。<br>
-主要來源:
-<a href="https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000080/googexhibit991q32026.htm" target="_blank" rel="noopener">Alphabet Q3 2026財報新聞稿(SEC 8-K Exhibit 99.1)</a>、
-<a href="https://stockanalysis.com/stocks/goog/history/" target="_blank" rel="noopener">stockanalysis.com GOOG歷史收盤價</a>、
-<a href="https://stockanalysis.com/stocks/goog/forecast/" target="_blank" rel="noopener">stockanalysis.com GOOG分析師共識</a>、
-<a href="https://www.cnbc.com/2026/10/28/alphabet-googl-earnings-q3-2026.html" target="_blank" rel="noopener">CNBC Alphabet Q3 2026財報</a>、
-<a href="https://finance.yahoo.com/markets/stocks/articles/alphabet-q3-earnings-call-highlights-050416594.html" target="_blank" rel="noopener">Yahoo Finance Q3法說會摘要</a>、
-<a href="https://www.xtb.com/en/market-analysis/alphabet-disappoints-wall-street-despite-record-results-shares-plunge-over-8-and-test-300" target="_blank" rel="noopener">XTB Alphabet財報後分析</a>、
-<a href="https://aiweekly.co/alerts/alphabet-posts-1276b-q3-with-google-cloud-up-103-to-307b-as-2027-capex-set-to" target="_blank" rel="noopener">AI News Weekly(2027資本支出$300B說法,二手)</a>、
-<a href="https://beinsure.com/news/google-and-doj-remain-divided-over-final-ad-tech-remedies/" target="_blank" rel="noopener">Beinsure 廣告科技案補救分歧</a>。<br>
-「查無」欄位代表公開來源未取得精確數字,不做推測。四情境價位與交易計畫為分析框架推導,非精確預測。<br>
-<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
+股價基準:2026/12/23 收盤(美東);製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>摩根大通目標價數字。
+<br>主要來源:<ul><li><a href="https://stockanalysis.com/stocks/goog/forecast/" rel="noopener">stockanalysis.com GOOG 預估與財務數據</a></li><li><a href="https://finance.yahoo.com/quote/GOOG/history" rel="noopener">Yahoo Finance 日線收盤價</a></li><li><a href="https://news.cnyes.com/news/id/6701111" rel="noopener">鉅亨網 Gemini 新品與股價</a></li><li><a href="https://news.cnyes.com/news/id/6669368" rel="noopener">鉅亨網 Alphabet 發債</a></li><li><a href="https://news.cnyes.com/news/id/6665836" rel="noopener">鉅亨網 四大雲端資本支出</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>

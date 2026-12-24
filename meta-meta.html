@@ -4,298 +4,181 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Meta Platforms (META) 股票分析儀表板</title>
+<title>Meta (META) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .event{background:linear-gradient(135deg,#2a1e45,#1b1830);border:1px solid var(--purple);border-radius:12px;padding:16px;margin-bottom:8px;}
-  .event h3{color:var(--purple);font-size:15px;margin-bottom:8px;}
-  .event .flow{font-size:13.5px;line-height:1.9;}
-  .event .flow b{color:var(--amber);}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .backhome{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:8px;}
-  .backhome:hover{color:var(--blue);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin:0 0 20px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdict{font-size:15px;margin-bottom:8px;}
-  .verdict b{font-size:18px;font-weight:800;}
-  .verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-/* ==== shared-overrides v3 ==== */
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
 <body>
-
+<!-- 本頁由 scripts/build_note.py 依 data/notes/META.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>Meta Platforms (META) <span class="badge amber">估值:偏低但自由現金流轉負(FY2027E P/E約17.3x,財報前約19.6x)</span> <span class="badge amber">結論:中性</span></h1>
-<div class="sub">美股(NASDAQ: META)・社群媒體/數位廣告/AI代理人|重新分析(10/21 Q3財報、紐墨西哥$25B判決、自由現金流首度轉負、S&amp;P展望轉負)|股價截至 2026/10/30 收盤,製表 2026/11/01(美東時間)</div>
-
+<h1>Meta (META) <span class="badge amber">評等:中性</span><span class="autodispo" data-code="META"></span></h1>
+<div class="sub">社群廣告、AI 代理|股價為 2026/12/23 收盤(美東)|財報資料到 2026 Q3|製表 2026/12/24</div>
+<div class="keyline"><b>事件</b> Muse 代理使用量升高,股價已突破上次目標價;KeyBanc 估 2027 年費用高於市場預期</div>
+<div class="keyline"><b>估值</b> 合理|現價 20.5x 2027E EPS,接近本頁合理區間中段</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">$550</span>(收盤跌破即出場)</span></div>
-  <div class="verdict" data-code="META">現價 <b>$722.49</b> → 目標價 <b>$695</b><span class="down"> (-3.8%)</span></div>
-  <div class="vbasis">推導依據:目標價$695取單一錨點「FY2027E共識EPS $35.59(stockanalysis/S&amp;P Global,10/30頁面「EPS Next Year」)×19.5x」,19.5x為本站17~22x區間中點($605~$783);區間下緣17x約等於現價(17.3x),上緣22x約為財報前NTM倍數(22.5x)。不與其他方法平均,63位分析師共識均值$848.38/中位數$850、Wells Fargo $995僅作旁證。因為EPS來源分歧(S&amp;P $35.59、Investing.com 10/22 $33.78、Wells Fargo $32.62),敏感度測試:EPS取$33.78時19.5x為$659(+7.1%)、取$32.62時為$636(+3.4%),意味+13.0%的上檔高度依賴採用最高的共識EPS,且尚未計入紐墨西哥$25B判決(約每股$9.8、約佔股價1.6%)與Wells Fargo預期未來12個月需籌資$60~80B的稀釋。上檔+13.0%落在中性帶上緣(+10%~+15%),以質性理由不升為偏多:Q3自由現金流-$2.12B為上市以來首度為負、負債$83.7B已高於現金$82.4B、2027年資本支出無公司指引(第三方估$193~250B)、S&amp;P 10/30將展望調為負向。舊失效價$640已被10/22跳空跌破(收盤$648.85)並於10/30收$614.99確認跌破,本版不沿用,改以$550(約FY2027E EPS $35.59的15.5x、約Q2財報後7/30盤後低點$540區)為論點失效價。</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">$650</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 0.6</span></div>
+<div class="verdict" data-code="META">現價 <b>$730.22</b> → 目標價 <b>$782</b><span class="up"> (+7.1%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>2027E EPS $35.56 × 20~24x = $711~853,取 22x = <b>$782</b>。Muse 使用量證明需求存在,倍數從 19.5x 回到 22x,與目前預估本益比一致,不再加溢價。</div>
 </div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/10/30</th><th>本次<br>2026/12/23</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">$614.99</td><td class="n">$730.22</td><td class="green">+18.7%</td></tr><tr><td>目標價</td><td class="n">$695</td><td class="n">$782</td><td class="green">+12.5%</td></tr><tr><td>分析當時的上檔</td><td class="n">+13.0%</td><td class="n">+7.1%</td><td>—</td></tr><tr><td>失效價</td><td class="n">$550</td><td class="n">$650</td><td>舊失效價期間未跌破;期間最低收盤 $560.84(11/20)</td></tr><tr><td>評等</td><td class="amber">中性</td><td class="amber">中性</td><td>不變</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>股價從 615 漲到 730 美元,已超過上次目標 $695。EPS 共識幾乎沒變,只上調倍數,目標價為 $782。上檔剩 +7.1%,維持中性。</div>
+<div class="flow warn"><b>已持有者留意:</b>上次目標價已達成,依原計畫應已減碼一部分。剩餘部位以 $650 保護獲利。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價</div><div class="value">$614.99</div><div class="note">2026/10/30收盤(當日-1.53%);10月全月約-15.2%,為四年來最差單月;較9/24高點$779.82回落-21.1%,較10/21財報前收盤$697.52-11.8%(stockanalysis、CNBC)</div></div>
-  <div class="card"><div class="label">市值</div><div class="value">約$1.57兆</div><div class="note">2026/10/30(stockanalysis)</div></div>
-  <div class="card"><div class="label">TTM EPS</div><div class="value amber">$29.33</div><div class="note">TTM P/E約20.97x(stockanalysis);GAAP獲利受$9.89B Q3法律費用壓低</div></div>
-  <div class="card"><div class="label">Forward P/E</div><div class="value green">18.67x</div><div class="note">NTM(stockanalysis);FY2026E EPS $29.89→20.6x,FY2027E $35.59→17.3x</div></div>
-  <div class="card"><div class="label">52週區間</div><div class="value">$520.26~$779.82</div><div class="note">現價距52週低點僅+18.2%、距高點-21.1%</div></div>
-  <div class="card"><div class="label">下次財報</div><div class="value amber">約2027/1月底(預估)</div><div class="note">Q4 2026;Meta表示屆時提供更具體的2027資本支出看法;2-for-1分割(Class C無投票權股票股利)預計2027年1月底,日期為報導值,公司正式公告本次查無</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">$730.22</div><div class="note">前一日 $732.04(-0.2%);今年以來 +10.6%;距今年高點 -6%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">520.26~779.82</div><div class="note">低點 03/27、高點 09/24</div></div>
+<div class="card"><div class="label">Q3 營收</div><div class="value ">646 億美元</div><div class="note">營業利益率 35.4%</div></div>
+<div class="card"><div class="label">近四季自由現金流</div><div class="value ">286.5 億美元</div><div class="note">淨負債 324 億美元</div></div>
+<div class="card"><div class="label">分析師目標價</div><div class="value ">$685~$1,050</div><div class="note">平均 $840.88、中位數 $850</div></div>
+<div class="card"><div class="label">預估本益比</div><div class="value ">22.5x</div><div class="note">2026E EPS 29.36 美元</div></div>
 </div>
-
-<h2>⓪ 事件影響分析:10/21 Q3財報與其後的賣壓</h2>
-<div class="event">
-  <h3>事件摘要</h3>
-  <div class="flow">2026/10/21(美股盤後)|<b>Q3 2026財報</b>:營收$64.60B(YoY+26%,共識約$63.3~63.4B),廣告營收$63.06B(+26%);Q4財測營收$73~76B(共識約$73.6B);GAAP EPS $3.83(含$9.89B與各州檢察長和解的法律費用,剔除後約$7.40),共識來源不一(各報導$3.56~$6.67),本版不採單一數字;營業利益$22.9B(營業利益率約35%);單季資本支出$34.91B(YoY+80%)高於營運現金流$32.79B,<b>自由現金流-$2.12B</b>,為上市以來首度單季為負;2026年資本支出指引收斂為$135~145B(下緣自$130B上調);公司<b>不提供2027資本支出展望</b>(財務長:基礎建設規劃高度動態)。<br>2026/10/21~22|紐墨西哥法官裁定Meta須賠$25B(陪審團認定逾4,300萬次違規,法官將理論上限逾$2,190億下修),附15%年利率,Meta將上訴;是否已列入準備金查無。<br>2026/10/22|股價-7.0%收$648.85(前收$697.52),Nasdaq當日-2.6%,Meta另宣布創設無投票權Class C股票(預計以股票股利方式2-for-1分割),被市場解讀為保留股權籌資空間;財務長稱「目前沒有具體籌資計畫可宣布」。<br>2026/10/26~28|多家券商更新:Piper Sandler $785→$875、Canaccord $950、TD Cowen $850、RBC $800、Scotiabank(持有)$650;Wells Fargo維持加碼但目標價$1,000→$995,預估2027資本支出約$250B、未來12個月需籌資$60~80B。<br>2026/10/30|S&amp;P將Meta展望自穩定調為負向(AA-評等不變),理由為資本支出與負自由現金流不確定、AI變現能力不如同業;Meta反駁。股價當日-1.53%收$614.99。</div>
-</div>
-<div class="event">
-  <h3>影響傳導路徑</h3>
-  <div class="flow">營收與Q4財測優於預期(基本面本身未壞)→ 但自由現金流轉負、負債超過現金、2027資本支出無上限指引 → <b>市場把Meta從「AI變現領先者」重新定價為「資本密集的AI建設者」</b>,倍數壓縮(財報前NTM 22.5x → 現18.7x)→ 10/22單日-7%,其後Alphabet(10/28)、Amazon(10/29)同樣因自由現金流與資本支出疑慮下殺,產業性賣壓再推股價(10/29~30無Meta自身新財務數據,10/30僅-1.53%,屬跟隨板塊)→ 信用面(S&amp;P展望轉負)與稀釋面(Class C、Wells Fargo預估籌資$60~80B)形成新的壓抑。量化:兩日Alphabet-13.6%、Amazon-5.6%對比Meta自身財報後累計約-11.8%(至10/30);EPS共識FY2026E由約$33.00(90天前)降至$29.9~30.6,主因法律費用而非營運。</div>
-</div>
-<table>
-  <tr><th>指標</th><th>10/7(舊版)</th><th>10/30(本版)</th><th>變化</th></tr>
-  <tr><td>股價</td><td>$721.31</td><td>$614.99</td><td class="red">-14.7%</td></tr>
-  <tr><td>共識目標價均值(stockanalysis)</td><td>$799.34(63位)</td><td>$848.38(62位,中位數$850)</td><td class="green">+6.1%</td></tr>
-  <tr><td>FY2026E / FY2027E 共識EPS</td><td>$30.60 / $34.55</td><td>$29.89 / $35.59</td><td class="amber">-2.3% / +3.0%</td></tr>
-  <tr><td>Forward P/E(NTM)</td><td>22.43x</td><td>18.67x</td><td class="amber">壓縮約17%</td></tr>
-  <tr><td>2026年資本支出指引</td><td>$130~145B</td><td>$135~145B</td><td class="amber">下緣上調</td></tr>
-  <tr><td>Wells Fargo目標價</td><td>$1,000</td><td>$995</td><td class="amber">-0.5%</td></tr>
-</table>
-
-<h2>① 催化劑分析 — 為什麼漲/跌?</h2>
-<ul class="timeline">
-  <li><span class="date">2026/07/29</span><b class="amber">Q2財報獲利遜於預期</b>:營收$60.80B(+28%),GAAP EPS $6.18低於共識約$7.2,含$2.40B法律費用與$1.18B資遣費;自由現金流$0.78B;股價盤後約-8%至$540區。</li>
-  <li><span class="date">2026/08/26</span><b class="amber">兒少社群媒體成癮訴訟和解</b>:最高$18B(分10年),Q3認列約$9.89B法律費用(即本季GAAP EPS缺口)。</li>
-  <li><span class="date">2026/09/21~24</span><b class="green">Muse與Connect行情</b>:Wells Fargo上修目標價,股價9/24高點$779.82。</li>
-  <li><span class="date">2026/10/21~22</span><b class="red">Q3財報與紐墨西哥$25B判決</b>:營收、廣告、Q4財測皆優於預期;但自由現金流-$2.12B、2027資本支出不給指引,股價-7.0%收$648.85。</li>
-  <li><span class="date">2026/10/28~29</span><b class="red">同業賣壓</b>:Alphabet(自由現金流-$9.1B、買回停止)與Amazon(TTM自由現金流-$42.4B)同樣因現金流疑慮下跌,拖累整個超大型雲端股。</li>
-  <li><span class="date">2026/10/30</span><b class="red">S&amp;P展望轉負</b>:AA-評等維持,10月全月-15.2%,為四年來最差單月。</li>
-  <li><span class="date">警訊</span>市場容易忽略的資訊:①S&amp;P 10/30報導稱Meta計畫籌資$95B(公開發行$35B+ATM $60B),但同期其他報導引述財務長「無具體籌資計畫」,$95B另見於部落格型來源,<b>本版視為未證實</b>,僅採Wells Fargo的$60~80B預估;若以現價發行$60~95B約需增發9,800萬~1.54億股(約3.8~6.0%),等於EPS稀釋風險。②營運面其實健康:營收+26%、營業利益率約35%、廣告曝光強勁、Muse下載者每日使用率約25%、Reality Labs 2027年虧損指引約$15B(次要來源)。③紐墨西哥$25B約每股$9.8,附15%年利率,上訴期間利息持續累計;違規次數認定被法界視為最脆弱的上訴點。④Meta單季資本支出已超過營運現金流,若2027年資本支出落在$193~250B(第三方估計,公司未指引),2027年自由現金流恐持續為負。</li>
-</ul>
-
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/09/08</span>推出消費者 AI 代理 Muse,股價 9/24 創一年收盤新高 777.59 美元。 <span class="src">[<a href="https://news.cnyes.com/news/id/6683567" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/20</span>AI 估值殺盤:費城半導體單日跌逾 10%,道瓊與標普進入修正區。 <span class="src">[<a href="https://news.cnyes.com/news/id/6669311" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/04</span>接近敲定兩筆算力租約,總值各達數百億美元。 <span class="src">[<a href="https://news.cnyes.com/news/id/6678875" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/07</span>摩根士丹利維持加碼、目標價 720 美元,估 Muse 日均下載約 51 萬次。 <span class="src">[<a href="https://news.cnyes.com/news/id/6683567" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/21</span>KeyBanc:2027 年費用可能達 2,290 億美元,高於市場 2,100 億;EPS 下修 4%,目標價 905 → 880 美元。 <span class="src">[<a href="https://news.cnyes.com/news/id/6701849" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>上漲的真正原因是<b>Muse 使用量證明消費者 AI 代理有市場</b>;但很少人討論的是用得越多成本越高,KeyBanc 估單一團隊的服務成本已升到約 7 倍。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">營收與廣告成長沒有出問題,Q4財測$73~76B高於共識;Deutsche Bank稱之為「正向論點延伸」,把算力視為產生營收的資產。<div class="src">— Investing.com,2026/10/22</div></div>
-    <div class="quote">財報後多數券商仍調高目標價(Piper $875、TD Cowen $850、Canaccord $950),stockanalysis共識均值$848.38、隱含+38%。<div class="src">— stockanalysis(S&amp;P Global)、24/7 Wall St.,2026/10/27~30</div></div>
-  </div>
-  <div>
-    <h2>空方觀點</h2>
-    <div class="quote">Meta「在AI上賺錢的能力不如同業」,資本支出與負自由現金流的不確定性使S&amp;P將展望調為負向。<div class="src">— CNBC,2026/10/30</div></div>
-    <div class="quote">Wells Fargo估2027資本支出約$250B、未來12個月需籌資$60~80B;Meta不給2027展望被視為「股價恐持續死水」的原因。<div class="src">— Yahoo Finance,2026/10/23</div></div>
-  </div>
+<div><h3>多方論點</h3><div class="quote">可觸及 Muse 的網路用戶已逾 7 億人,留存率與 Facebook 相當。<div class="src">— <a href="https://news.cnyes.com/news/id/6683567" rel="noopener">摩根士丹利,2026/12/07</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">2027 年費用恐比市場預期高 190 億美元。<div class="src">— <a href="https://news.cnyes.com/news/id/6701849" rel="noopener">KeyBanc,2026/12/21</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">$782</td><td>2027E EPS × 22x</td></tr><tr><td>S&amp;P 共識(12 月)</td><td class="n">$840.88</td><td>區間 $685~$1,050</td></tr><tr><td>KeyBanc(12/21)</td><td class="n">$880</td><td>2027E EPS 下修 4%</td></tr><tr><td>摩根士丹利(12/7)</td><td class="n">$720</td><td>維持加碼</td></tr></table></div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>預估本益比</th><th>股價營收比</th><th>毛利率</th><th>營益率</th><th>次年 EPS 成長</th><th>次年營收成長</th><th>定位差異</th></tr><tr class="hl"><td>META</td><td class="n">22.47x</td><td class="n">7.73x</td><td class="n">81.03%</td><td class="n">37.78%</td><td class="n">+21%</td><td class="n">+22%</td><td class="n">廣告為主,Muse 代理先行</td></tr><tr><td>GOOG</td><td class="n">20.71x</td><td class="n">7.51x</td><td class="n">60.86%</td><td class="n">33.32%</td><td class="n">+20%</td><td class="n">+28%</td><td class="n">搜尋加代理,有既有服務優勢</td></tr><tr><td>MSFT</td><td class="n">22.15x</td><td class="n">9.86x</td><td class="n">67.66%</td><td class="n">47.10%</td><td class="n">+21%</td><td class="n">+21%</td><td class="n">企業端 AI</td></tr><tr><td>AMZN</td><td class="n">27.60x</td><td class="n">3.71x</td><td class="n">51.37%</td><td class="n">13.09%</td><td class="n">+14%</td><td class="n">+16%</td><td class="n">雲端與零售</td></tr></table></div>
+<div class="note">取自 stockanalysis.com(S&amp;P Global 共識,12/21~12/23 擷取);毛利率與營益率為近四季。各公司會計年度不同,成長率是各自的下一個年度。</div>
+<div class="flow"><b>估值判斷:合理</b>。預估本益比 22.5x 高於 Alphabet 20.7x,營益率也較高(37.8% 對 33.3%)。目前沒有明顯錯價。<br><b>現價隱含什麼:</b>若用 22x 回推,$730.22 等於市場只相信 $33.19 的 2027E EPS,比本頁採用的 $35.56 低 7%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 $730.22 vs 中值</th></tr><tr class="hl"><td>★ 2027E EPS × 倍數(採用)</td><td>S&amp;P Global 共識(stockanalysis,12 月);KeyBanc 比共識低約 10%</td><td class="n">$711~853(中值 782)</td><td class="green">低於中值 6.6%</td></tr><tr><td>KeyBanc 式下修</td><td>共識打 9 折 32.0 美元 × 20~24x</td><td class="n">$640~768(中值 704)</td><td class="muted">高於中值 3.7%;僅對照</td></tr><tr><td>分析師平均目標價</td><td>$685~$1,050,平均 $840.88</td><td class="n">$685~1050(中值 840.9)</td><td class="muted">低於中值 13.2%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>EPS 假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">2026</td><td>$29.36(共識)</td><td class="n">23~26x</td><td class="n">$675~763(中值 719)</td><td class="red">約 -1.5%</td></tr><tr><td class="n">2027(+1年)</td><td>$35.56(共識)</td><td class="n">20~24x</td><td class="n">$711~853(中值 782)</td><td class="green">約 +7.1%</td></tr><tr><td class="n">2028(+2年)</td><td>$41(本站假設年增 15%)</td><td class="n">18~21x</td><td class="n">$738~861(中值 799.5)</td><td class="green">約 +9.5%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 550~1150 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:10.4%"><div class="lbl">Bear(3~6月)</div><div class="price red">$544~640</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:39.6%"><div class="lbl">Base(6~12月)</div><div class="price amber">$711~853</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:67.9%"><div class="lbl">Bull(12~18月)</div><div class="price green">$912~1022</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark" style="left:87.1%"><div class="lbl">Stretched(24月)</div><div class="price purple">$1050~1134</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:31.6%"><div class="arrow">▲</div><div class="price">$730.22</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構/調查</th><th>目標價</th><th>依據</th></tr>
-  <tr class="hl"><td>62位分析師共識(stockanalysis/S&amp;P Global,2026/10/30)</td><td class="green">均值$848.38、中位數$850(區間$629.06~$1,050)</td><td>Strong Buy,隱含上檔+38.0%(均值);低標$629.06僅高於現價2.3%</td></tr>
-  <tr><td>Wells Fargo</td><td>$995(自$1,000下修)</td><td>Overweight;2027 EPS上修4.6%至$32.62、2027營收$315B;估2027資本支出約$250B、12個月籌資$60~80B</td></tr>
-  <tr><td>Piper Sandler / Canaccord / TD Cowen / RBC</td><td>$875(自$785)/ $950 / $850 / $800</td><td>均維持買進(各家評等僅部分來源可查)</td></tr>
-  <tr><td>Scotiabank</td><td>$650</td><td>持有(Hold),2026/10/27維持</td></tr>
-  <tr><td colspan="3" style="color:var(--muted)">FY2026E共識EPS $29.89(區間$28.81~$32.34,非GAAP);FY2027E「EPS Next Year」$35.59(stockanalysis摘要頁,明細區間為付費內容);Investing.com 10/22引用FY2027共識$33.78、FY2026 $30.36;FY2028E共識查無。EPS來源間差距達約$3(約9%),為本次目標價的主要不確定性。</td></tr>
-</table>
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">營收成長(Q3 YoY)</div><div class="value green">+26.1%</div><div class="note">Q3營收$64.60B;FY2026E共識營收$256.9B,FY2027E $312.4B</div></div>
-  <div class="card"><div class="label">GAAP EPS</div><div class="value red">$3.83</div><div class="note">含$9.89B法律費用,剔除後約$7.40(24/7 Wall St.);共識口徑不一</div></div>
-  <div class="card"><div class="label">營業利益率(Q3)</div><div class="value green">約35%</div><div class="note">營業利益$22.88B/營收$64.60B(本站計算);Q2約34.8%</div></div>
-  <div class="card"><div class="label">現金與負債</div><div class="value amber">$82.4B vs $83.7B</div><div class="note">現金低於負債約$1.3B(24/7 Wall St.,Q3財報);Q2為淨負債約$22B</div></div>
-  <div class="card"><div class="label">自由現金流(Q3)</div><div class="value red">-$2.12B</div><div class="note">資本支出$34.91B > 營運現金流$32.79B;上市以來首度單季為負</div></div>
-  <div class="card"><div class="label">2026年資本支出指引</div><div class="value red">$135~145B</div><div class="note">下緣自$130B上調;2027年公司無指引,第三方估$193~250B</div></div>
-</div>
-
-<h2>同業與相關公司比較</h2>
-<div class="note" style="font-size:12px;color:var(--muted);margin:0 2px 8px">同業倍數取自本站10/30~31已重新分析的Alphabet、Amazon、Nvidia頁(FY2027E EPS口徑);Meta為10/30收盤。</div>
-<table>
-  <tr><th>代號</th><th>公司</th><th>FY2027E P/E</th><th>近期財報後走勢</th><th>與Meta的差異</th></tr>
-  <tr class="hl"><td>META</td><td>Meta Platforms</td><td>17.3x(EPS $35.59)</td><td>10/22 -7.0%,10月-15.2%</td><td>純廣告+自建AI,雲端外銷收入為零,自由現金流剛轉負</td></tr>
-  <tr><td>GOOG</td><td>Alphabet</td><td>約18.4x</td><td>10/29單日-12.3%,兩日-13.6%</td><td>有雲端(+103%、在手訂單$561B)可外部變現資本支出;自由現金流-$9.1B</td></tr>
-  <tr><td>AMZN</td><td>Amazon</td><td>約22.8x</td><td>財報後兩日-5.6%</td><td>AWS +39%、在手訂單$578B;TTM自由現金流-$42.4B</td></tr>
-  <tr><td>NVDA</td><td>Nvidia</td><td>約22.0x</td><td>10/7至10/30約-13.8%</td><td>資本支出的受益方,非付費方;風險在客戶自由現金流</td></tr>
-</table>
-
-<h2>估值方法交叉檢核</h2>
-<table>
-  <tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價$614.99 vs 中值</th></tr>
-  <tr><td>FY2026E P/E×共識EPS</td><td>共識EPS $29.89(已含Q3約$9.89B法律費用),套用17~22x</td><td>$508.1~$657.6(中值$582.9)</td><td class="red">貴 +5.5%</td></tr>
-  <tr class="hl"><td>FY2027E P/E×共識EPS(目標價錨點)</td><td>共識EPS $35.59(stockanalysis),套用17~22x(現況17.3x;財報前約19.6x;Alphabet本站採20~24x)</td><td>$605.0~$783.0(中值$694.0)</td><td class="green">便宜 -11.4%</td></tr>
-  <tr><td colspan="4" style="color:var(--muted)">敏感度(不納入目標價):FY2027 EPS取Investing.com $33.78時17~22x為$574~$743(中值$658.5);取Wells Fargo $32.62時為$555~$718(中值$636)。分析師共識均值$848.38/中位數$850僅作旁證,不與其他方法平均;舊版簡化DCF與EV/Sales已移除。</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">兩個時間視角結論不同:以FY2026財年獲利力衡量,現價仍偏貴(+5.5%);以FY2027衡量便宜(-11.4%)。本站只以FY2027E P/E作單一錨點。倍數區間由舊版20~28x下調為17~22x:舊區間下緣20x已高於Meta財報前實際交易水準(約19.6x),而Alphabet在同樣的自由現金流疑慮下被市場壓到約18.4x,Meta現17.3x屬同一組折價,因此目標價取新區間中點19.5x(約等於財報前水準),不再假設重回22x以上。</div>
-
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:偏低但有理由折價(FY2027E P/E 17.3x,FY2026E P/E 20.6x)。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">Meta相對Alphabet(18.4x)與Amazon(22.8x)的折價主因是缺少外部雲端收入來支撐資本支出,且自由現金流剛轉負、信用展望轉負、潛在股權籌資與$25B判決。這些因素在EPS共識中尚未完整反映(FY2027 EPS來源差距約9%),因此「便宜」包含不確定性;若要重回22x以上,需要公司給出2027資本支出上限或自由現金流轉正路徑。</div>
-</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">信用面</div><div class="value red">S&amp;P展望:負向(AA-)</div><div class="note">2026/10/30調整,理由為資本支出與負自由現金流、AI變現不如同業;Meta反駁</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value green">Strong Buy,均值$848.38</div><div class="note">62位;中位數$850,區間$629.06~$1,050;Scotiabank持有$650</div></div>
-  <div class="card"><div class="label">獲利預估路徑</div><div class="value">$29.33(TTM)→$29.89(FY26E)→$35.59(FY27E)</div><div class="note">FY27 EPS來源差距:S&amp;P $35.59、Investing.com $33.78、Wells Fargo $32.62</div></div>
-</div>
-
-<h2>三年估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>共識EPS</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(中值)</th></tr>
-  <tr><td>2026(現行年度)</td><td>$29.89(區間$28.81~$32.34)</td><td>17~22x</td><td>$508.1~$657.6(中值$582.9)</td><td class="red">約 -5.2%</td></tr>
-  <tr><td>2027(+1年)</td><td>$35.59(來源差距$32.62~$35.59)</td><td>17~22x</td><td>$605.0~$783.0(中值$694.0)</td><td class="green">約 +12.8%</td></tr>
-  <tr><td>2028(+2年)</td><td style="color:var(--muted)">共識查無(訂閱內容)</td><td>查無</td><td>查無</td><td>查無</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">累積報酬 =(價位區間中值/現價$614.99)-1。2028年無可驗證的公開共識,不做推演。</div>
-
-<h2>四種股價情境</h2>
-<!-- 刻度 450~1100;left% = (價格-450)/650×92+4 -->
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:17.4%"><div class="lbl">Bear(3~6月)</div><div class="price red">$520~$570</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:38.7%"><div class="lbl">Base(6~12月)</div><div class="price amber">$645~$745</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:58.8%"><div class="lbl">Bull(12~18月)</div><div class="price green">$785~$890</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:81.8%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">$950~$1,050</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:27.4%"><div class="arrow">▲</div><div class="price">$614.99</div><div class="lbl">現價</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬(中值)</th></tr>
-  <tr><td class="red">Bear</td><td>$520~$570</td><td>2027資本支出落在$250B級、需籌資並稀釋、FY2027 EPS下修至Wells Fargo的$32.62,乘數壓至16~17.5x($522~$571);下緣約52週低點$520.26</td><td class="red">約 -11.4%</td></tr>
-  <tr><td class="amber">Base</td><td>$645~$745</td><td>EPS在$33.78~$35.59間,乘數19~21x(財報前水準)($642~$747);公司於Q4財報給出可接受的2027資本支出框架</td><td>約 +13.0%</td></tr>
-  <tr><td class="green">Bull</td><td>$785~$890</td><td>自由現金流轉正路徑清晰、Muse與廣告帶動EPS上修,FY2027E EPS $35.59套用22~25x($783~$890),回到9月前的乘數</td><td class="green">約 +36.2%</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>$950~$1,050</td><td>對應Wells Fargo目標$995與分析師最高目標$1,050;屬24個月最理想情境,2028 EPS查無,不另做P/E推導</td><td class="green">約 +62.6%</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|逆勢分批,適合中長期</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>倉位</th></tr>
-      <tr><td>第一批</td><td class="green">$595~$610</td><td>30%</td></tr>
-      <tr><td>第二批</td><td class="green">$572~$590</td><td>30%</td></tr>
-      <tr><td>第三批</td><td class="green">$550~$568</td><td>40%</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">硬停損:收盤跌破 <b class="red">$550</b>(約FY2027E EPS $35.59的15.5x、接近7/30 Q2財報後盤後低點$540區與52週低點$520)= 資本支出報酬疑慮與籌資稀釋同時成真,乘數退回財報前提之外,無條件出場。舊停損$640已於10/22跳空與10/30收盤確認跌破,屬財報與板塊性賣壓所致,本版明確改為$550,不靜默沿用。</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢突破,適合波段</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:收盤站回10/22收盤$648.85並放量,且公司無宣布大額股權籌資<br>
-    進場區:<b class="green">$652~$668</b><br>
-    移動停利:跌破20日均線或高點回檔10%<br>
-    假突破失效:觸發後5個交易日內跌回$635以下即出場</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">$544~640</td><td>EPS $32 × 17~20x;費用指引大增,EPS 下修一成</td><td class="red">約 -18.9%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">$711~853</td><td>EPS $35.56 × 20~24x;費用落在 2,100 億美元附近</td><td class="green">約 +7.1%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">$912~1022</td><td>EPS $36.5 × 25~28x;Muse 開始收費或帶動廣告單價</td><td class="green">約 +32.4%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">$1050~1134</td><td>EPS $42 × 25~27x;算力轉售成為新收入</td><td class="green">約 +49.5%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div class="tw fit"><table><tr><th>批次</th><th>價位</th><th>倉位</th></tr><tr><td>第一批</td><td class="green n">695~716</td><td>35%(約 19.5~20.1x)</td></tr><tr><td>第二批</td><td class="green n">674~694</td><td>35%(約 19.0~19.5x)</td></tr><tr><td>第三批</td><td class="green n">653~673</td><td>30%(約 18.4~18.9x)</td></tr></table></div>
+<div class="note">硬停損:收盤跌破 <b class="red">650</b>,距現價 -11.0%。約 18.3x,在 12 月初 651 美元附近的起漲區;跌破代表 Muse 題材被費用疑慮取代。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">$780</b>,且突破 9 月收盤高點 777.59 美元<br>
+進場區:$780~803<br>
+假突破:觸發後兩日內收回 $757 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">第一次減碼(兩軌共用)</div><div class="value amber">$740~$760</div><div class="note">賣出25~40%;Base區上緣,約為FY2027E EPS $35.59的21x</div></div>
-  <div class="card"><div class="label">第二次減碼(兩軌共用)</div><div class="value amber">$850~$890</div><div class="note">Bull區;續抱條件是自由現金流轉正且公司給出2027資本支出上限</div></div>
+<div class="card"><div class="label">第一次減碼</div><div class="value amber">$782~853</div><div class="note">賣出 25~35%;到達目標價與 Base 區上緣</div></div>
+<div class="card"><div class="label">第二次減碼</div><div class="value amber">$912~1022</div><div class="note">再賣 25~35%;續抱條件是 Bull 情境的假設已兌現</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">⓪ <b>事件影響</b>:10/21 Q3營收$64.60B(+26%)與Q4財測$73~76B優於預期,但自由現金流-$2.12B為上市以來首度為負、2027資本支出無指引,股價10/22 -7.0%,再遇紐墨西哥$25B判決、同業(Alphabet、Amazon)現金流疑慮與S&amp;P展望轉負,10月累計-15.2%收$614.99(10/29~30 Meta自身無新財務數據,跟隨板塊)。</div>
-<div class="concl">① <b>催化劑</b>:下跌真因是「資本支出對現金流的吞噬」而非廣告轉弱;較少人討論的是Q3 GAAP EPS缺口主要來自一次性$9.89B法律費用、營業利益率仍約35%,以及潛在$60~80B籌資(Wells Fargo預估)與$25B判決(每股約$9.8)尚未完整反映在共識EPS。</div>
-<div class="concl">② <b>估值</b>:偏低但有折價理由——FY2027E P/E 17.3x(財報前約19.6x),低於Alphabet 18.4x與Amazon 22.8x;但FY2027 EPS來源分歧($32.62~$35.59),取$33.78時目標價僅$659(+7.1%)。</div>
-<div class="concl">③ <b>結論</b>:中性——目標價$695(FY2027E EPS $35.59×19.5x)對現價$614.99上檔+13.0%,落在中性帶上緣,但自由現金流轉負、潛在籌資稀釋與S&amp;P展望轉負使報酬風險比僅約1.2:1(停損$550,-10.6%);可左側於$595~$610起分批、收盤跌破$550出場,下一驗證點為約2027年1月底Q4財報(公司將給2027資本支出更具體看法)與籌資動向。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/01/28(約)</span>META Q4 2026 財報(日期依往例推估):2027 年費用與資本支出指引、Muse 變現計畫</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:上漲的真正原因是<b>Muse 使用量證明消費者 AI 代理有市場</b>;但很少人討論的是用得越多成本越高,KeyBanc 估單一團隊的服務成本已升到約 7 倍。</div>
+<div class="concl">② <b>估值</b>:如果你相信 Muse 能變現,現價 20.5x 屬於<b>合理</b>;若費用真的多出 190 億美元,就偏貴。</div>
+<div class="concl">③ <b>結論</b>:中性——目標價 $782(+7.1%),失效價 $650(-11.0%),報酬風險比只有 0.6。等 1 月底費用指引。</div>
 <footer>
-資料時間:股價/市值/Forward P/E/52週區間/共識目標價與EPS(<a href="https://stockanalysis.com/stocks/meta/" target="_blank" rel="noopener">stockanalysis.com</a>、<a href="https://stockanalysis.com/stocks/meta/forecast/" target="_blank" rel="noopener">forecast</a>、<a href="https://stockanalysis.com/stocks/meta/financials/?p=quarterly" target="_blank" rel="noopener">季度財報</a>,S&amp;P Global資料,2026/10/30收盤);Q3財報摘要與Q4財測(<a href="https://www.investing.com/news/stock-market-news/meta-stock-drops-premarket-after-earnings-buy-the-dip-or-stay-put-93CH-4965991" target="_blank" rel="noopener">Investing.com</a>、<a href="https://www.kucoin.com/news/flash/meta-q3-2026-revenue-surges-26-to-64-6b-stock-rises-4" target="_blank" rel="noopener">KuCoin/Coinpedia,二手</a>、<a href="https://www.newsquawk.com/headlines/meta-platforms-inc-meta-q3-2026-usd-eps-383-exp-667-revenue-646bln-exp-6331bln" target="_blank" rel="noopener">Newsquawk</a>);財報後賣壓、10/22收盤與Class C(<a href="https://247wallst.com/investing/2026/10/27/metas-capital-raise-is-spooking-investors-what-the-price-targets-say-now/" target="_blank" rel="noopener">24/7 Wall St.</a>、<a href="https://www.heygotrade.com/en/news/meta-meta-stock-news-october-23-2026/" target="_blank" rel="noopener">HeyGoTrade</a>、<a href="https://www.cnbc.com/2026/10/22/meta-stock-q3-earnings-free-cash-flow.html" target="_blank" rel="noopener">CNBC</a>);S&amp;P展望(<a href="https://www.cnbc.com/2026/10/30/meta-outlook-to-revised-to-negative-by-sp-after-cash-flow-negative.html" target="_blank" rel="noopener">CNBC</a>,2026/10/30);Wells Fargo目標價與2027資本支出估計(<a href="https://finance.yahoo.com/video/wells-fargo-cuts-meta-price-002001458.html" target="_blank" rel="noopener">Yahoo Finance</a>);無2027指引(<a href="https://finance.yahoo.com/markets/article/one-line-from-metas-earnings-call-that-ensured-the-stock-will-likely-stay-dead-money-134542007.html" target="_blank" rel="noopener">Yahoo Finance</a>,該文部分內容混有前季資料,僅採財務長引述);紐墨西哥$25B判決(<a href="https://san.com/cc/meta-to-pay-25b-to-new-mexico-for-deceiving-customers-in-latest-legal-loss/" target="_blank" rel="noopener">SAN</a>、<a href="https://ppc.land/meta-faces-15-yearly-interest-on-25bn-new-mexico-penalty/" target="_blank" rel="noopener">PPC Land</a>);同業(本站Alphabet、Amazon、Nvidia頁)。資料衝突說明:財報日為2026/10/21(盤後),非10/29;GAAP EPS共識各來源差異大,不採單一數字;S&amp;P報導中的$95B籌資金額與財務長「無具體籌資計畫」說法衝突,視為未證實;單季營業利益率、FY2027E P/E等為本站計算。「查無」代表公開來源未取得精確數字,不做推測。四情境價位與交易計畫為分析框架推導,非精確預測。<br>
-<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
+股價基準:2026/12/23 收盤(美東);製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>Muse 付費或廣告收入數字。
+<br>主要來源:<ul><li><a href="https://stockanalysis.com/stocks/meta/forecast/" rel="noopener">stockanalysis.com META 預估與財務數據</a></li><li><a href="https://finance.yahoo.com/quote/META/history" rel="noopener">Yahoo Finance 日線收盤價</a></li><li><a href="https://news.cnyes.com/news/id/6683567" rel="noopener">鉅亨網/巴隆 大摩看 Muse</a></li><li><a href="https://news.cnyes.com/news/id/6701849" rel="noopener">鉅亨網/巴隆 KeyBanc 費用預估</a></li><li><a href="https://news.cnyes.com/news/id/6678875" rel="noopener">鉅亨網 算力租約</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>

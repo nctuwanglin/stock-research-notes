@@ -4,304 +4,180 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>蘋果 Apple (AAPL) 股票分析儀表板</title>
+<title>蘋果 (AAPL) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  h3{font-size:14px;margin:14px 0 8px;color:var(--text);}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  .badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .flow{font-size:13.5px;line-height:1.9;background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
-  .flow b{color:var(--amber);}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .backhome{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:8px;}
-  .backhome:hover{color:var(--blue);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin:0 0 20px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdict{font-size:15px;margin-bottom:8px;}
-  .verdict b{font-size:18px;font-weight:800;}
-  .verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-/* ==== shared-overrides v3 ==== */
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
 <body>
-
-
+<!-- 本頁由 scripts/build_note.py 依 data/notes/AAPL.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>蘋果 Apple (AAPL) <span class="badge purple">事件:11/2 FY26 Q4財報優於預期,但12月季度毛利率指引45~46%低於共識,盤後-2.8%</span> <span class="badge rate amber">評等:中性</span> <span class="badge red">估值:偏貴,遠期本益比35.4倍(FY27共識EPS $9.56),目標價略低於現價</span> <span class="badge amber">結論:中性,記憶體成本壓毛利,等共識EPS下修落地再分批</span></h1>
-<div class="sub">美股(NASDAQ)・消費電子與服務生態系(iPhone/Mac/穿戴裝置+App Store/雲端/廣告服務)|重分析版(財報後更新)|股價截至 2026/11/02 美股正常盤收盤(美東),盤後價僅作參考;製表 2026/11/03</div>
-
+<h1>蘋果 (AAPL) <span class="badge amber">評等:中性</span><span class="autodispo" data-code="AAPL"></span></h1>
+<div class="sub">消費電子、服務|股價為 2026/12/23 收盤(美東)|財報資料到 FY2026 Q4(9 月季)|製表 2026/12/24</div>
+<div class="keyline"><b>事件</b> 資金避險推升,市值穩居美股第一;預估本益比逼近 20 年高點</div>
+<div class="keyline"><b>估值</b> 合理偏高|預估本益比 36.4x,次年 EPS 只成長 12%</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">$300</span>(收盤跌破即出場)</span></div>
-  <div class="verdict" data-code="AAPL">現價 <b>$342.01</b> → 目標價 <b>$335</b><span class="down"> (-2.0%)</span></div>
-  <div class="vbasis">推導依據:目標價$335錨定單一高信度方法——43位分析師共識目標價區間(均值$332.39~中位數$337.50,區間中值約$335,stockanalysis.com/S&amp;P Global,截至2026/11/02),不與其他方法平均,也不採任何單一券商目標價(街上$245~$405;JPMorgan 11/2由$340升至$360、Goldman $390、Evercore $380、BofA $370、Morgan Stanley $355、UBS $296、Jefferies $270.62,僅作對照)。11/2正常盤收$338.32(-1.8%),財報後盤後約$328.85(-2.8%,Investing.com),本版以正常盤收盤為分析價。以FY27共識EPS $9.56計為35.4倍(盤後價約34.4倍),仍高於本站推演的28~34倍歷史區間。財報實績全面優於預期(營收$114.5B、EPS $2.10),但12月季度毛利率指引45~46%低於共識約46.3%,且<b>共識目標價與FY27 EPS尚未反映這次指引</b>,後續有下修風險。目標價較現價-1.0%,落在中性帶(-10%~+10%)內,評等維持中性。</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">$315</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 0.2</span></div>
+<div class="verdict" data-code="AAPL">現價 <b>$342.43</b> → 目標價 <b>$349</b><span class="up"> (+1.9%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>FY2028E EPS $10.57 × 31~35x = $328~370,取 33x = <b>$349</b>。上次用分析師目標價平均,這次改成可以拆解的 EPS × 倍數。33x 已是歷史偏高水準,只是反映目前資金把它當避風港。</div>
 </div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/11/02</th><th>本次<br>2026/12/23</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">$338.32</td><td class="n">$342.43</td><td class="green">+1.2%</td></tr><tr><td>目標價</td><td class="n">$335</td><td class="n">$349</td><td class="green">+4.2%</td></tr><tr><td>分析當時的上檔</td><td class="n">-1.0%</td><td class="n">+1.9%</td><td>—</td></tr><tr><td>失效價</td><td class="n">$300</td><td class="n">$315</td><td>舊失效價期間未跌破;期間最低收盤 $326.57(12/16)</td></tr><tr><td>評等</td><td class="amber">中性</td><td class="amber">中性</td><td>不變</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>目標價從 335 美元調到 $349,主因是評價基礎往前推到 FY2028E。股價離目標只差 +1.9%,不追高,維持中性。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價</div><div class="value">$338.32</div><div class="note">2026/11/02正常盤收盤(美東),較10/30收盤$344.63 -1.8%;財報後盤後約$328.85(-2.8%);來源stockanalysis.com歷史股價、Investing.com</div></div>
-  <div class="card"><div class="label">市值</div><div class="value">約$4.9兆</div><div class="note">CNBC 11/2報導約$4.91兆,與Nvidia並列全球市值最高</div></div>
-  <div class="card"><div class="label">近8個交易日</div><div class="value amber">$338.32~$348.91(收盤)</div><div class="note">10/22收$348.22、10/23 $347.73、10/26 $343.91、10/27 $347.10、10/28 $343.83、10/29 $348.91、10/30 $344.63、11/2 $338.32(盤中低$335.82)</div></div>
-  <div class="card"><div class="label">52週區間</div><div class="value">$243.42~$351.73</div><div class="note">高點為10/23盤中;低點$243.42沿用10/07版摘要,未重新核實;現價距高點約-3.8%</div></div>
-  <div class="card"><div class="label">Forward P/E</div><div class="value amber">35.4x(FY27)/37.7x(FY26實績)</div><div class="note">$338.32÷FY27共識EPS $9.56=35.4x;÷FY26實績EPS $8.98=37.7x(stockanalysis,11/2)</div></div>
-  <div class="card"><div class="label">共識目標價</div><div class="value">均值$332.39/中位數$337.50</div><div class="note">43位分析師,區間$245~$405;距現價-1.8%~-0.2%(本站錨點,詳見上方);尚未反映財報後調整</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">$342.43</div><div class="note">前一日 $341.54(+0.3%);今年以來 +26.0%;距今年高點 -5%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">243.42~360.83</div><div class="note">低點 01/20、高點 11/13</div></div>
+<div class="card"><div class="label">9 月季營收</div><div class="value ">1,144.8 億美元</div><div class="note">毛利率 47.89%</div></div>
+<div class="card"><div class="label">近四季自由現金流</div><div class="value green">1,360 億美元</div><div class="note">淨現金 425 億美元</div></div>
+<div class="card"><div class="label">分析師目標價</div><div class="value ">$250~$425</div><div class="note">平均 $350.33、中位數 $360</div></div>
+<div class="card"><div class="label">預估本益比</div><div class="value ">36.4x</div><div class="note">FY2027E EPS 9.41 美元</div></div>
 </div>
-
-<h2>⓪ 事件影響分析 — 財報打敗預期,股價卻跌:問題在下一季毛利率</h2>
-<h3>事件摘要:11/2美東盤後Apple公布FY26 Q4(截至9/26)財報,為Ternus接任CEO後首次;營收$114.5B(+12%,預期$113.39B)、EPS $2.10(+14%,預期$1.99)、毛利率47.9%(預期47.5%)皆優於預期,但12月季度毛利率指引45~46%(共識約46.3%、Goldman估46.8%)低於預期,主因記憶體成本「前所未見」地上漲,股價盤後-2.8%至約$328.85</h3>
-<div class="flow">一、實績(Apple官方新聞稿/CNBC對照LSEG共識):營收$114.48B vs 預期$113.39B,年增12%;稀釋EPS $2.10 vs 預期$1.99,年增14%,其中含約$0.05關稅退款;毛利率47.9%(含約1個百分點關稅退款,上季50.1%),產品毛利率37.2%、服務毛利率76%(季增40bp)。分項:iPhone $57.58B(+17%以上,預期$56.54B,9月季度紀錄)、Mac $10.79B(+近24%,預期$9.61B)、iPad $6.22B(-10%以上,預期$6.7B)、穿戴/家居/配件$8.3B(-近8%,預期$9.06B)、Services $31.6B(+10%,歷史新高,但為2022年以來最慢成長)、大中華區$17.53B(+21%,9月季度紀錄;全年+28%)。FY26全年營收$478.8B(+15%)、EPS $8.98(+20%),皆為歷史新高。季度營業現金流$28B,回饋股東$28B(回購$24B、股息$3.9B),季股息$0.27(11/12登記、11/16發放)。二、12月季度指引:營收年增7~10%(分析師平均約+6.1%,依去年同季$143.8B推算約$153.9~$158.2B,本站推算),<b>毛利率45~46%(低於共識約46.3%)</b>,Services +8~9%(續放緩),營業費用$20.4~$20.8B(+11~13%),其他收益約$3億,稅率約17%;Apple不提供12月季度以後的展望。三、記憶體:管理層稱記憶體漲價「unprecedented」,指引中值毛利率的季減大部分來自記憶體成本,且預期12月季度之後仍會續漲;6~9月製造採購承諾增加$33B。12月季度供應限制主要在Mac與iPad,由記憶體造成;9月季度則受先進製程限制,隨2nm轉換逐步緩解。四、iPhone Duo:10/23上市,不在本季營收內;管理層稱供給受限、難以預測何時供需平衡;法說會逐字稿中未見對內螢幕問題的說明(CNBC提及Apple先前稱受影響裝置為「少數」),<b>根因仍未證實</b>。五、Siri AI:9月美國英文版beta,10月擴至更多語言,每日請求逾25億次;推論成本會計入服務成本,Ternus以「換機/轉換理由」作為主要變現路徑。六、資本配置:Apple不再以「淨現金中性」為目標,仍維持「投資所需、超額返還」原則。七、分析師初步反應:JPMorgan 11/2目標價$340→$360(Buy);BofA形容展望「保守」;其餘券商財報後調整本次查無。</div>
-<h3>傳導路徑:記憶體價格↑(且延續到12月季度以後)→ 產品毛利率↓(12月季度指引45~46%,上季47.9%含約1點關稅退款)→ 營收雖受iPhone 18/Duo/Mac帶動上修,但EPS上修幅度被毛利率吃掉 → FY27共識EPS($9.56,三個月前約$9.68)可能再小幅下修;倍數35倍以上缺乏獲利上修支撐。反向:記憶體價格見頂或Apple漲價順利轉嫁(管理層稱彈性尚早評估)→ 毛利率回到46%以上 → 目前倍數可維持。</h3>
-
-<div class="grid cards6" style="margin:10px 0 6px">
-  <div class="card"><div class="label">9月季度營收</div><div class="value green">$114.5B(+12%)</div><div class="note">預期$113.39B,優於預期;指引原為+9~11%</div></div>
-  <div class="card"><div class="label">9月季度EPS</div><div class="value green">$2.10(+14%)</div><div class="note">預期$1.99;含約$0.05關稅退款</div></div>
-  <div class="card"><div class="label">12月季度毛利率指引</div><div class="value red">45~46%</div><div class="note">共識約46.3%、Goldman估46.8%;上季實績47.9%(含約1點退款)</div></div>
-  <div class="card"><div class="label">12月季度營收指引</div><div class="value green">+7~10%</div><div class="note">分析師平均約+6.1%;Services +8~9%;營業費用$20.4~$20.8B</div></div>
-</div>
-
-<h2>① 催化劑分析 — 財報好卻跌,市場在擔心什麼?</h2>
-<ul class="timeline">
-  <li><span class="date">2026/07/30</span>公布Q3 FY2026財報:營收$109.4B(+16%),iPhone營收$54.3B(+22%),Services $30.7B;指引9月季度營收+9~11%、毛利率47~48%。</li>
-  <li><span class="date">2026/09/01</span>John Ternus正式接任CEO,Tim Cook轉任執行董事長。</li>
-  <li><span class="date">2026/09/09</span>發表iPhone 18 Pro/Pro Max(A20 Pro)與首款摺疊機iPhone Duo($1,999);部分機型漲價,iPhone售價上調$100。</li>
-  <li><span class="date">2026/10/16~23</span>iPhone Duo預購與上市,數分鐘售罄,新單交期延至明年1月;10/23盤中創$351.73。</li>
-  <li><span class="date">2026/10/26</span>Apple證實「少數」Duo內螢幕有問題;Jefferies重申Underperform $270.62、Loop降至Hold $330。</li>
-  <li><span class="date">2026/10/29</span>收盤$348.91,歷史收盤新高。</li>
-  <li><span class="date">2026/11/02</span>正常盤收$338.32(-1.8%);盤後公布FY26 Q4:營收$114.5B、EPS $2.10雙雙優於預期,iPhone/Mac/大中華區強,但12月季度毛利率指引45~46%低於共識,盤後-2.8%至約$328.85。JPMorgan同日升目標價至$360。</li>
-  <li><span class="date">2026/11/12~16</span>季股息$0.27登記日(11/12)與發放日(11/16)。</li>
-  <li><span class="date">約2027/01/28</span><b class="green">FY2027 Q1財報(日期依往例推估,公司未公告)</b>:驗證毛利率是否守住45~46%、Duo首季出貨與記憶體成本是否續升。</li>
-  <li><span class="date">警訊</span>市場容易忽略的資訊:①管理層明說記憶體價格在12月季度之後仍可能續漲,毛利率壓力不是一季的事;②Services成長降至約10%、指引再降至8~9%,為2022年以來最慢,而服務是高毛利(76%)的支撐;③iPad與穿戴裝置衰退,硬體成長集中在iPhone/Mac;④共識目標價($332~$338)尚未反映財報後的調整,可能隨EPS下修而下移。</li>
-</ul>
-
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/11 月初起</span>市值持續領先,與第二名差距一度達 1.7 兆美元。 <span class="src">[<a href="https://news.cnyes.com/news/id/6696628" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/20</span>AI 估值殺盤:費城半導體單日跌逾 10%,道瓊與標普進入修正區。 <span class="src">[<a href="https://news.cnyes.com/news/id/6669311" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/01</span>指控 OpenAI 竊取 481 項商業機密,雙方互提訴訟。 <span class="src">[<a href="https://news.cnyes.com/news/id/6676439" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/08</span>《巴隆周刊》提醒預估本益比接近 20 年高點,不宜追買。 <span class="src">[<a href="https://news.cnyes.com/news/id/6683828" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/14</span>花旗目標價由 365 調高到 400 美元。 <span class="src">[<a href="https://stockanalysis.com/stocks/aapl/forecast/" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>股價抗跌的真正原因是<b>資金撤離 AI 資本支出股,轉進現金流穩定的蘋果</b>,不是獲利加速;但很少人討論的是 AI 股一旦止穩,這筆避險資金也可能流走。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">「it just feels like we've never been more confident that the best is yet to come.」12月季度預期將是公司史上營收最高的一季。<div class="src">— CEO John Ternus,FY26 Q4法說會(CNBC),2026/11/02</div></div>
-    <div class="quote">JPMorgan將目標價由$340升至$360,維持Buy;iPhone、Mac與大中華區皆優於預期。<div class="src">— stockanalysis.com分析師動態/CNBC,2026/11/02</div></div>
-  </div>
-  <div>
-    <h2>空方/謹慎觀點</h2>
-    <div class="quote">12月季度毛利率指引45~46%,低於市場平均預估46.3%;記憶體成本「unprecedented」,且可能在12月季度之後續升。<div class="src">— CNBC/Investing.com法說會逐字稿整理,2026/11/02</div></div>
-    <div class="quote">BofA的Wamsi Mohan形容此次獲利展望「conservative」,主因毛利率疑慮與漲價。<div class="src">— 媒體彙整,2026/11/02</div></div>
-  </div>
+<div><h3>多方論點</h3><div class="quote">晶片股大跌的日子裡,蘋果有六成機率逆勢上漲。<div class="src">— <a href="https://news.cnyes.com/news/id/6696628" rel="noopener">鉅亨網,2026/12/17</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">資金避險推升估值,現階段不是追買時機。<div class="src">— <a href="https://news.cnyes.com/news/id/6683828" rel="noopener">巴隆周刊,2026/12/08</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">$349</td><td>FY2028E EPS × 33x</td></tr><tr><td>S&amp;P 共識(12 月)</td><td class="n">$350.33</td><td>區間 $250~$425</td></tr><tr><td>花旗(12/14)</td><td class="n">$400</td><td>由 365 調高</td></tr></table></div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>預估本益比</th><th>股價營收比</th><th>毛利率</th><th>營益率</th><th>次年 EPS 成長</th><th>次年營收成長</th><th>定位差異</th></tr><tr class="hl"><td>AAPL</td><td class="n">36.37x</td><td class="n">10.39x</td><td class="n">48.79%</td><td class="n">33.01%</td><td class="n">+12%</td><td class="n">+8%</td><td class="n">硬體加服務,幾乎不碰 AI 基建</td></tr><tr><td>MSFT</td><td class="n">22.15x</td><td class="n">9.86x</td><td class="n">67.66%</td><td class="n">47.10%</td><td class="n">+21%</td><td class="n">+21%</td><td class="n">雲端與企業 AI</td></tr><tr><td>GOOG</td><td class="n">20.71x</td><td class="n">7.51x</td><td class="n">60.86%</td><td class="n">33.32%</td><td class="n">+20%</td><td class="n">+28%</td><td class="n">搜尋、雲端與自研晶片</td></tr><tr><td>DELL</td><td class="n">10.61x</td><td class="n">1.26x</td><td class="n">20.13%</td><td class="n">11.32%</td><td class="n">+17%</td><td class="n">+22%</td><td class="n">AI 伺服器</td></tr><tr><td>HPQ</td><td class="n">9.85x</td><td class="n">0.47x</td><td class="n">18.66%</td><td class="n">5.81%</td><td class="n">+8%</td><td class="n">+1%</td><td class="n">PC 與印表機</td></tr></table></div>
+<div class="note">取自 stockanalysis.com(S&amp;P Global 共識,12/21~12/23 擷取);毛利率與營益率為近四季。各公司會計年度不同,成長率是各自的下一個年度。</div>
+<div class="flow"><b>估值判斷:合理偏高</b>。微軟預估本益比 22.2x、次年 EPS 成長 21%;蘋果 36.4x 只成長 12%。溢價來自自由現金流與低 AI 曝險,不是成長。<br><b>現價隱含什麼:</b>若用 33x 回推,$342.43 等於市場只相信 $10.38 的 FY2028E EPS,比本頁採用的 $10.57 低 2%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 $342.43 vs 中值</th></tr><tr class="hl"><td>★ FY2028E EPS × 倍數(採用)</td><td>S&amp;P Global 共識(stockanalysis,12 月)</td><td class="n">$328~370(中值 349)</td><td class="green">低於中值 1.9%</td></tr><tr><td>FY2027E EPS</td><td>9.41 美元 × 34~37x</td><td class="n">$320~348(中值 334)</td><td class="muted">高於中值 2.5%;僅對照</td></tr><tr><td>分析師平均目標價</td><td>$250~$425,平均 $350.33</td><td class="n">$250~425(中值 350.3)</td><td class="muted">低於中值 2.3%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>EPS 假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">FY2027</td><td>$9.41(共識)</td><td class="n">34~37x</td><td class="n">$320~348(中值 334)</td><td class="red">約 -2.5%</td></tr><tr><td class="n">FY2028</td><td>$10.57(共識)</td><td class="n">31~35x</td><td class="n">$328~370(中值 349)</td><td class="green">約 +1.9%</td></tr><tr><td class="n">FY2029</td><td>$11.8(本站假設年增 12%)</td><td class="n">29~32x</td><td class="n">$342~378(中值 360)</td><td class="green">約 +5.1%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 250~500 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:21.1%"><div class="lbl">Bear(3~6月)</div><div class="price red">$282~311</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:40.4%"><div class="lbl">Base(6~12月)</div><div class="price amber">$328~370</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:61.8%"><div class="lbl">Bull(12~18月)</div><div class="price green">$391~423</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark" style="left:79.3%"><div class="lbl">Stretched(24月)</div><div class="price purple">$437~472</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:38.0%"><div class="arrow">▲</div><div class="price">$342.43</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構/調查</th><th>目標價</th><th>依據</th></tr>
-  <tr class="hl"><td>43位分析師共識(S&amp;P Global,截至2026/11/02)</td><td class="amber">均值$332.39/中位數$337.50</td><td>評等分佈:Strong Buy 18、Buy 6、Hold 13、Sell 3、Strong Sell 3;均值隱含現價-1.8%,中位數-0.2%;尚未反映財報後調整</td></tr>
-  <tr><td>JPMorgan</td><td class="green">$360(自$340上修,11/2)</td><td>Buy</td></tr>
-  <tr><td>Goldman Sachs</td><td class="green">$390(10/26)</td><td>Buy;財報前預估12月季度毛利率46.8%,實際指引更低</td></tr>
-  <tr><td>Evercore ISI</td><td class="green">$380(10/29)</td><td>Outperform</td></tr>
-  <tr><td>BofA</td><td class="green">$370(Buy,10/30)</td><td>財報後稱展望保守,目標價是否調整本次查無</td></tr>
-  <tr><td>Morgan Stanley</td><td class="green">$355(Overweight)</td><td>財報前數據</td></tr>
-  <tr><td>Loop Capital</td><td class="amber">$330(Hold)</td><td>iPhone出貨規劃與記憶體成本</td></tr>
-  <tr><td>UBS</td><td class="red">$296(Neutral,10/29)</td><td>App Store成長疲弱</td></tr>
-  <tr><td>Jefferies</td><td class="red">$270.62(Underperform,10/26)</td><td>需求被漲價提前拉動、毛利率壓力</td></tr>
-  <tr><td>街上最高/最低</td><td>$405 / $245</td><td>分歧極大</td></tr>
-  <tr><td colspan="3" style="color:var(--muted)">內部人交易(Form 4)/機構持股變動:本次研究未取得可查證的近期精確數據,查無。</td></tr>
-</table>
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">營收成長</div><div class="value green">+12% YoY</div><div class="note">Q4 FY2026(9月季度)$114.5B;FY2026全年$478.8B(+15%);FY2027共識$526.11B(stockanalysis,11/2)</div></div>
-  <div class="card"><div class="label">EPS成長</div><div class="value green">+14% YoY</div><div class="note">Q4 FY2026 EPS $2.10(去年$1.85);FY2026全年$8.98(+20%);FY2027共識$9.56(+6.5%)</div></div>
-  <div class="card"><div class="label">毛利率</div><div class="value amber">9月季度47.9%(含約1點關稅退款)</div><div class="note">產品37.2%、服務76%;12月季度指引45~46%</div></div>
-  <div class="card"><div class="label">現金與債務</div><div class="value">查無最新值</div><div class="note">Q2 FY2026末現金及有價證券$147B、債務$85B(舊版數據);Apple已不再以淨現金中性為目標</div></div>
-  <div class="card"><div class="label">股本稀釋/回購</div><div class="value green">持續減少</div><div class="note">9月季度回購$24B、股息$3.9B;季股息$0.27</div></div>
-  <div class="card"><div class="label">管理層財測</div><div class="value amber">營收+7~10%/毛利45~46%</div><div class="note">12月季度;Services +8~9%;營業費用$20.4~$20.8B;稅率約17%;Mac/iPad受記憶體供應限制</div></div>
-</div>
-
-<h2>同業與相關公司比較</h2>
-<div class="note" style="font-size:12px;color:var(--muted);margin:0 2px 6px">注意:下表同業Forward P/E與近期動能沿用2026/09/22版,本次重分析未逐一重新核實,且10/28~30大型科技股財報後倍數已變動,僅作定位參考;蘋果自身倍數為本次重算。</div>
-<table>
-  <tr><th>代號</th><th>公司</th><th>Fwd P/E</th><th>近期動能</th><th>與蘋果的差異</th></tr>
-  <tr class="hl"><td>AAPL</td><td>蘋果</td><td>35.4x(FY27)/37.7x(FY26實績)</td><td>Q4 FY26營收+12%,12月季度指引+7~10%、毛利率下滑至45~46%</td><td>硬體+服務生態系,倍數高於下列同業;記憶體漲價為成本端壓力</td></tr>
-  <tr><td>MSFT</td><td>微軟</td><td>約27.3x(9/22版)</td><td>Azure雲端+43%(固定匯率)</td><td>AI雲端基礎設施,成長來自企業雲端</td></tr>
-  <tr><td>GOOGL</td><td>Alphabet(Google)</td><td>約16.7x(9/22版)</td><td>Google Cloud+82% YoY</td><td>估值最低、雲端成長最快;Gemini同時為Siri模型夥伴</td></tr>
-  <tr><td>AMZN</td><td>亞馬遜</td><td>約30.7x(9/22版)</td><td>AWS+37% YoY</td><td>電商+雲端雙引擎</td></tr>
-  <tr><td>META</td><td>Meta</td><td>約27x(9/22版)</td><td>2026年資本支出約$125~145B投入AI</td><td>廣告變現效率高,AI資本支出強度最高</td></tr>
-  <tr><td>005930.KS</td><td>三星電子(韓股)</td><td>查無</td><td>記憶體漲價受益者</td><td>蘋果最直接硬體對手,同時是記憶體供應商;記憶體漲價對三星是利多、對蘋果是成本</td></tr>
-</table>
-
-<h2>估值方法交叉檢核</h2>
-<table>
-  <tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 $338.32 vs 中值</th></tr>
-  <tr class="hl"><td>43位分析師目標價共識(高信度,目標價錨點)</td><td>均值$332.39~中位數$337.50(S&amp;P Global,截至2026/11/02)</td><td>$332.39~$337.50(中值$334.95)</td><td class="amber">略貴 +1.0%</td></tr>
-  <tr><td>FY27共識EPS×自身歷史倍數(本站推演,低信度)</td><td>EPS $9.56;28~34x為本站推演的近三年正常區間,未經外部核實</td><td>$267.7~$325.0(中值$296.4)</td><td class="red">貴 +14.1%</td></tr>
-  <tr><td>同業Forward P/E對照(本站推演,低信度)</td><td>四大科技巨頭均值25.4x(沿用9/22版,未重新核實)×EPS $9.56</td><td>約$242.8</td><td class="red">貴 +39.3%</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">目標價只採用信度最高的分析師共識區間,不與兩種推演方法平均,也不以任何單一券商目標價(Goldman $390或Jefferies $270.62)或本站自行推演的EPS作唯一依據。共識目標價截至11/2多數為財報前所設,財報後若因毛利率指引下修(或像JPMorgan一樣上修),本站錨點會跟著調整。兩種結構性方法皆顯示現價有溢價;若FY27 EPS下修至約$9.3且倍數回到30~32倍,對應約$279~$298,與Bear區重疊。</div>
-
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:偏貴。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">如果你相信iPhone 18/Duo換機週期與Siri AI能延續蘋果的獲利成長,蘋果相較同業與自身歷史倍數仍屬於昂貴,原因是35.4倍(FY27共識EPS $9.56)高於本站推演的28~34倍區間,且FY27 EPS僅年增約6.5%,本益成長比偏高。特殊情況:營收端很強(12月季度將是史上最高),但記憶體成本使毛利率由47.9%降至45~46%,屬「營收上修、毛利下修」的組合;庫藏股(單季$24B)是EPS與倍數的支撐。</div>
-</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">散戶情緒</div><div class="value amber">由偏多轉觀望,本次未重新量化</div><div class="bar"><div style="width:52%;background:var(--amber)"></div></div><div class="note">財報優於預期但盤後下跌,情緒降溫;最新X/Reddit/StockTwits指標查無,bar僅示意。</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value">Buy,43位分析師</div><div class="note">均值$332.39/中位數$337.50;近期調整:JPMorgan $340→$360(11/2)、Monness $335→$355(10/28)、Goldman $360→$390(10/26)</div></div>
-  <div class="card"><div class="label">獲利預估路徑</div><div class="value">$8.98(FY26實績)→$9.56(FY27共識)→約$10.52(FY28推演)</div><div class="note">FY28無可查證共識(stockanalysis鎖Pro),以FY27 +10%推演,僅供參考;FY27共識尚未反映新毛利率指引</div></div>
-</div>
-
-<h2>三年估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>EPS(實績/共識/推演)</th><th>合理倍數</th><th>對應價位區間</th><th>自現價的報酬(累計)</th></tr>
-  <tr><td>FY2026(9月底結束,實績)</td><td>$8.98</td><td>36~40x(現行市場倍數)</td><td>$323.3~$359.2(中值$341.3)</td><td class="amber">約 +0.9%</td></tr>
-  <tr><td>FY2027(+1年,共識)</td><td>$9.56</td><td>33~37x(換機效應減弱、毛利率承壓,倍數緩降)</td><td>$315.5~$353.7(中值$334.6)</td><td class="amber">約 -1.1%</td></tr>
-  <tr><td>FY2028(+2年,推演)</td><td>約$10.52(推演)</td><td>31~35x</td><td>$326.1~$368.2(中值$347.2)</td><td class="amber">約 +2.6%(約2年)</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">FY2028無可查證共識,標「推演」。路徑顯示以現價買入,未來1~2年的預期報酬接近持平,與「現價已反映利多」的結論一致。</div>
-
-<h2>四種股價情境</h2>
-<!-- 刻度 240~410;left% = (價格-240)/170×92+4 -->
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:32.4%"><div class="lbl">Bear(3~6月)</div><div class="price red">$285~$300</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:55.4%"><div class="lbl">Base(6~12月)</div><div class="price amber">$325~$345</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:78.1%"><div class="lbl">Bull(12~18月)</div><div class="price green">$370~$384</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:91.9%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">$400~$405</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:57.2%"><div class="arrow">▲</div><div class="price">$338.32</div><div class="lbl">現價</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬(中值)</th></tr>
-  <tr><td class="red">Bear</td><td>$285~$300</td><td>記憶體續漲使毛利率跌破45%、FY27 EPS下修,倍數回落至FY27E EPS $9.56×約30~31x;上緣即失效價$300,UBS目標價$296位於此區</td><td class="red">約 -13.5%</td></tr>
-  <tr><td class="amber">Base</td><td>$325~$345</td><td>FY27E EPS $9.56×34~36x,與共識均值/中位數($332~$338)吻合,毛利率落在45~46%指引內</td><td>約 -1.0%</td></tr>
-  <tr><td class="green">Bull</td><td>$370~$384</td><td>FY28E(推演)EPS約$10.52×35~36.5x,記憶體成本見頂、iPhone 18與Duo供貨放量;對應BofA $370、Evercore $380</td><td class="green">約 +11.4%</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>$400~$405</td><td>FY28E約$10.52×38~38.5x,Siri AI貨幣化與服務重新加速;對應街上最高目標價$405</td><td class="green">約 +19.0%</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|逆勢分批,適合中長期</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>倉位</th></tr>
-      <tr><td>第一批</td><td class="green">$315~$322</td><td>30%</td></tr>
-      <tr><td>第二批</td><td class="green">$307~$313</td><td>30%</td></tr>
-      <tr><td>第三批</td><td class="green">$301~$305</td><td>40%</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">硬停損:收盤跌破 <b class="red">$300</b> = 毛利率持續下滑且EPS下修,倍數回到31倍以下,對應Bear區上緣與UBS目標價,無條件出場;現價距停損約-11.3%。第一批較原$322~$330下移,因財報後毛利率指引轉弱,盤後價$328.85不急著接。</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢突破,適合波段</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:收盤站上52週高點$351.73且帶量,同時財報後FY27共識EPS未下修(維持$9.5以上)<br>
-    進場區:<b class="green">$353~$359</b><br>
-    移動停利:跌破10日均線或高點回檔8%<br>
-    假突破失效:觸發後5個交易日內收盤跌破$340即出場</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">$282~311</td><td>EPS $9.41 × 30~33x;避險資金退場,記憶體成本壓低毛利率</td><td class="red">約 -13.4%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">$328~370</td><td>EPS $10.57 × 31~35x;毛利率守住 46% 以上,服務維持高個位數成長</td><td class="green">約 +1.9%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">$391~423</td><td>EPS $10.57 × 37~40x;AI 功能帶動換機潮</td><td class="green">約 +18.9%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">$437~472</td><td>EPS $11.8 × 37~40x;FY2029 獲利提前反映</td><td class="green">約 +32.7%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div class="tw fit"><table><tr><th>批次</th><th>價位</th><th>倉位</th></tr><tr><td>第一批</td><td class="green n">329~336</td><td>35%(約 31.1~31.8x)</td></tr><tr><td>第二批</td><td class="green n">323~328</td><td>35%(約 30.6~31.0x)</td></tr><tr><td>第三批</td><td class="green n">317~322</td><td>30%(約 30.0~30.5x)</td></tr></table></div>
+<div class="note">硬停損:收盤跌破 <b class="red">315</b>,距現價 -8.0%。在 12/16 收盤低點 326.57 美元之下,約 29.8x FY2028E;跌破代表避險溢價消退。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">$359</b>,且站上 11 月收盤高點並帶量<br>
+進場區:$359~370<br>
+假突破:觸發後兩日內收回 $348 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">第一次減碼(兩軌共用)</div><div class="value amber">$370~$384</div><div class="note">賣出25~50%;Bull區/BofA、Evercore目標價已達陣</div></div>
-  <div class="card"><div class="label">第二次減碼(兩軌共用)</div><div class="value amber">$400~$405</div><div class="note">Stretched區/街上最高目標價$405附近</div></div>
+<div class="card"><div class="label">第一次減碼</div><div class="value amber">$349~370</div><div class="note">賣出 25~35%;到達目標價與 Base 區上緣</div></div>
+<div class="card"><div class="label">第二次減碼</div><div class="value amber">$391~423</div><div class="note">再賣 25~35%;續抱條件是 Bull 情境的假設已兌現</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">⓪ <b>事件影響</b>:Ternus首次財報營收$114.5B(+12%)、EPS $2.10(+14%)皆優於預期,iPhone、Mac、大中華區強勁,但12月季度毛利率指引45~46%低於共識約46.3%,記憶體成本「前所未見」且可能續漲,11/2正常盤收$338.32、盤後再跌約2.8%。</div>
-<div class="concl">① <b>催化劑</b>:股價下跌的原因是「營收上修、毛利下修」,很少人討論的是Services成長降至2022年以來最慢(指引+8~9%)、而它是76%毛利的支撐;下一個驗證點是約2027/1月底的FY27 Q1財報,看毛利率能否守住45%與Duo首季出貨。</div>
-<div class="concl">② <b>估值</b>:如果你相信iPhone 18/Duo換機週期與Siri AI能延續成長,蘋果相較自身歷史與同業仍屬於昂貴,原因是35.4倍(FY27共識EPS $9.56)高於推演的28~34倍區間,而FY27 EPS僅成長約6.5%,且共識尚未反映新的毛利率指引。</div>
-<div class="concl">③ <b>結論</b>:這是一筆建議中性看待、等EPS下修落地再分批的操作,原因是目標價$335較現價-1.0%、遠不及+10%的偏多門檻,建議回檔至$315~$322以下再分批,收盤跌破$300則論點失效。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/01/28(約)</span>AAPL FY27 Q1 財報(日期依往例推估):毛利率能否守住 45~46%、iPhone 假期季銷售</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:股價抗跌的真正原因是<b>資金撤離 AI 資本支出股,轉進現金流穩定的蘋果</b>,不是獲利加速;但很少人討論的是 AI 股一旦止穩,這筆避險資金也可能流走。</div>
+<div class="concl">② <b>估值</b>:如果你相信服務與換機需求穩定,現價 32.4x FY2028E 屬於<b>合理偏高</b>,因為成長率只有一成多。</div>
+<div class="concl">③ <b>結論</b>:中性——目標價 $349(+1.9%),失效價 $315(-8.0%),報酬風險比只有 0.2。持有可以,新買不划算。</div>
 <footer>
-資料時間:股價2026/11/02收盤(<a href="https://stockanalysis.com/stocks/aapl/history/" target="_blank" rel="noopener">stockanalysis.com歷史股價</a>);共識目標價/評等分佈/EPS與營收預估/分析師動態(<a href="https://stockanalysis.com/stocks/aapl/forecast/" target="_blank" rel="noopener">stockanalysis.com/forecast</a>,43位分析師,S&amp;P Global,截至2026/11/02);FY26 Q4財報(<a href="https://www.apple.com/newsroom/2026/11/apple-reports-fourth-quarter-results/" target="_blank" rel="noopener">Apple Newsroom</a>、<a href="https://www.sec.gov/Archives/edgar/data/0000320193/000032019326000024/a8-kex991q4202609262026.htm" target="_blank" rel="noopener">SEC 8-K Ex.99.1</a>);實績對照共識、分項與盤後反應(<a href="https://www.cnbc.com/2026/11/02/apple-aapl-q4-2026-earnings-live-updates.html" target="_blank" rel="noopener">CNBC 11/2</a>);法說會指引與問答(<a href="https://www.investing.com/news/transcripts/earnings-call-transcript-apple-tops-q4-2026-estimates-but-shares-fall-after-hours-93CH-4993172" target="_blank" rel="noopener">Investing.com逐字稿</a>、<a href="https://seekingalpha.com/news/4663048-apple-anticipates-december-quarter-revenue-growth-of-7-percentminus-10-percent-amid-supply" target="_blank" rel="noopener">Seeking Alpha</a>);財報前券商觀點(<a href="https://www.tipranks.com/news/apple-stock-falls-today-as-bearish-analyst-comments-raise-concerns-ahead-of-next-weeks-earnings" target="_blank" rel="noopener">TipRanks 10/26</a>、<a href="https://www.tradingkey.com/analysis/stocks/us-stocks/262260328-apple-stock-forecast-q4-earnings-preview-iphone-duo-memory-costs-352-resistance-october-31-2026-tradingkey" target="_blank" rel="noopener">TradingKey 10/31</a>)。<br>
-「查無」欄位代表公開來源未取得精確數字,不做推測;12月季度營收金額區間為本站依去年同季$143.8B推算;同業倍數、歷史倍數區間為沿用或本站推演;Duo瑕疵根因未證實。四情境價位與交易計畫為分析框架推導,非精確預測。<br>
-<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
+股價基準:2026/12/23 收盤(美東);製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>花旗 400 美元報告原文。
+<br>主要來源:<ul><li><a href="https://stockanalysis.com/stocks/aapl/forecast/" rel="noopener">stockanalysis.com AAPL 預估與財務數據</a></li><li><a href="https://finance.yahoo.com/quote/AAPL/history" rel="noopener">Yahoo Finance 日線收盤價</a></li><li><a href="https://news.cnyes.com/news/id/6696628" rel="noopener">鉅亨網 蘋果市值領先</a></li><li><a href="https://news.cnyes.com/news/id/6683828" rel="noopener">鉅亨網/巴隆 別追買蘋果</a></li><li><a href="https://news.cnyes.com/news/id/6676439" rel="noopener">鉅亨網 蘋果與 OpenAI 訴訟</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>

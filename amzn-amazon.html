@@ -4,314 +4,180 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>亞馬遜 Amazon (AMZN) 股票分析儀表板</title>
+<title>亞馬遜 (AMZN) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  h3{font-size:14px;margin:14px 0 8px;color:var(--text);}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  .badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .flow{font-size:13.5px;line-height:1.9;background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
-  .flow b{color:var(--amber);}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .backhome{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:8px;}
-  .backhome:hover{color:var(--blue);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin:0 0 20px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdict{font-size:15px;margin-bottom:8px;}
-  .verdict b{font-size:18px;font-weight:800;}
-  .verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-/* ==== shared-overrides v3 ==== */
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
 <body>
-
+<!-- 本頁由 scripts/build_note.py 依 data/notes/AMZN.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>亞馬遜 Amazon (AMZN) <span class="badge purple">事件:10/29 Q3財報後,TTM自由現金流-$424億</span> <span class="badge amber">估值:多空分歧,共識目標價隱含便宜但FCF與負債惡化</span> <span class="badge green">結論:偏多,分批承接</span></h1>
-<div class="sub">美股(NASDAQ: AMZN)・電商零售+雲端運算(AWS)+數位廣告|事件後重分析版(依2026/10/29盤後Q3財報更新,前次 2026/10/08)|股價截至 2026/10/30 美東例行盤收盤價 $240.35(來源 stockanalysis.com 歷史行情,不含盤前盤後),製表 2026/10/31(週六,美股休市)</div>
-
+<h1>亞馬遜 (AMZN) <span class="badge green">評等:偏多</span><span class="autodispo" data-code="AMZN"></span></h1>
+<div class="sub">電商、AWS 雲端|股價為 2026/12/23 收盤(美東)|財報資料到 2026 Q3|製表 2026/12/24</div>
+<div class="keyline"><b>事件</b> 執行長稱 2027 年大型核心算力大致訂滿;但近四季自由現金流為負 469 億美元</div>
+<div class="keyline"><b>估值</b> 合理偏低|現價 25.0x FY2027E EPS,低於自己過去常見的 30x 以上</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate green">偏多</span><span class="vtag">失效價 <span class="vstop">$210</span>(收盤跌破即出場)</span></div>
-  <div class="verdict" data-code="AMZN">現價 <b>$269.62</b> → 目標價 <b>$330</b><span class="up"> (+22.4%)</span></div>
-  <div class="vbasis">推導依據:目標價$330仍錨定單一高信度方法——華爾街分析師共識目標價(stockanalysis.com 10/30、S&amp;P Global資料:60位、均值$331.43、中位$330、區間$230~$405;評等42 Strong Buy/16 Buy/2 Hold/0 Sell),取中位$330,不與其他方法平均。此錨點不是舊資料:財報後兩天已有至少13家券商更新,多為小幅下修(TD Cowen $350→$340、BofA $320→$317、Baird $310→$300、Oppenheimer $320→$285、Scotiabank $325→$300、Citizens $315→$275)也有上調(MoffettNathanson $315→$357、BMO $380→$390、UBS $348→$352),本站彙整18家財報後目標價中位數$335,與共識中位$330互相印證。上檔+37.3%,遠高於偏多門檻+10%。需誠實揭露的反向訊號:以FY2027共識EPS $10.56(stockanalysis「EPS Next Year」)計,現價22.8x,$330相當於31.3x;若只用本益比法(24~27x)Base區間僅$253~$285,所以目標價的達成條件是AWS依管理層指引維持40%以上成長(2027、2028年)、EPS續獲上修,而不是倍數不變。財報後的新壓力:TTM自由現金流由-$7.6B擴大至-$42.4B、長期負債9個月內由$65.6B升至$173.1B、2027資本支出「meaningfully more」、廣告營收$19.64B低於預期$20.82B(-5.7%)、AWS成長39%低於買方預期的42~43%。失效價由$215下修至$210,約等於FY2027 EPS $10.56×19.9x(低於約20x的trailing P/E多年低點),且約等於Bear區下緣,代表AWS加速論與資本支出報酬論同時被否定;收盤跌破即出場。下一驗證點:2027年2月初Q4財報(日期為推估,公司尚未公告)。</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate green">偏多</span><span class="vtag">失效價 <span class="vstop">$243</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 1.8</span></div>
+<div class="verdict" data-code="AMZN">現價 <b>$273.24</b> → 目標價 <b>$328</b><span class="up"> (+20.0%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>2027E EPS $10.93 × 28~32x = $306~350,取 30x = <b>$328</b>。AWS 成長 39%、訂單能見度到 2028 年,給 30x;結果與分析師平均 $327 接近,但不是直接照抄。</div>
 </div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/10/30</th><th>本次<br>2026/12/23</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">$240.35</td><td class="n">$273.24</td><td class="green">+13.7%</td></tr><tr><td>目標價</td><td class="n">$330</td><td class="n">$328</td><td class="red">-0.6%</td></tr><tr><td>分析當時的上檔</td><td class="n">+37.3%</td><td class="n">+20.0%</td><td>—</td></tr><tr><td>失效價</td><td class="n">$210</td><td class="n">$243</td><td>舊失效價期間未跌破;期間最低收盤 $244.43(11/25)</td></tr><tr><td>評等</td><td class="green">偏多</td><td class="green">偏多</td><td>不變</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>目標價幾乎不變($330 → $328),股價從 240 漲到 273 美元,上檔縮到 +20.0%。失效價跟著從 210 上移到 $243,保住報酬風險比。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價</div><div class="value">$240.35</div><div class="note">2026/10/30收盤(美東)-1.41%(前收$243.79;當日開$232.54、高$241.55、低$229.36,量105.2M股);財報前10/28收盤$254.60,兩日累計-5.6%;10/8分析價$259.92,期間-7.5%</div></div>
-  <div class="card"><div class="label">市值</div><div class="value">約$2.60兆</div><div class="note">stockanalysis.com,2026/10/30收盤;流通股約10.81B股(Q3 8-K)</div></div>
-  <div class="card"><div class="label">52週區間</div><div class="value">$196.00~$287.20</div><div class="note">現價距52週高點-16.3%,距低點+22.6%(區間沿用stockanalysis頁面,低點日期本次未重驗)</div></div>
-  <div class="card"><div class="label">Forward P/E</div><div class="value amber">22.8x(FY2027E)</div><div class="note">$240.35÷FY2027E共識EPS $10.56;stockanalysis頁首Forward P/E顯示24.28x(口徑未揭露,二者差異查無說明)。FY2026 EPS $12.85含Q2一次性Anthropic利得,不宜直接用;TTM P/E 19.4x同理被墊高</div></div>
-  <div class="card"><div class="label">共識目標價</div><div class="value">均值$331.43</div><div class="note">60位(stockanalysis/S&amp;P Global,2026/10/30);中位$330、範圍$230~$405;距現價+37.9%(本站採中位$330)</div></div>
-  <div class="card"><div class="label">下次財報</div><div class="value amber">約2027/02初</div><div class="note">Q4 2026,日期為推估(去年Q4於2026/02/05公布),公司尚未公告;財測營收$240~247B、營業利益$28.5~33.5B</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">$273.24</div><div class="note">前一日 $272.83(+0.2%);今年以來 +18.4%;距今年高點 -5%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">196~287.2</div><div class="note">低點 02/17、高點 08/03</div></div>
+<div class="card"><div class="label">Q3 營收</div><div class="value ">2,019 億美元</div><div class="note">營業利益率 13.9%;AWS 年增 39%</div></div>
+<div class="card"><div class="label">近四季自由現金流</div><div class="value red">−469 億美元</div><div class="note">淨負債 1,906 億美元</div></div>
+<div class="card"><div class="label">分析師目標價</div><div class="value ">$230~$405</div><div class="note">平均 $327.20、中位數 $330</div></div>
+<div class="card"><div class="label">預估本益比</div><div class="value ">27.6x</div><div class="note">2026E EPS 9.60 美元</div></div>
 </div>
-
-<h2>⓪ 事件影響分析 — 10/29 盤後 Q3財報</h2>
-<div class="card">
-  <b>事件摘要:</b>Amazon 10/29(週四)盤後公布Q3(依SEC 8-K與CNBC引述LSEG/StreetAccount):營收$201.94B(+12%)、營業利益$28.1B(+61%,營業利益率13.9%,創高)、稀釋EPS $1.89(去年同期$1.95)、AWS營收$46.0B(+39%)、AWS營業利益$17.8B(利益率38.7%)、在手訂單$578B。TTM自由現金流-$42.4B(去年同期+$14.8B)、2026資本支出維持約$2,200億。盤後一度跌逾6%、10/30盤前約-6.3%(至$228.56),但10/30實際收$240.35(-1.41%,盤中低點$229.36後回升),財報後兩日(對10/28收盤$254.60)合計-5.6%。注意:10/29財報前當日已先跌4.2%(收$243.79),成因本次查無單一來源;10/30 Nasdaq約-2.5~-2.9%(各來源不一,見NVDA頁),財報與大盤因素難以拆開。
-</div>
-<table style="margin-top:10px">
-  <tr><th>項目</th><th>實際(Q3 2026)</th><th>共識/去年同期</th><th>判讀</th></tr>
-  <tr><td>營收</td><td>$201.94B(+12%)</td><td>LSEG共識$202.31B(未達 -0.2%)</td><td>小幅未達</td></tr>
-  <tr><td>稀釋EPS</td><td>$1.89</td><td>LSEG共識$1.96(未達 -3.6%);去年同期$1.95</td><td class="red">小幅未達;去年同期含$9.5B Anthropic稅前利得,今年非營業項目為-$1.2B,本季EPS較乾淨</td></tr>
-  <tr><td>AWS營收/成長</td><td>$45.98B(+39.3%)</td><td>StreetAccount共識$45.29B(+1.5%);賣方約40%、買方預期42~43%</td><td class="amber">絕對值優於預期,但成長率低於買方期待;較Q2的37%加速2個百分點</td></tr>
-  <tr><td>AWS營業利益</td><td>$17.8B(利益率38.7%)</td><td>去年同期$11.4B(34.5%,以$11.4B/$33.0B推算)</td><td class="green">利益率較Q2的39.4%小降0.7點,仍高</td></tr>
-  <tr><td>廣告營收</td><td>$19.64B(約+11%)</td><td>StreetAccount共識$20.82B(未達 -5.7%);去年同期$17.7B</td><td class="red">本季最明顯的缺口;Q4指引廣告高十位數成長</td></tr>
-  <tr><td>北美/國際營業利益</td><td>$8.7B(利益率7.7%)/$1.6B(3.7%)</td><td>去年同期$4.8B/$1.2B;營收$112.9B(+6%)/$43.1B(+5%)</td><td class="green">利益率為以8-K數字推算</td></tr>
-  <tr><td>AWS在手訂單</td><td>$578B</td><td>年增三位數%;Q2數字本次未重驗,查無</td><td class="green">BofA稱「新企業合約帶動q/q與y/y成長」</td></tr>
-  <tr><td>Q4財測</td><td>營收$240~247B(+12~16%)、營業利益$28.5~33.5B</td><td>LSEG營收共識$244.5B;財測中點$243.5B(低 -0.4%);去年同期營業利益$25.0B</td><td class="amber">營收中點略低於共識;營業利益中點$31.0B(+24%);管理層預告Q4燃料與線路運輸成本較Q3高</td></tr>
-  <tr><td>資本支出/FCF</td><td>Q3購置不動產與設備$77.3B(去年同期$35.1B,+120%);TTM自由現金流-$42.4B</td><td>2026現金資本支出約$220B不變;2027「meaningfully more」;TTM營業現金流$168.3B(+29%)、TTM購置設備$215.2B</td><td class="red">FCF單季由-$7.6B惡化至-$42.4B(TTM口徑,-$34.8B)</td></tr>
-  <tr><td>現金與有價證券/長期負債</td><td>$114.2B(現金$55.8B+有價證券$58.4B)/長期負債$173.1B</td><td>2025年底:$123.0B(現金$86.8B+有價證券$36.2B)/$65.6B</td><td class="red">淨負債由約-$57.4B(淨現金)轉為約$58.9B(僅計長期負債,租賃未拆),9個月擺盪約$116B</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0"><b>傳導路徑:</b>AWS 39%成長與$578B訂單支撐營收(管理層稱2027、2028年AWS成長均可超過40%,並提及潛在$1兆規模)→ 但資本支出(Q3 $77.3B)吃掉現金流,FCF轉-$42.4B,以債務(長期負債$173.1B)補資金缺口 → 市場把倍數由10/7的24.8x(FY2027E)壓到22.8x;EPS側影響:本季EPS僅差$0.07,FY2027共識EPS在stockanalysis為$10.56(10/8頁面為$10.47),財報後未見下修,但各券商財報後逐家EPS變動查無。AI基礎建設自由現金流疑慮同時壓縮GOOG(見 <a href="goog-alphabet.html" style="color:var(--blue)">Alphabet頁</a>)與NVDA(見 <a href="nvda-nvidia.html" style="color:var(--blue)">Nvidia頁</a>)的倍數,屬產業性壓縮。</div>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0"><b>來源差異提醒:</b>部分二手報導稱財報於10/30(週五)公布或「財報後單日大跌12%」,與SEC 8-K/CNBC(10/29盤後公布、10/30實收-1.41%)不符,本頁以官方與歷史行情為準。Morgan Stanley目標價各來源不一($335與$300),本頁取CNBC的$335。Q3購置不動產與設備$77.3B(8-K)與Deutsche Bank引述的現金資本支出$75.9B口徑不同,兩者並列。</div>
-
-<table style="margin-top:10px">
-  <tr><th>事件前後對照</th><th>事件前(10/8頁面)</th><th>事件後(10/30)</th></tr>
-  <tr><td>股價</td><td>$259.92(10/7)</td><td>$240.35(-7.5%);財報前10/28收$254.60</td></tr>
-  <tr><td>FY2027E共識EPS</td><td>$10.47</td><td>$10.56(stockanalysis;財報後逐家下修查無)</td></tr>
-  <tr><td>FY2027E P/E(現價)</td><td>24.8x</td><td>22.8x</td></tr>
-  <tr><td>共識目標價(均值/中位)</td><td>$331.53(60位)</td><td>$331.43(60位)/中位$330,幾乎不變</td></tr>
-  <tr><td>TTM自由現金流</td><td>-$7.6B(Q2)</td><td>-$42.4B(Q3)</td></tr>
-  <tr><td>長期負債</td><td>$119.1B(Q2,舊頁未重驗)</td><td>$173.1B(Q3);2025年底$65.6B</td></tr>
-  <tr><td>AWS成長/營業利益率</td><td>+37%/39.4%(Q2)</td><td>+39.3%/38.7%(Q3)</td></tr>
-  <tr><td>本站目標價/失效價</td><td>$330/$215</td><td>$330/$210</td></tr>
-</table>
-
-<h2>① 催化劑分析 — 為什麼跌?</h2>
-<ul class="timeline">
-  <li><span class="date">2026/10/30</span><b>收$240.35(-1.41%)</b>:開$232.54、盤中低$229.36後收復,量105.2M股(10/28的3.0倍);盤前一度-6.3%至$228.56。同日Intel財測重挫、Nasdaq約-2.5~-2.9%(見NVDA頁,各來源數字不一),AMZN相對抗跌。TD Cowen稱此波賣壓「overdone」;Benzinga認為$225附近有支撐、TradingKey把$200列為下一個測試價(皆為技術面第二手看法)。</li>
-  <li><span class="date">2026/10/29</span><b>財報前先跌4.2%</b>:收$243.79(10/28為$254.60),成交量85.2M股(10/28的2.4倍),成因本次查無單一來源,不作歸因。盤後公布Q3,見上方⓪。</li>
-  <li><span class="date">2026/10/19~10/28</span><b>財報前震盪</b>:收盤10/19~10/21約$262.4~$262.6,10/22跌到$250.38,10/28收$254.60。</li>
-  <li><span class="date">2026/10/07~10/08</span>前次分析:AWS GPU預留價格再漲15%(第二手引述)、Goldman等調升目標價;股價$259.92。</li>
-  <li><span class="date">2026/08/31</span><b class="red">FTC與22州就廣告拍賣提告</b>;壟斷案審判原排定2027/03/29。本次未查到新進展,維持列為「市場尚未量化」。</li>
-  <li><span class="date">警訊</span>市場容易忽略的資訊:①Q3 EPS $1.89幾乎不含一次性項目(非營業項目-$1.2B),比Q2含$53.4B Anthropic利得的$5.75乾淨得多,因此trailing P/E 19.4x仍被Q2利得墊低,不能當便宜證據;②真正的結構性變化在資產負債表:長期負債9個月內+$107.5B(+164%),現金與有價證券減少$8.8B,已從淨現金轉為淨負債;③營業利益率13.9%創高、營業利益+61%,獲利品質其實在改善,問題在於資本支出強度而非本業。</li>
-</ul>
-
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/10 月底</span>Q3 財報:AWS 年增 39%,單季資本支出 759 億美元居四大雲端之冠。 <span class="src">[<a href="https://news.cnyes.com/news/id/6665836" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/20</span>AI 估值殺盤:費城半導體單日跌逾 10%,道瓊與標普進入修正區。 <span class="src">[<a href="https://news.cnyes.com/news/id/6669311" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/18</span>執行長 Jassy:2027 年大型核心算力基本訂滿,2028 年大部分也已預訂。 <span class="src">[<a href="https://news.cnyes.com/news/id/6666881" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/16</span>與意法半導體簽數十億美元光通訊雷射長約,並取得認股權。 <span class="src">[<a href="https://news.cnyes.com/news/id/6695139" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/22~12/23</span>國會通過對中晶片管制法案,費半 12/22 跌 4.6%;美中 12/23 宣布貿易休兵延長到 2027/07/10,費半反彈 1.75%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6703128" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>股價創下近一個月新高的真正原因是<b>雲端訂單能見度拉長到 2028 年</b>;但很少人討論的是擴產全靠舉債,淨負債已接近 1,900 億美元。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">「AWS成長較Q2加速2個百分點到39%,管理層預期2027、2028年AWS成長超過40%,並有$578B在手訂單與強勁需求能見度。」UBS、JPMorgan、BofA財報後報告摘要。<div class="src">— CNBC 2026/10/30、Yahoo Finance 2026/10/30 轉述</div></div>
-    <div class="quote">Morgan Stanley(Nowak)稱此次「大致上是預期落差」(mostly an expectations miss),將目標價由$350降至$335、維持Overweight;Mizuho上調至$335、UBS上調至$352、BMO上調至$390、Goldman $375→$370仍Buy。<div class="src">— CNBC、Yahoo Finance,2026/10/30</div></div>
-  </div>
-  <div>
-    <h2>空方/謹慎觀點</h2>
-    <div class="quote">Mizuho:AWS兩年展望被「高額投資與自由現金流為負」所蓋過;Seeking Alpha作者提醒自由現金流與長期負債走勢。Bernstein稱廣告成長「looked weak」。<div class="src">— Yahoo Finance(Mizuho)、CNBC(Bernstein),2026/10/30;Seeking Alpha屬個別作者意見</div></div>
-    <div class="quote">法人下修:Citizens $315→$275、Oppenheimer $320→$285、Baird $310→$300、Scotiabank $325→$300(Yahoo/CNBC彙整)。散戶情緒(StockTwits/Reddit)財報後數據:查無,本次未取得可靠來源;GuruFocus稱51位大師中23位加碼、25位減碼,意見分歧。</div>
-  </div>
+<div><h3>多方論點</h3><div class="quote">2027 年算力大致訂滿,自研晶片加速成長。<div class="src">— <a href="https://news.cnyes.com/news/id/6666881" rel="noopener">執行長 Jassy,CNBC 專訪</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">過去 12 個月自由現金流為負,缺口靠舉債填補。<div class="src">— <a href="https://news.cnyes.com/news/id/6665836" rel="noopener">鉅亨網,2026/11/17</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">$328</td><td>2027E EPS × 30x</td></tr><tr><td>S&amp;P 共識(12 月)</td><td class="n">$327.20</td><td>區間 $230~$405</td></tr></table></div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>預估本益比</th><th>股價營收比</th><th>毛利率</th><th>營益率</th><th>次年 EPS 成長</th><th>次年營收成長</th><th>定位差異</th></tr><tr class="hl"><td>AMZN</td><td class="n">27.60x</td><td class="n">3.71x</td><td class="n">51.37%</td><td class="n">13.09%</td><td class="n">+14%</td><td class="n">+16%</td><td class="n">AWS 規模最大,另有零售與廣告</td></tr><tr><td>MSFT</td><td class="n">22.15x</td><td class="n">9.86x</td><td class="n">67.66%</td><td class="n">47.10%</td><td class="n">+21%</td><td class="n">+21%</td><td class="n">企業軟體綁定雲端</td></tr><tr><td>GOOG</td><td class="n">20.71x</td><td class="n">7.51x</td><td class="n">60.86%</td><td class="n">33.32%</td><td class="n">+20%</td><td class="n">+28%</td><td class="n">自研 TPU 成本低</td></tr><tr><td>ORCL</td><td class="n">13.08x</td><td class="n">4.75x</td><td class="n">61.94%</td><td class="n">35.27%</td><td class="n">+32%</td><td class="n">+45%</td><td class="n">AI 雲端後進者,負債高</td></tr></table></div>
+<div class="note">取自 stockanalysis.com(S&amp;P Global 共識,12/21~12/23 擷取);毛利率與營益率為近四季。各公司會計年度不同,成長率是各自的下一個年度。</div>
+<div class="flow"><b>估值判斷:合理偏低</b>。預估本益比 27.6x 高於微軟與 Alphabet,溢價來自零售利潤率還有提升空間。但自由現金流是三家中唯一為負的。<br><b>現價隱含什麼:</b>若用 30x 回推,$273.24 等於市場只相信 $9.11 的 2027E EPS,比本頁採用的 $10.93 低 17%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 $273.24 vs 中值</th></tr><tr class="hl"><td>★ 2027E EPS × 倍數(採用)</td><td>S&amp;P Global 共識(stockanalysis,12 月)</td><td class="n">$306~350(中值 328)</td><td class="green">低於中值 16.7%</td></tr><tr><td>分析師平均目標價</td><td>$230~$405,平均 $327.20</td><td class="n">$230~405(中值 327.2)</td><td class="muted">低於中值 16.5%;僅對照</td></tr><tr><td>2026E EPS</td><td>9.60 美元 × 29~32x</td><td class="n">$278~307(中值 292.5)</td><td class="muted">低於中值 6.6%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>EPS 假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">2026</td><td>$9.6(共識)</td><td class="n">29~32x</td><td class="n">$278~307(中值 292.5)</td><td class="green">約 +7.0%</td></tr><tr><td class="n">2027(+1年)</td><td>$10.93(共識)</td><td class="n">28~32x</td><td class="n">$306~350(中值 328)</td><td class="green">約 +20.0%</td></tr><tr><td class="n">2028(+2年)</td><td>$13(本站假設年增 19%)</td><td class="n">26~29x</td><td class="n">$338~377(中值 357.5)</td><td class="green">約 +30.8%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 200~500 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:11.8%"><div class="lbl">Bear(3~6月)</div><div class="price red">$211~240</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:43.3%"><div class="lbl">Base(6~12月)</div><div class="price amber">$306~350</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:64.4%"><div class="lbl">Bull(12~18月)</div><div class="price green">$380~414</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark hi" style="left:77.9%"><div class="lbl">Stretched(24月)</div><div class="price purple">$420~462</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:26.5%"><div class="arrow">▲</div><div class="price">$273.24</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構/調查</th><th>目標價/評等</th><th>依據</th></tr>
-  <tr class="hl"><td>60位分析師共識(stockanalysis.com/S&amp;P Global,2026/10/30)</td><td class="green">均值$331.43、中位$330</td><td>Strong Buy;範圍$230~$405;距現價+37.9%/+37.3%。評等42 Strong Buy/16 Buy/2 Hold/0 Sell</td></tr>
-  <tr><td>Koyfin口徑(Yahoo引述)</td><td class="green">均值$332.41</td><td>同為$230~$405區間,二者互相印證</td></tr>
-  <tr><td>財報後18家目標價中位數(本站彙整)</td><td class="green">$335</td><td>範圍$275(Citizens)~$390(BMO);含CNBC與Yahoo列示之Morgan Stanley $335、Goldman $370、BMO $390、Barclays $365、JPMorgan $365、UBS $352、MoffettNathanson $357、Citi $350、TD Cowen $340、Mizuho $335、Wells Fargo $326、Deutsche Bank $325、Bernstein $320、BofA $317、Baird $300、Scotiabank $300、Oppenheimer $285、Citizens $275</td></tr>
-  <tr><td>街上最高/最低</td><td class="amber">$405 / $230</td><td>最低目標價$230仍低於現價4.3%;stockanalysis範圍,未逐家驗證</td></tr>
-  <tr><td colspan="3" style="color:var(--muted)">近30天精確升降評等統計、內部人Form 4交易、機構持股變動、各券商財報後FY2027 EPS變動:本次研究未取得可查證的精確數字,查無。</td></tr>
-</table>
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">營收成長</div><div class="value green">+12% YoY</div><div class="note">Q3 $201.94B(Q2為+20%);Q4財測$240~247B(+12~16%)</div></div>
-  <div class="card"><div class="label">營業利益</div><div class="value green">+61% YoY</div><div class="note">Q3 $28.1B、利益率13.9%(創高);Q4財測$28.5~33.5B(去年同期$25.0B)。AWS利益率38.7%、北美約7.7%、國際約3.7%</div></div>
-  <div class="card"><div class="label">淨利/EPS</div><div class="value amber">Q3 EPS $1.89</div><div class="note">淨利$20.7B(去年同期$21.2B,含$9.5B Anthropic稅前利得);TTM EPS $12.37、TTM P/E 19.4x(含Q2 $53.4B利得,偏低估)</div></div>
-  <div class="card"><div class="label">現金與負債</div><div class="value red">負債$173.1B</div><div class="note">現金$55.8B+有價證券$58.4B=$114.2B;長期負債2025年底$65.6B→$173.1B(+164%),淨負債約$58.9B</div></div>
-  <div class="card"><div class="label">自由現金流</div><div class="value red">TTM -$42.4B</div><div class="note">去年同期+$14.8B、Q2為-$7.6B;TTM營業現金流$168.3B(+29%),TTM購置設備$215.2B</div></div>
-  <div class="card"><div class="label">管理層財測</div><div class="value amber">資本支出約$220B</div><div class="note">2026不變,2027「meaningfully more」;市場預期2027約$320B為二手引述;AWS 2027、2028成長>40%</div></div>
-</div>
-
-<h2>同業與相關公司比較</h2>
-<table>
-  <tr><th>代號</th><th>公司</th><th>Fwd P/E</th><th>近期動能</th><th>與亞馬遜的差異</th></tr>
-  <tr class="hl"><td>AMZN</td><td>亞馬遜</td><td>22.8x(FY2027E EPS $10.56);stockanalysis頁首24.28x</td><td>AWS +39%、營業利益率13.9%,FCF -$42.4B</td><td>電商+雲端+廣告綜合體;資本支出強度高,負債快速攀升</td></tr>
-  <tr><td>GOOGL</td><td>Alphabet</td><td>約18.4x(FY2027核心EPS $15.14,見Alphabet頁)</td><td>Q3雲端+103%但營業利益、FCF低於預期,股價兩日-13.6%</td><td>同為AI資本支出+FCF轉負的敘事,倍數壓縮更深;有搜尋典範轉移風險</td></tr>
-  <tr><td>NVDA</td><td>輝達</td><td>22.0x(FY27E)/12.9x(FY28E,見Nvidia頁)</td><td>10/7至10/30自$237.47跌至$204.64</td><td>AMZN資本支出是NVDA營收來源;雲端資本支出指引未下修</td></tr>
-  <tr><td>META</td><td>Meta</td><td>約21x(二手引述,口徑不一)</td><td>10/22財報後約-7%,Q3自由現金流-$2.12B,10/30 S&amp;P將展望調為負向</td><td>純廣告;與AMZN同樣面對FCF轉負,且已用股權融資(二手報導$37.5B)</td></tr>
-  <tr><td>MSFT</td><td>微軟</td><td>約27x(財報前二手引述;財報後查無)</td><td>最近季自由現金流+$18.6B、資本支出$45.2B</td><td>四大雲端中現金流最穩;倍數高於AMZN,但本次未取得10/28財報後數字,舊頁約17x口徑已不採用</td></tr>
-  <tr><td>WMT / BABA</td><td>沃爾瑪/阿里巴巴</td><td>查無(本次未更新)</td><td>—</td><td>電商零售與中國雲端對照組,本次未重新搜尋</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">同業倍數取自10/22~10/30搜尋結果的第二手彙整(CNBC、TIKR、Alphabet/Nvidia頁),各家口徑(財年/曆年、核心/GAAP)不一,僅供相對位置參考,不用於推導目標價。</div>
-
-<h2>估值方法交叉檢核</h2>
-<table>
-  <tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 $240.35 vs 中值</th></tr>
-  <tr class="hl"><td>分析師目標價共識(高信度,目標價錨點)</td><td>60位均值$331.43、中位$330;財報後18家中位$335</td><td>$330~$332(中值$331)</td><td class="green">便宜 -27.4%</td></tr>
-  <tr><td>FY2027E EPS $10.56 × 24~27x(AMZN自身財報前倍數,低信度,為本站假設)</td><td>10/7倍數24.8x、stockanalysis前瞻27.6x為上沿</td><td>$253~$285(中值$269)</td><td class="green">便宜 -10.7%</td></tr>
-  <tr><td>FY2027E EPS $10.56 × 同業GOOGL約18.4x(低信度,單一同業且倍數被資本支出疑慮壓縮)</td><td>Alphabet頁FY2027核心EPS口徑</td><td>約$194</td><td class="red">貴 +23.7%</td></tr>
-  <tr><td>DCF</td><td>TTM FCF -$42.4B,2027資本支出更高</td><td>不適用(FCF基礎為負,查無可靠預測)</td><td>—</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">方法間方向一致偏多但幅度分歧:共識顯示現價便宜約27%;自身倍數法顯示便宜約11%;只有與被壓縮得更深的GOOGL比才顯示溢價。本站依規則僅以信度最高、樣本最大且財報後剛更新的分析師共識為目標價錨點,不跨方法平均,並如實揭露:$330相當於31.3x FY2027E EPS($10.56),高於現價22.8x與自身歷史倍數,達成需要EPS上修或倍數重新擴張(分析師目標通常以較遠年度EPS估算,但本次2028E共識EPS查無,無法驗證)。</div>
-
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:多空分歧偏便宜。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">如果你相信AWS能依管理層指引在2027、2028年維持40%以上成長($578B訂單為憑),且資本支出最終轉為獲利,那麼亞馬遜以22.8x FY2027E EPS相較分析師共識便宜約27%、相較自身財報前倍數(24.8x)便宜8%;但相較同樣被壓縮的GOOGL(約18.4x)仍屬溢價。特殊情況:Q3營業利益率13.9%創高,本業獲利品質在改善,風險集中在資產負債表(長期負債$173.1B、TTM FCF -$42.4B)而非損益表,因此估值對「資本支出能否換來AWS加速」高度敏感。</div>
-</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">散戶情緒</div><div class="value amber">查無</div><div class="bar"><div style="width:50%;background:var(--amber)"></div></div><div class="note">StockTwits/Reddit財報後數據本次未取得可靠來源,進度條僅為視覺佔位(中性),不代表數據。GuruFocus:51位大師中23位加碼、25位減碼(意見分歧)</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value">Strong Buy,60位</div><div class="note">均值$331.43、中位$330(範圍$230~$405);42 SB/16 B/2 H/0 S;財報後18家中位$335,下調多為小幅(多數-1%~-8%),個別大幅下修Citizens -12.7%、Oppenheimer -10.9%</div></div>
-  <div class="card"><div class="label">獲利預估路徑</div><div class="value">FY2027E $10.56</div><div class="note">FY2026E $12.85(含Q2一次性利得);營收FY2026E $828.4B、FY2027E約$950.0B(+14.7%,stockanalysis「Revenue Next Year」);FY2028E共識為付費資料,查無</div></div>
-</div>
-
-<h2>估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>共識EPS</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬</th></tr>
-  <tr><td>2026(今年度)</td><td>$12.85(含Q2 $53.4B一次性Anthropic利得)</td><td>—</td><td>不適用(利得使EPS失真)</td><td>—</td></tr>
-  <tr><td>2027(+1年)</td><td>$10.56(stockanalysis「EPS Next Year」;口徑未明)</td><td>24~28x</td><td>$253~$296(中值$275)</td><td class="green">約 +14.4%</td></tr>
-  <tr><td>2028(+2年)</td><td>查無(共識為付費資料)</td><td>—</td><td>查無</td><td>—</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">以現價22.8x/FY2027E計,純靠獲利成長與倍數回到自身財報前水準,12個月隱含報酬約+14%;目標價$330(+37.3%)需要EPS上修或倍數擴張至約31x。stockanalysis頁首Forward P/E 24.28x換算EPS約$9.90,與$10.56有落差,口徑差異查無說明,本頁以$10.56為準。</div>
-
-<h2>四種股價情境</h2>
-<!-- 刻度 190~420;left% = (價格-190)/230×92+4 -->
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:16.6%"><div class="lbl">Bear(3~6月)</div><div class="price red">$211~$232</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:35.6%"><div class="lbl">Base(6~12月)</div><div class="price amber">$253~$285</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:60.0%"><div class="lbl">Bull(12~18月)</div><div class="price green">$315~$345</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:84.0%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">$375~$405</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:24.1%"><div class="arrow">▲</div><div class="price">$240.35</div><div class="lbl">現價</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬(中值)</th></tr>
-  <tr><td class="red">Bear</td><td>$211~$232</td><td>AWS成長回落、廣告疲弱延續,資本支出報酬疑慮使倍數壓到約20~22x×FY2027E EPS $10.56(下緣約等於trailing P/E多年低點約20x,也接近失效價$210)</td><td class="red">約 -7.8%($221.5)</td></tr>
-  <tr><td class="amber">Base</td><td>$253~$285</td><td>AWS維持約39~40%成長、資本支出符合指引,倍數回到財報前24~27x×FY2027E EPS $10.56(10/7為24.8x)</td><td>約 +11.9%($269)</td></tr>
-  <tr><td class="green">Bull</td><td>$315~$345</td><td>AWS依指引>40%且EPS上修,約30~32.5x×FY2027E EPS $10.56;對應共識中位$330與財報後18家中位$335</td><td class="green">約 +37.3%($330)</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>$375~$405</td><td>對應Goldman Sachs $370、BMO $390至街上最高目標價$405;因FY2028E共識EPS查無,僅以目標價區間錨定,信度低</td><td class="green">約 +62.3%($390)</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|逆勢分批,適合中長期</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>倉位</th></tr>
-      <tr><td>第一批</td><td class="green">$232~$238</td><td>30%</td></tr>
-      <tr><td>第二批</td><td class="green">$220~$230</td><td>30%</td></tr>
-      <tr><td>第三批</td><td class="green">$210~$218</td><td>40%</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">第一批約對應10/30盤中低點$229.36附近的回測;硬停損:收盤跌破 <b class="red">$210</b> = AWS加速論與資本支出報酬論同時被否定(約等於FY2027E EPS×19.9x),無條件出場</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢突破,適合波段</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:收盤站上$263(10/19~21收盤約$262.4~$262.6的壓力區)且帶量,同時FCF惡化趨勢未擴大<br>
-    進場區:<b class="green">$264~$270</b><br>
-    移動停利:跌破10日均線或高點回檔8%<br>
-    假突破失效:觸發後5個交易日內收盤跌破$254(財報前10/28收盤$254.60)即出場</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">$211~240</td><td>EPS $9.6 × 22~25x;資本支出再升、自由現金流惡化</td><td class="red">約 -17.5%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">$306~350</td><td>EPS $10.93 × 28~32x;AWS 維持 35% 以上成長</td><td class="green">約 +20.0%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">$380~414</td><td>EPS $11.5 × 33~36x;AWS 重回 40% 以上,自研晶片放量</td><td class="green">約 +45.3%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">$420~462</td><td>EPS $14 × 30~33x;2028 年自由現金流轉正</td><td class="green">約 +61.4%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div class="tw fit"><table><tr><th>批次</th><th>價位</th><th>倉位</th></tr><tr><td>第一批</td><td class="green n">263~272</td><td>35%(約 24.1~24.9x)</td></tr><tr><td>第二批</td><td class="green n">253~262</td><td>35%(約 23.1~24.0x)</td></tr><tr><td>第三批</td><td class="green n">244~252</td><td>30%(約 22.3~23.1x)</td></tr></table></div>
+<div class="note">硬停損:收盤跌破 <b class="red">243</b>,距現價 -11.1%。在 11/25 收盤低點 244.43 美元之下;約 22x,跌破代表市場不再容忍負自由現金流。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">$280</b>,且量能放大<br>
+進場區:$280~288<br>
+假突破:觸發後兩日內收回 $272 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">第一次減碼(兩軌共用)</div><div class="value amber">$315~$345</div><div class="note">賣出25~50%;Bull區/分析師共識中位$330已達陣</div></div>
-  <div class="card"><div class="label">第二次減碼(兩軌共用)</div><div class="value amber">$375~$405</div><div class="note">Stretched區;續抱條件是AWS成長續維持40%以上、自由現金流與負債趨勢止惡化</div></div>
+<div class="card"><div class="label">第一次減碼</div><div class="value amber">$328~350</div><div class="note">賣出 25~35%;到達目標價與 Base 區上緣</div></div>
+<div class="card"><div class="label">第二次減碼</div><div class="value amber">$380~414</div><div class="note">再賣 25~35%;續抱條件是 Bull 情境的假設已兌現</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">⓪ <b>事件</b>:10/29盤後Q3財報AWS +39%(營收$46.0B、在手訂單$578B、營業利益率13.9%創高),但EPS $1.89低於共識$1.96、廣告$19.64B低於預期$20.82B、TTM自由現金流-$42.4B、長期負債9個月升至$173.1B,2026資本支出維持約$2,200億且2027「更多」;股價10/30收$240.35,財報後兩日-5.6%。</div>
-<div class="concl">① <b>催化劑</b>:最近下跌的真正原因是AWS成長39%低於買方預期的42~43%,加上自由現金流與負債惡化,在Alphabet/Meta同樣的FCF疑慮與10/30科技股賣壓下被放大;但很少人討論的是Q3本業其實更乾淨(營業利益+61%、EPS不含一次性利得),真正的惡化在資產負債表,從淨現金轉為淨負債約$58.9B。</div>
-<div class="concl">② <b>估值</b>:如果你相信AWS能依指引在2027、2028年維持40%以上成長,那麼以22.8x FY2027E EPS($10.56)衡量,亞馬遜相較分析師共識中位$330便宜約27%、相較自身財報前倍數(24.8x)便宜8%,但相較倍數壓得更深的GOOGL(約18.4x)仍屬溢價。</div>
-<div class="concl">③ <b>結論</b>:這是一筆建議偏多、左側分批的中長期投資,原因是共識中位$330較現價高37.3%、與停損$210的報酬風險比約3:1,但$330相當於31.3x FY2027E EPS,需AWS加速與EPS上修配合,且FCF與負債趨勢尚未止惡化,故不宜一次進場,收盤跌破$210無條件出場;下一個驗證點是2027年2月初的Q4財報。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/02/05(約)</span>AMZN Q4 2026 財報(日期依往例推估):AWS 成長率、2027 年資本支出與自由現金流</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:股價創下近一個月新高的真正原因是<b>雲端訂單能見度拉長到 2028 年</b>;但很少人討論的是擴產全靠舉債,淨負債已接近 1,900 億美元。</div>
+<div class="concl">② <b>估值</b>:如果你相信算力訂單會變成營收,現價 25.0x 屬於<b>合理偏低</b>。</div>
+<div class="concl">③ <b>結論</b>:偏多——目標價 $328(+20.0%),失效價 $243(-11.1%),報酬風險比 1.8。分批買,觀察 1 月底的資本支出指引。</div>
 <footer>
-資料時間:股價/成交量(<a href="https://stockanalysis.com/stocks/amzn/history/" target="_blank" rel="noopener">stockanalysis.com歷史行情</a>,2026/10/30收盤);市值、52週區間、Forward P/E、共識目標價與評等分布(<a href="https://stockanalysis.com/stocks/amzn/" target="_blank" rel="noopener">stockanalysis.com</a>、<a href="https://stockanalysis.com/stocks/amzn/forecast/" target="_blank" rel="noopener">forecast</a>,S&amp;P Global資料);Q3 2026財報數字、資產負債表與Q4財測(<a href="https://www.sec.gov/Archives/edgar/data/0001018724/000101872426000038/amzn-20260930xex991.htm" target="_blank" rel="noopener">SEC 8-K新聞稿</a>、<a href="https://www.cnbc.com/2026/10/29/amazon-amzn-q3-earnings-report-2026.html" target="_blank" rel="noopener">CNBC財報報導</a>、<a href="https://www.datastudios.org/post/amazon-q3-2026-results-aws-39-percent-growth-46-billion-220-billion-capex" target="_blank" rel="noopener">DataStudios</a>、<a href="https://www.techloy.com/amazon-q3-2026-earnings-aws-free-cash-flow-debt/" target="_blank" rel="noopener">Techloy</a>);分析師財報後反應(<a href="https://www.cnbc.com/2026/10/30/amazon-earnings-analysts-stock.html" target="_blank" rel="noopener">CNBC</a>、<a href="https://finance.yahoo.com/markets/stocks/articles/amzn-analysts-split-earnings-td-123055691.html" target="_blank" rel="noopener">Yahoo Finance</a>、<a href="https://www.defenseworld.net/2026/10/31/amazon-com-nasdaqamzn-stock-price-target-lowered-at-morgan-stanley.html" target="_blank" rel="noopener">Defense World</a>);財報後股價與技術面看法(<a href="https://www.benzinga.com/trading-ideas/technicals/26/10/62758638/stock-of-the-day-is-this-the-bottom-for-amazon" target="_blank" rel="noopener">Benzinga</a>、<a href="https://www.tradingkey.com/analysis/stocks/us-stocks/262258383-stock-amzn-amazon-alphabet-google-price-prediction-tradingkey" target="_blank" rel="noopener">TradingKey</a>、<a href="https://www.gurufocus.com/news/9160080/amazon-amzn-faces-severe-selloff-amid-earnings-concerns" target="_blank" rel="noopener">GuruFocus</a>,均為第二手);同業(<a href="https://www.cnbc.com/2026/10/22/meta-stock-q3-earnings-free-cash-flow.html" target="_blank" rel="noopener">CNBC Meta</a>、<a href="https://www.tikr.com/blog/microsoft-reports-october-28-with-hyperscalers-down-a-quarter-since-may-cash-flow-is-the-test" target="_blank" rel="noopener">TIKR Microsoft</a>、本站Alphabet頁與Nvidia頁);FTC案沿用前次資料(<a href="https://www.outlookbusiness.com/corporate/ftc-22-us-states-sue-amazon-over-alleged-20-bn-ad-auction-manipulation" target="_blank" rel="noopener">Outlook Business</a>)。<br>
-「查無」欄位代表公開來源未取得精確數字,不做推測。四情境價位與交易計畫為分析框架推導,非精確預測。部分資料(各券商目標價、同業倍數、技術面支撐)為二手引述,以來源原文為準;下次財報日期為依去年同期推估。<br>
-<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
+股價基準:2026/12/23 收盤(美東);製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>2027 年資本支出正式指引。
+<br>主要來源:<ul><li><a href="https://stockanalysis.com/stocks/amzn/forecast/" rel="noopener">stockanalysis.com AMZN 預估與財務數據</a></li><li><a href="https://finance.yahoo.com/quote/AMZN/history" rel="noopener">Yahoo Finance 日線收盤價</a></li><li><a href="https://news.cnyes.com/news/id/6666881" rel="noopener">鉅亨網 Jassy 專訪</a></li><li><a href="https://news.cnyes.com/news/id/6665836" rel="noopener">鉅亨網 四大雲端資本支出</a></li><li><a href="https://news.cnyes.com/news/id/6695139" rel="noopener">鉅亨網 意法半導體長約</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>

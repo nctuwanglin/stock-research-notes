@@ -14,6 +14,9 @@
 """
 import argparse, glob, json, os, re, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from update_freshness import RATING_LABEL, apply_split, scale_suspect  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LADDER_TOL = 1.5      # 情境圖座標容差(百分點)
 PCT_TOL    = 1.0      # 百分比重算容差(百分點)
@@ -73,7 +76,7 @@ def extract(html):
     # 四情境標記(不含現價▲)
     marks = []
     for m in re.finditer(
-            r'<div class="mark"[^>]*style="left:\s*([\d.]+)%"[^>]*>(.*?)(?=<div class="mark|</div>\s*<table|\Z)',
+            r'<div class="mark(?: hi)?"[^>]*style="left:\s*([\d.]+)%"[^>]*>(.*?)(?=<div class="mark|</div>\s*<table|\Z)',
             html, re.S):
         left, blk = float(m.group(1)), m.group(2)
         pm = re.search(r'<div class="price[^"]*"[^>]*>\s*([^<]+?)\s*</div>', blk)
@@ -92,7 +95,7 @@ def extract(html):
 
 # ---------------- 檢查規則 ----------------
 
-def check_file(fname, html, meta, close):
+def check_file(fname, html, meta, close, shown=None):
     """回傳 [(level, rule, message), ...]"""
     out = []
     E = lambda r, m: out.append(('ERROR', r, m))
@@ -180,7 +183,7 @@ def check_file(fname, html, meta, close):
     # R10 三年估值路徑的報酬欄:全站統一用「累積報酬」(中值/分析基準價 − 1)。
     #     原本表頭寫「年化」但 73/84 列填的其實是累積,且多數列的持有期間根本沒定義。
     if js_price:
-        sec = re.search(r'<h2>三年估值路徑</h2>\s*<table>(.*?)</table>', html, re.S)
+        sec = re.search(r'<h[23]>三年估值路徑</h[23]>\s*(?:<div class="tw[^"]*">)?<table>(.*?)</table>', html, re.S)
         if sec:
             for row in re.findall(r'<tr>(.*?)</tr>', sec.group(1), re.S)[1:]:
                 tds = re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)
@@ -201,6 +204,97 @@ def check_file(fname, html, meta, close):
         if o != c2:
             E('R9-標籤不平衡', f'<{tag}> {o} 個 vs </{tag}> {c2} 個(相差 {o-c2:+d})')
 
+    # R11 價位量級:現價與基準價差到 0.35 倍以下或 3 倍以上,多半是分割/減資沒換算
+    if scale_suspect(shown or meta, close):
+        W('R11-價位量級', f'基準價 {js_price:g} 對最新收盤 {close:g},可能有股票分割或減資,需換算後重新分析')
+
+    # R12 頁內評等與登錄檔一致(取 .vrate 開頭;舊頁有「中性偏多」這類附註,只比對字首)
+    m = re.search(r'<span class="vrate[^"]*">\s*([^<]+?)\s*</span>', html)
+    if m and rating in RATING_LABEL and not m.group(1).startswith(RATING_LABEL[rating][0]):
+        E('R12-評等不一致', f'頁內評等「{m.group(1)}」,stocks.json 為 {rating}({RATING_LABEL[rating][0]})')
+
+    out += check_markup(html)
+    return out + check_placeholders(html)
+
+
+# 只給腳本定位用、本來就不需要樣式的 class
+HOOK_CLASSES = {'autodispo', 'dispostat', 'calpanel'}
+
+
+def check_markup(html):
+    """R13 用了沒定義的 class / CSS 變數(靜默失效,看起來像版面怪怪的卻沒有錯誤訊息)。"""
+    css = ' '.join(re.findall(r'<style>(.*?)</style>', html, re.S))
+    body = re.sub(r'<(style|script)>.*?</\1>|<!--.*?-->', '', html, flags=re.S)
+    known = set(re.findall(r'\.([A-Za-z_][\w-]*)', css)) | HOOK_CLASSES
+    used = {c for v in re.findall(r'class="([^"]*)"', body) for c in v.split()}
+    out = []
+    if used - known:
+        out.append(('ERROR', 'R13-未定義樣式', '用了沒定義的 class:' + '、'.join(sorted(used - known))))
+    miss = set(re.findall(r'var\((--[\w-]+)', html)) - set(re.findall(r'(--[\w-]+)\s*:', css))
+    if miss:
+        out.append(('ERROR', 'R13-未定義樣式', '用了沒定義的 CSS 變數:' + '、'.join(sorted(miss))))
+    return out
+
+
+PRIVATE = re.compile(r'持股成本|平均成本|均價成本|我的持股|本人持有|證券帳[戶號]')
+EMAIL = re.compile(r'[\w.+-]+@[\w-]+\.[\w.]+')
+
+
+def check_private(name, text):
+    """R14 公開網站不得出現個人持股、帳戶或信箱。"""
+    hits = sorted(set(PRIVATE.findall(text)) | {'電子信箱' for m in EMAIL.findall(text) if 'noreply' not in m})
+    return [('ERROR', 'R14-個資', f'{name} 出現 ' + '、'.join(hits))] if hits else []
+
+
+def check_index(index, stocks, exists):
+    """R15 首頁卡片 ↔ stocks.json ↔ 檔案 三方一致。exists(檔名) -> bool"""
+    out = []
+    E = lambda m: out.append(('ERROR', 'R15-首頁不一致', m))
+    cards = {}
+    for m in re.finditer(r'<a class="item"([^>]*)>(.*?)</a>', index, re.S):
+        a = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(1)))
+        code = a.get('data-code')
+        if code in cards:
+            E(f'{code} 有兩張卡片')
+        cards[code] = (a, m.group(2))
+    for code in sorted(set(stocks) - set(cards)):
+        E(f'{code} 已登錄但首頁沒有卡片')
+    for code, (a, body) in cards.items():
+        v = stocks.get(code)
+        if not v:
+            E(f'{code} 有卡片但 stocks.json 沒登錄')
+            continue
+        if a.get('href') != v['file']:
+            E(f"{code} 連結 {a.get('href')} 與登錄檔 {v['file']} 不同")
+        if not exists(a.get('href', '')):
+            E(f"{code} 連結的檔案 {a.get('href')} 不存在")
+        if a.get('data-concl') != v['rating']:
+            E(f"{code} data-concl={a.get('data-concl')} 與評等 {v['rating']} 不同")
+        if (a.get('data-market') == 'us') != (v['market'] == 'us'):
+            E(f'{code} data-market 與登錄檔市場不同')
+        m = re.search(r'評等:\s*([^<(]+)', body)
+        lab = RATING_LABEL[v['rating']][0]
+        if m and not m.group(1).strip().startswith(lab):
+            E(f'{code} 卡片評等「{m.group(1).strip()}」,登錄檔為 {lab}')
+        m = re.search(r'資料 (\d{4}/\d{2}/\d{2})', body)
+        if m and m.group(1) != v['analysis_date'].replace('-', '/'):
+            out.append(('WARN', 'R15-首頁不一致', f"{code} 卡片資料日 {m.group(1)},登錄檔為 {v['analysis_date']}"))
+    return out
+
+
+def check_calendar(events, stocks):
+    out = []
+    for e in events:
+        if e.get('code') not in stocks:
+            out.append(('ERROR', 'R16-日曆', f"{e.get('code')} 不在 stocks.json"))
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', e.get('date', '')):
+            out.append(('ERROR', 'R16-日曆', f"{e.get('code')} 日期格式錯誤:{e.get('date')}"))
+    return out
+
+
+def check_placeholders(html):
+    out = []
+    E = lambda r, m: out.append(('ERROR', r, m))
     # R8 佔位符不得殘留
     for ph in ('目標價載入中', '籌碼資料更新中', '現價更新中'):
         if ph in html:
@@ -238,11 +332,31 @@ def main():
         close = num(pe.get('close')) if isinstance(pe, dict) else None
         with open(path, encoding='utf-8') as f:
             html = f.read()
-        issues = check_file(fname, html, meta, close)
+        # 已知有分割時,用換算後的價位比對(與頁面顯示同一口徑)
+        shown = apply_split(meta, pe.get('split_factor')) if isinstance(pe, dict) else meta
+        issues = check_file(fname, html, meta, close, shown) + check_private(fname, html)
         if issues:
             report[fname] = issues
             n_err += sum(1 for i in issues if i[0] == 'ERROR')
             n_warn += sum(1 for i in issues if i[0] == 'WARN')
+
+    # 跨檔檢查:首頁、日曆、note 資料檔
+    if not args.file:
+        index = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+        site = {'index.html': check_index(index, stocks, lambda f: os.path.exists(os.path.join(ROOT, f)))
+                + check_markup(index) + check_private('index.html', index),
+                'data/calendar.json': check_calendar(load_json('data/calendar.json').get('events', []), stocks)}
+        extra = [f for f in files if f not in by_file]
+        if extra:
+            site['index.html'].append(('ERROR', 'R15-首頁不一致', '有頁面沒登錄在 stocks.json:' + '、'.join(extra)))
+        for p in glob.glob(os.path.join(ROOT, 'data', '**', '*.json'), recursive=True):
+            rel = os.path.relpath(p, ROOT)
+            site[rel] = site.get(rel, []) + check_private(rel, open(p, encoding='utf-8').read())
+        for k, v in site.items():
+            if v:
+                report[k] = v
+                n_err += sum(1 for i in v if i[0] == 'ERROR')
+                n_warn += sum(1 for i in v if i[0] == 'WARN')
 
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
@@ -252,9 +366,9 @@ def main():
             print(f'\n── {fname}  [{code}]')
             for lvl, rule, msg in issues:
                 print(f'   {"✗" if lvl=="ERROR" else "!"} {lvl:5} {rule:18} {msg}')
-        clean = len(files) - len(report)
+        clean = len(files) - sum(1 for f in report if f in files)
         print(f'\n{"="*74}')
-        print(f'檢查 {len(files)} 份:乾淨 {clean}、有問題 {len(report)}  |  ERROR {n_err}、WARN {n_warn}')
+        print(f'檢查 {len(files)} 份:乾淨 {clean}、有問題 {len(files) - clean}  |  ERROR {n_err}、WARN {n_warn}')
         by_rule = {}
         for issues in report.values():
             for lvl, rule, _ in issues:
