@@ -6,291 +6,183 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>永豐金 (2890) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  .badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
-  .badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
-  .badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin:0 0 20px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdict{font-size:15px;margin-bottom:8px;}
-  .verdict b{font-size:18px;font-weight:800;}
-  .verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .backhome{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:8px;}
-  .backhome:hover{color:var(--blue);}
-  .instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);}
-/* ==== shared-overrides v3 ==== */
-  /* 停損已觸發提示(由 update_freshness.py 每日重算後注入 .verdict 內) */
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  /* 平板以下:多欄表格改為可局部橫捲,避免撐破整頁 */
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    /* 卡片內的長數字串(如 YoY+30.83%)屬不可斷詞,會把 flex 項目撐寬 */
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  /* 手機:縮邊距、四情境圖改縱向清單(絕對定位的 nowrap 標籤在窄螢幕必然互相遮疊) */
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  /* 鍵盤操作可見焦點 */
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  /* 列印:深色底改白底、避免卡片與表格被切斷 */
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
 <body>
-
+<!-- 本頁由 scripts/build_note.py 依 data/notes/2890.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>永豐金 (2890) <span class="badge purple">事件:前三季自結EPS 2.49、9月單月34.3億(月減22%)</span> <span class="badge amber">估值:合理偏貴,現價已落在P/B×ROE區間中上段</span> <span class="badge amber">結論:中性,獲利續創高但股價已貼近目標價46,現增稀釋與ROE正常化未解</span><span class="autodispo" data-code="2890"></span></h1>
-<div class="sub">台股(TWSE)・金融控股(銀行為主體,永豐銀行+京城銀行+永豐金證券),2025年起取得Amret(柬埔寨)、京城銀行、匯立證券三項併購|事件後重分析(9月自結與前三季成績驗證版,評等維持中性,目標價46不變、錨點仍為P/B×ROE)|股價截至 2026/10/30 收盤,製表 2026/10/31|<span class="dispostat" data-code="2890">未列入處置股/注意股名單(對照處置股儀表板 2026/12/24 資料)</span></div>
-
+<h1>永豐金 (2890) <span class="badge amber">評等:中性</span><span class="autodispo" data-code="2890"></span></h1>
+<div class="sub">金控(銀行、證券)|股價為 2026/12/24 收盤|財報資料到 2026 Q3|製表 2026/12/24|<span class="dispostat" data-code="2890">未列入處置股/注意股名單(對照處置股儀表板 2026/12/24 資料)</span></div>
+<div class="keyline"><b>事件</b> 11 月獲利只剩 4.66 億元,月減 73%;股價已低於 35.15 元的現增價</div>
+<div class="keyline"><b>估值</b> 合理|近四季本益比 11.02x、淨值比 1.69x,仍高於多數同業,但 ROE 正在下滑</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">35</span>(收盤跌破即出場)</span></div>
-  <div class="verdict" data-code="2890">現價 <b>32.65</b> → 目標價 <b>46</b><span class="up"> (+40.9%)</span><span class="stopalert">⚠ 停損已觸發:收盤 32.65 已跌破失效價 35,左側分批計畫暫停適用,待重新分析後更新</span><span class="flat" style="display:block;font-size:12.5px;margin-top:6px">分析內容停在 2026/10/30(55 天前),僅現價每日更新</span></div>
-  <div class="vbasis">推導依據:錨點為P/B×ROE——2026年底預估每股淨值約20.1元(6/30母公司權益2,650億+Q3獲利123億+Q4假設約100億+現增225億,除以154.22億股,不計OCI)×P/B 2.0~2.5x(對應正常化ROE約13~14.5%)=40.2~50.3(中值45.3),目標價取46(約2.3x)。前九月年化ROE 18.36%含證券牛市與京城呆帳回沖,不外推;9月單月34.3億年化僅約15%(以現增前權益計)、以現增後權益計約13%,與13~14.5%的正常化假設相符。P/E與殖利率法僅作交叉檢核、不與錨點平均。現價46.5距目標-1.1%落在中性帶(-10%~+10%);失效價35約為P/B 1.74x(對應ROE約12%)且逼近現增認購價35.15,距現價約-25%,10月兩波大盤急殺均未逼近</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">31</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 1.2</span></div>
+<div class="verdict" data-code="2890">現價 <b>32.65</b> → 目標價 <b>34.65</b><span class="up"> (+6.1%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>2026 年底每股淨值 19.8 × 1.6~1.9x = 31.7~37.6,取 1.75x = <b>34.65</b>。以正常化 ROE 12~13%、資金成本 8.5%、長期成長 3% 推算為 1.64~1.82x,取 1.75x。上次 2.3x 建立在 13~14.5% 的 ROE,已被 10、11 月獲利否定。</div>
 </div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/10/30</th><th>本次<br>2026/12/24</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">46.5</td><td class="n">32.65</td><td class="red">-29.8%</td></tr><tr><td>目標價</td><td class="n">46</td><td class="n">34.65</td><td class="red">-24.7%</td></tr><tr><td>分析當時的上檔</td><td class="n">-1.1%</td><td class="n">+6.1%</td><td>—</td></tr><tr><td>失效價</td><td class="n">35</td><td class="n">31</td><td>舊失效價已在 2026/12/16 收盤跌破;期間最低收盤 31.95(12/23)</td></tr><tr><td>評等</td><td class="amber">中性</td><td class="amber">中性</td><td>不變</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>上次要看單月獲利能否回到 34 億元,結果 10 月 17.56 億、11 月 4.66 億元,條件失敗。正常化 ROE 下修 1.5 個百分點,淨值比由 2.3x 降到 1.75x,目標價從 46 降到 34.65。</div>
+<div class="flow warn"><b>已持有者留意:</b>上次失效價 35 元已在 12/16 收盤跌破,那次的計畫已經結束。單月獲利沒有回到 25 億元之前,反彈不宜加碼。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價(10/30收盤)</div><div class="value">46.5</div><div class="note">較10/02收盤44.05高5.6%;10/27盤中高點47.5為年內新高,收盤回落至46.5</div></div>
-  <div class="card"><div class="label">前九月EPS</div><div class="value green">2.49</div><div class="note">累計淨利367.76億,年增79%,創同期新高;9月單月34.32億(月減22%、年增39%)</div></div>
-  <div class="card"><div class="label">永豐金證券前九月獲利</div><div class="value green">116.46億</div><div class="note">年增142%;9月單月約14.4億(前九月116.46減前八月102.02)</div></div>
-  <div class="card"><div class="label">今年(2026)區間</div><div class="value">28.15~47.5</div><div class="note">低點28.15為2/2盤中,高點47.5為10/27盤中(TWSE日成交資料);2025封關價28.6</div></div>
-  <div class="card"><div class="label">每股淨值 / ROE</div><div class="value">18.29 / 18.36%</div><div class="note">每股淨值為6/30公司參考淨值(母公司權益2,650億÷147.8億股=17.93,口徑差異未明);ROE為前九月年化(H1為18.98%)</div></div>
-  <div class="card"><div class="label">現金增資</div><div class="value amber">35.15元 × 6.4億股</div><div class="note">募資約225億,稀釋約4.3%;10/07已除權,11/02~11/06繳款(依前期報導推算,公司公告查無);永豐餘兩子公司擬最多出資17.3億參與</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">32.65</div><div class="note">前一日 31.95(+2.2%);今年以來 +16.4%;距今年高點 -31%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">27.6~47.5</div><div class="note">低點 02/02、高點 10/27</div></div>
+<div class="card"><div class="label">11 月營收</div><div class="value ">57.99 億</div><div class="note">月增 -21.5%、年增 -7.0%;前 11 月累計 +41.0%</div></div>
+<div class="card"><div class="label">本益比 / 淨值比</div><div class="value ">11.02x / 1.69x</div><div class="note">交易所公布,近四季 EPS、12/23 收盤價計</div></div>
+<div class="card"><div class="label">前 11 月稅後純益</div><div class="value ">389.98 億</div><div class="note">每股 2.63 元;11 月單月只有 4.66 億元</div></div>
+<div class="card"><div class="label">前三季 EPS</div><div class="value ">2.49 元</div><div class="note">每股淨值 18.95 元(9/30)</div></div>
 </div>
-
-<h2>① 催化劑分析 — 為什麼獲利創高、股價卻在現增訂價後回落?</h2>
-<ul class="timeline">
-  <li><span class="date">2026年5月</span>惠譽將永豐金及永豐銀行評等展望由穩定調為正向(長期發行人評等BBB+),理由為京城銀行合併後業務版圖與獲利能力預期提升。</li>
-  <li><span class="date">2026/06/23(Q1法說)</span>Q1 EPS 0.76、每股淨值18.31、年化ROE 17.1%。</li>
-  <li><span class="date">2026/08/12</span>現金增資200億元向證期局送件(暫訂發行價31.25元、6.4億股),其中125億元投入永豐金證券、75億元償還金控負債。</li>
-  <li><span class="date">2026/08/25(H1法說)</span>上半年稅後淨利244.93億元(年增94%)、EPS 1.66、年化ROE 18.98%;Q2單季135.19億元(年增150%),Q2 EPS 0.9;逾放比0.23%、備抵呆帳覆蓋率由769%降至618%、成本收入比Q2 46%(Q1 42%);配發率目標65~70%、以現金股利為主。</li>
-  <li><span class="date">2026/09/08前後</span>公告8月自結:單月稅後淨利44.12億元,前八月累計333.44億元(年增84%)、EPS 2.26、年化ROE 18.83%;永豐銀行172.45億(年增19%)、京城銀行48.19億、永豐金證券102.02億(年增157%)。</li>
-  <li><span class="date">2026/09/17</span>股價盤中最高46.3、收盤45.95創高;其後現增訂價的消息使價格回落至44附近。</li>
-  <li><span class="date">2026/09/30</span>現增發行價確定為35.15元(募資約225億元),較當日收盤44.25元折價約20.6%;原股東認購80%、員工10%、公開承銷10%;認股基準日10/13,最後過戶日10/08,依報導10/06為最後含權買進日、10/07除權交易。</li>
-  <li><span class="date">2026/10/08</span>公告9月自結:單月稅後淨利34.32億元(月減22%、年增39%),前九月累計367.76億元(年增79%)、EPS 2.49、年化ROE 18.36%;月減主因創投子公司資本利得減少與京城銀行提存費用增加。永豐銀前九月189.73億(年增18%,9月單月17.28億)、永豐金證券116.46億(年增142%)、京城銀51.04億(對金控貢獻44.33億,9月單月2.85億、月減43%)。</li>
-  <li><span class="date">2026/10/13~10/30</span>大盤10/13~10/15與10/29~10/30兩波急殺(10/30外資單日賣超約688億、加權指數跌1,156點),永豐金卻自10/02的44.05走高至10/27盤中47.5、10/30收46.5;同期自營商10日累計買超約2.4萬張、投信買超約9,400張,主動式ETF持股增至5檔10,610張。10/28永豐餘兩子公司公告擬最多出資17.3億元參與現增。</li>
-  <li><span class="date">警訊</span>真正的催化劑是證券經紀手續費暴增(H1證券淨利年增249%)與三項併購綜效推升前八月EPS 2.26;但很少人討論的是①集團資本適足率從2025年底134.21%降至2026年5月119.02%,200億現增是證券業務擴張「吃資本」的結果而非單純的成長加碼;②證券ROE 34.86%與京城銀行H1獲利受惠呆帳費用回沖,皆屬景氣與一次性因素,前八月年化ROE 18.83%不應外推;③股本由147.82億股增至154.22億股(+4.33%),且配發率目標由71%調降至65~70%,2027年起EPS與每股淨值成長都會被稀釋;④ 新增觀察:Q3單季淨利約122.8億(前九月367.76減H1 244.93),較Q2的135.19億季減約9%,9月單月34.3億為月減22%,前九月年化ROE由前八月18.83%降至18.36%,獲利高點可能已過。</li>
-</ul>
-
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/11/16</span>225 億元現金增資完成,用於證券業務與降低槓桿。 <span class="src">[<a href="https://blog.fugle.tw/post/earnings-call-2890-2026-11-23" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/16~11/20</span>AI 估值殺盤:加權指數 11/16 跌 2,635 點、11/20 跌 2,393 點,當週跌 17.5%;費城半導體 11/20 單日跌逾 10%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6668992" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/23</span>法說:配發率維持 65~70%、以現金為主;前三季年化 ROE 18.32%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6670131" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/09</span>11 月獲利 4.66 億元,月減 73%;創投評價損失、京城銀呆帳與所得稅費用增加。 <span class="src">[<a href="https://news.cnyes.com/news/id/6684799" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/21~12/23</span>美國參眾兩院通過對中晶片管制法案,加權 12/23 跌 3.61%;同日美中宣布貿易休兵延長半年,加權 12/24 反彈 2.06% 收 38,040 點。 <span class="src">[<a href="https://news.cnyes.com/news/id/6702566" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>股價跌破現增價的真正原因是<b>11 月獲利突然掉到 4.66 億元</b>;但很少人討論的是銀行本業當月仍賺近 13 億元,壞在創投、呆帳與稅。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">前九月稅後純益367.76億元、年增79%,EPS 2.49元、年化ROE 18.36%皆創同期新高;永豐銀前九月189.73億(第六年創同期新高)、永豐金證券116.46億(年增142%),京城銀逾放比0.14%、永豐銀0.25%,資產品質穩定。<div class="src">— 經濟日報、MoneyDJ,2026/10/08</div></div>
-    <div class="quote">現增價35.15元較市價折價約20.6%,每張約有9,100元價差;現增後金控資本適足率試算由119.02%升至137.99%,證券子公司由270.43%升至436.51%,預計年省利息支出約1.5億元。<div class="src">— ETtoday、Business Insider Taiwan,2026/09/30</div></div>
-  </div>
-  <div>
-    <h2>空方觀點</h2>
-    <div class="quote">獲利高度仰賴台股成交熱度:證券子公司H1ROE 34.86%、經紀手續費年增160%,10月大盤兩波急殺若帶動成交量與股價回落,這塊獲利會快速縮水;9月單月已月減22%(創投資本利得減少、京城提存增加),且備抵呆帳覆蓋率由769%降至618%、Q2成本收入比升至46%,獲利品質邊際轉弱。<div class="src">— 本站整理自H1法說揭露(poorstock/自由財經,2026/08/25)</div></div>
-    <div class="quote">現增新股6.4億股使股本增加4.33%,且配發率由原先偏高水準調降至65~70%、減少股票股利;2027年EPS與ROE將被稀釋,P/B 2.4x的評價需要ROE維持在14%以上才站得住腳(本站推演)。<div class="src">— 本站觀察(依法說配發率目標與現增股數推算)</div></div>
-  </div>
-</div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構/調查</th><th>觀點/目標價</th><th>依據</th></tr>
-  <tr><td>惠譽(Fitch)</td><td>評等展望正向,長期發行人評等BBB+</td><td>2026年5月;預期京城銀行合併後業務擴張與獲利提升(銀行層級合併預計2027年Q1完成)</td></tr>
-  <tr><td>外資/投顧目標價</td><td style="color:var(--muted)">查無2026年9月以後可驗證日期的正式目標價與FactSet共識</td><td>搜尋曾出現「投顧目標價35元、EPS 2.27」之舊文,日期無法確認且遠低於現價,不予採信</td></tr>
-  <tr><td>主動式ETF持有</td><td>5檔,合計10,610.2張(較10/02的8,859.2張增加)</td><td>00401A(10/30增持)、00404A、00984A、00991A、00999A;各檔占其淨值1.17%/1.55%/2.51%/0.00%/1.20%(本機active-etf資料庫,2026/10/30)</td></tr>
-  <tr><td>三大法人(近10日)</td><td>外資+11,040張(買超5/10日)、投信+9,394張、自營商+23,698張,合計+44,131張</td><td>10/30外資淨賣2,244張、投信淨買3,556張、自營商淨買1,747張(TWSE T86,2026/10/15~10/30);自營商大買可能與現增認購套利避險有關(本站推測)</td></tr>
-</table>
-
-<h2>三大法人籌碼流向(近 10 個交易日)</h2>
+<div><h3>多方論點</h3><div class="quote">配發率 65~70%、現金為主,現增後雙重槓桿比率明年可降到 110% 左右。<div class="src">— <a href="https://news.cnyes.com/news/id/6670131" rel="noopener">鉅亨網,2026/11/23</a></div></div><div class="quote">2027 年放款目標中高個位數成長、手續費低雙位數成長,信用成本可望下降。<div class="src">— <a href="https://blog.fugle.tw/post/earnings-call-2890-2026-11-23" rel="noopener">富果整理法說重點,2026/11/23</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">11 月年化 ROE 只有 1.92%,京城銀呆帳提列增加。<div class="src">— <a href="https://news.cnyes.com/news/id/6684799" rel="noopener">鉅亨網,2026/12/09</a></div></div><div class="quote">公司預估 2027 年台股日均量約 1.1~1.2 兆元,經紀收入可能受影響。<div class="src">— <a href="https://blog.fugle.tw/post/earnings-call-2890-2026-11-23" rel="noopener">富果整理法說重點,2026/11/23</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">34.65</td><td>2026 年底每股淨值 × 1.75x</td></tr><tr><td>具名券商目標價(11 月後)</td><td class="n">查無</td><td>舊目標價都在現增與獲利下滑之前,不採用</td></tr></table></div>
+<h3>三大法人籌碼流向(近 10 個交易日)</h3>
 <div class="instflow" data-code="2890"><table><tr><th>法人</th><th>近 10 日累計</th><th>買超天數</th><th>最近一日</th></tr><tr><td>外資及陸資</td><td><span class="green">+51,092</span></td><td>5/10</td><td><span class="green">+14,352</span></td></tr><tr><td>投信</td><td><span class="red">-152,641</span></td><td>5/10</td><td><span class="red">-19,020</span></td></tr><tr><td>自營商</td><td><span class="green">+15,727</span></td><td>10/10</td><td><span class="green">+122</span></td></tr><tr class="hl"><td>三大法人合計</td><td><span class="red">-85,821</span></td><td>2/10</td><td><span class="red">-4,545</span></td></tr></table><table style="margin-top:10px"><tr><th>日期</th><th>外資及陸資</th><th>投信</th><th>自營商</th><th>合計</th></tr><tr><td>12/24</td><td><span class="green">+14,352</span></td><td><span class="red">-19,020</span></td><td><span class="green">+122</span></td><td><span class="red">-4,545</span></td></tr><tr><td>12/23</td><td><span class="green">+28,155</span></td><td><span class="red">-38,013</span></td><td><span class="green">+1,198</span></td><td><span class="red">-8,660</span></td></tr><tr><td>12/22</td><td><span class="green">+7,205</span></td><td><span class="red">-38,852</span></td><td><span class="green">+286</span></td><td><span class="red">-31,361</span></td></tr><tr><td>12/21</td><td><span class="green">+13,215</span></td><td><span class="red">-42,331</span></td><td><span class="green">+1,514</span></td><td><span class="red">-27,602</span></td></tr><tr><td>12/18</td><td><span class="green">+37,736</span></td><td><span class="red">-46,921</span></td><td><span class="green">+1,096</span></td><td><span class="red">-8,088</span></td></tr><tr><td>12/17</td><td><span class="red">-5,221</span></td><td><span class="green">+3,560</span></td><td><span class="green">+216</span></td><td><span class="red">-1,445</span></td></tr><tr><td>12/16</td><td><span class="red">-26,191</span></td><td><span class="green">+8,008</span></td><td><span class="green">+6,280</span></td><td><span class="red">-11,903</span></td></tr><tr><td>12/15</td><td><span class="red">-9,213</span></td><td><span class="green">+5,490</span></td><td><span class="green">+2,890</span></td><td><span class="red">-833</span></td></tr><tr><td>12/14</td><td><span class="red">-1,070</span></td><td><span class="green">+6,162</span></td><td><span class="green">+1,533</span></td><td><span class="green">+6,624</span></td></tr><tr><td>12/11</td><td><span class="red">-7,876</span></td><td><span class="green">+9,276</span></td><td><span class="green">+592</span></td><td><span class="green">+1,992</span></td></tr></table><div class="note" style="font-size:11.5px;margin-top:8px;color:var(--muted);line-height:1.7">資料期間 12/11~12/24(共 10 個交易日)|單位:張|外資及陸資已含外資自營商,自營商為自行買賣+避險合計|來源:TWSE T86 / TPEx 三大法人買賣明細,每日盤後自動更新。<br>僅呈現<b>買賣超流量</b>:交易所每日只公布外資及陸資持股比率,投信與自營商持股比率未公布,故三者一律以流量口徑呈現以便直接比較。</div></div>
 <!--/instflow-->
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">前九月EPS / 年化</div><div class="value green">2.49 / 3.32</div><div class="note">年化僅供參考:證券獲利處於景氣高點,2025全年EPS為1.97</div></div>
-  <div class="card"><div class="label">9月合併營收</div><div class="value green">84.42億</div><div class="note">年增29.84%、月減16.01%;累計837.81億、年增51.09%(TWSE t187ap05)</div></div>
-  <div class="card"><div class="label">每股淨值 / P/B</div><div class="value">18.29 / 2.54x</div><div class="note">6/30淨值與TWSE 10/30 P/B;依預估年底淨值20.1(含現增)為2.31x</div></div>
-  <div class="card"><div class="label">現金殖利率</div><div class="value">2.4%</div><div class="note">現金股利1.1元/46.5(另配股票股利0.2元);配發率目標65~70%</div></div>
-  <div class="card"><div class="label">主動式ETF持有度</div><div class="value amber">5檔,合計10,610.2張</div><div class="note">2026/10/30資料,00401A於10/30增持</div></div>
-  <div class="card"><div class="label">資本適足率</div><div class="value amber">119.02%</div><div class="note">2026年5月(2025年底134.21%);Q2/Q3最新值查無;現增後試算約137.99%</div></div>
+<div class="note">主動式台股 ETF 持有:4/25 檔,合計約 14,554 張(各檔 12/22~12/24 公布的持股)。</div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>公司</th><th>12/24 收盤</th><th>本益比(近四季)</th><th>淨值比</th><th>11 月營收年增</th><th>累計年增</th><th>定位差異</th></tr><tr><td>2887</td><td class="n">台新新光金</td><td class="n">32.1</td><td class="n">10.59x</td><td class="n">1.16x</td><td class="n">-54.9%</td><td class="n">+16.4%</td><td class="n">銀行、證券、壽險,合併後調整期</td></tr><tr class="hl"><td>2890</td><td class="n">永豐金</td><td class="n">32.65</td><td class="n">11.02x</td><td class="n">1.69x</td><td class="n">-7.0%</td><td class="n">+41.0%</td><td class="n">銀行與證券,2027/1 合併京城銀</td></tr><tr><td>2883</td><td class="n">凱基金</td><td class="n">28.65</td><td class="n">10.43x</td><td class="n">1.03x</td><td class="n">-75.4%</td><td class="n">+82.7%</td><td class="n">壽險與證券,獲利波動大</td></tr><tr><td>2881</td><td class="n">富邦金</td><td class="n">124.5</td><td class="n">12.45x</td><td class="n">1.46x</td><td class="n">-71.1%</td><td class="n">+3.5%</td><td class="n">壽險與產險為主,獲利規模最大</td></tr><tr><td>2882</td><td class="n">國泰金</td><td class="n">95.5</td><td class="n">11.06x</td><td class="n">1.34x</td><td class="n">-73.9%</td><td class="n">-5.4%</td><td class="n">壽險為主</td></tr><tr><td>2885</td><td class="n">元大金</td><td class="n">58.1</td><td class="n">12.33x</td><td class="n">1.96x</td><td class="n">-7.4%</td><td class="n">+78.1%</td><td class="n">證券比重高</td></tr><tr><td>2891</td><td class="n">中信金</td><td class="n">56.4</td><td class="n">13.4x</td><td class="n">1.53x</td><td class="n">-37.9%</td><td class="n">+13.6%</td><td class="n">銀行為主</td></tr></table></div>
+<div class="note">本益比與淨值比為交易所 12/23 公布值,同一天、同一口徑;營收取自 11 月月報。</div>
+<div class="flow"><b>估值判斷:合理</b>。永豐金 1.69x 淨值高於台新新光金與凱基金。溢價來自前三季 18% 的 ROE,但 10、11 月已明顯回落。<br><b>現價隱含什麼:</b>若用 1.75x 回推,32.65 等於市場只相信 18.66 的 2026 年底每股淨值,比本頁採用的 19.8 低 6%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 32.65 vs 中值</th></tr><tr class="hl"><td>★ 2026 年底每股淨值 × 倍數(採用)</td><td>9/30 每股淨值 18.95 元,加上 11 月完成的 225 億元現增(6.4 億股、每股 35.15 元)與本站估 Q4 獲利約 35 億元</td><td class="n">31.7~37.6(中值 34.65)</td><td class="green">低於中值 5.8%</td></tr><tr><td>本益比</td><td>本站估 2027 年 EPS 2.6 元 × 12~14x</td><td class="n">31.2~36.4(中值 33.8)</td><td class="muted">低於中值 3.4%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>每股淨值假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">2026</td><td>19.8(9/30 淨值 + 現增 + 本站 Q4 估計)</td><td class="n">1.6~1.9x</td><td class="n">31.7~37.6(中值 34.65)</td><td class="green">約 +6.1%</td></tr><tr><td class="n">2027(+1年)</td><td>20.7(本站假設 ROE 13%、配發率 67%)</td><td class="n">1.6~1.9x</td><td class="n">33.1~39.35(中值 36.23)</td><td class="green">約 +10.9%</td></tr><tr><td class="n">2028(+2年)</td><td>21.6(本站假設同上)</td><td class="n">1.6~1.9x</td><td class="n">34.55~41.05(中值 37.8)</td><td class="green">約 +15.8%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 25~50 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:17.8%"><div class="lbl">Bear(3~6月)</div><div class="price red">27.3~30.2</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:39.5%"><div class="lbl">Base(6~12月)</div><div class="price amber">31.7~37.6</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:60.6%"><div class="lbl">Bull(12~18月)</div><div class="price green">38.3~42.45</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark" style="left:78.9%"><div class="lbl">Stretched(24月)</div><div class="price purple">43.2~47.5</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:32.2%"><div class="arrow">▲</div><div class="price">32.65</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>同業與相關公司比較</h2>
-<table>
-  <tr><th>代號</th><th>公司</th><th>業務結構</th><th>前九月EPS</th><th>年化P/E</th><th>P/B(10/30,Q2淨值)</th><th>與永豐金的差異</th></tr>
-  <tr class="hl"><td>2890.TW</td><td>永豐金</td><td>銀行+證券</td><td>2.49(年增約79%)</td><td>14.0x</td><td>2.54x</td><td>概算年化ROE 18.2%,P/B÷ROE約0.140;證券與併購綜效貢獻高、現增稀釋4.3%</td></tr>
-  <tr><td>2891.TW</td><td>中信金(本站另篇分析)</td><td>銀行為主體</td><td>3.18(年增4.08%)</td><td>17.9x</td><td>2.17x</td><td>概算ROE 12.1%、P/B÷ROE 0.179;成長低、評價較貴</td></tr>
-  <tr><td>2885.TW</td><td>元大金(本站另篇分析)</td><td>證券為主體</td><td>3.96(年增約106%)</td><td>13.8x</td><td>2.53x</td><td>概算ROE 18.4%、P/B÷ROE 0.138;證券比重更高、對成交量敏感度更大,最接近永豐金的ROE對照</td></tr>
-  <tr><td>2887.TW</td><td>台新新光金(本站另篇分析)</td><td>合併後綜合型</td><td>2.47</td><td>12.8x</td><td>1.56x</td><td>概算ROE 12.1%、P/B÷ROE 0.129;併購基期效應顯著</td></tr>
-  <tr><td>2883.TW</td><td>凱基金(本站另篇分析)</td><td>證券為主體</td><td>2.26(年增約104%)</td><td>12.6x</td><td>1.50x</td><td>概算ROE 11.9%、P/B÷ROE 0.126;證券波動大</td></tr>
-  <tr><td>2881.TW</td><td>富邦金(本站另篇分析)</td><td>壽險為主體</td><td>8.8(含一次性損益,口徑不同)</td><td>不適用</td><td>1.99x</td><td>壽險為主體,獲利結構與永豐金截然不同,不納入中位數</td></tr>
-</table>
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:合理偏貴——絕對P/B高於同業,但經ROE調整後與元大金相當;現價46.5已貼近P/B×ROE區間中值,安全邊際有限。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">四家可比同業(中信、元大、台新新光、凱基)以Q2淨值計的P/B中位數約1.87x,永豐金2.54x(溢價約36%);年化P/E中位數約13.3x,永豐金14.0x(溢價約5%);但P/B÷概算ROE(前九月EPS年化÷Q2淨值)四家中位約0.134,永豐金0.140(溢價約5%),且與ROE同屬18%的元大金0.138相當,顯示高P/B主要是在給高ROE定價。真正的問題在於前九月年化ROE 18.36%含證券牛市與京城呆帳回沖,現增後權益增至約3,100億,同一獲利水準的ROE即降至約13~15%;本站正常化ROE取13~14.5%,對應P/B約2.0~2.5x。ROE每變動1個百分點,合理P/B約變動0.35x、對應股價約±7元,這是本估值最敏感的假設。同業ROE為概算(9個月EPS年化÷Q2參考淨值),並非公司公告值;前版以Q1淨值估算的同業P/B中位2.45x已過時。</div>
-</div>
-
-<h2>估值方法交叉檢核</h2>
-<table>
-  <tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 46.5 vs 中值</th></tr>
-  <tr class="hl"><td>P/B×ROE法(目標價錨點)</td><td>2026年底預估每股淨值約20.1(6/30母公司權益2,650億+Q3獲利123億+Q4假設約100億+現增225億,÷154.22億股,未計OCI;1.1元現金股利推算已於Q2淨值內扣除,前版再扣一次的做法已更正,結果巧合相同);正常化ROE 13~14.5%,以(ROE-g)/(Ke-g)推得合理P/B 2.0~2.5x(Ke 8.5%、配發率約67.5%,為本站假設)</td><td>40.2~50.3(中值45.3)</td><td class="red">貴 +2.6%</td></tr>
-  <tr><td>P/E法(2027年常態化EPS)</td><td>2027年稅後淨利約440億元÷股本約154億股=EPS約2.85;金控銀行股13~16x(同業年化P/E中位約13.3x)</td><td>37.1~45.6(中值41.3)</td><td class="red">貴 +12.6%</td></tr>
-  <tr><td>股利殖利率法(前瞻)</td><td>依配發率65~70%、現金為主推算現金股利約1.7~1.9元(今周刊估2027年配息約1.78元);金控合理殖利率3.5~4.5%</td><td>37.8~54.3(中值46.0)</td><td class="red">貴 +1.1%</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">本站更早版本以「前八月EPS年化3.39×13~17x=44.1~57.6」作為主要依據,但年化EPS包含證券景氣高點與一次性回沖,13~17x亦無歷史本益比佐證,本次不再採用。三種方法區間重疊於約40~50元,錨點採P/B×ROE法(金控業既定主錨),目標價取該區間偏中值的46(約2.3x P/B),交叉檢核不與錨點平均。簡化DCF因併購綜效與證券景氣的多年期現金流假設信度不足而略去。年底每股淨值與2027年獲利為本站推演、非公司指引,屬中度信度。10/08前三季自結使Q3實際值取代原先推估:Q3淨利122.8億、9月34.3億,Q4以月均約33億假設,與13~14.5%的正常化ROE一致。</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">散戶情緒</div><div class="value amber">查無具體PTT/Dcard量化數據</div><div class="note">近期話題為現增折價套利、永豐餘子公司參與現增與股價創高,未見一面倒看多或看空的可驗證資料</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value amber">查無可驗證的近期目標價</div><div class="note">10月以來搜尋未見外資/投顧正式目標價與FactSet共識;惠譽展望正向;本站自估目標價46</div></div>
-  <div class="card"><div class="label">獲利預估路徑</div><div class="value">2026E 約3.15 → 2027E 約2.85</div><div class="note">2026E=前九月2.49+Q4約0.65(淨利約100億,月均約33億;較9月34.3億持平略降);2027E為本站推演(證券獲利常態化、股本+4.3%、京城全年貢獻)</div></div>
-</div>
-
-<h2>三年估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>每股淨值/EPS假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr>
-  <tr><td>2026年底</td><td>每股淨值約20.1(含現增);EPS約3.15(含證券景氣與回沖)</td><td>P/B 2.0~2.5x</td><td>40.2~50.3(中值 約45.3)</td><td class="red">約 -2.6%</td></tr>
-  <tr><td>2027年底</td><td>每股淨值約20.8;EPS約2.85;ROE約14%</td><td>P/B 2.1~2.6x</td><td>43.7~54.1(中值 約48.9)</td><td class="green">約 +5.2%</td></tr>
-  <tr><td>2028年底</td><td>每股淨值約21.4;EPS約2.8;ROE約13~14%</td><td>P/B 2.1~2.6x</td><td>44.9~55.6(中值 約50.3)</td><td class="green">約 +8.2%</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">每股淨值推演假設:以6/30母公司權益2,650億(1.1元現金股利已於Q2扣除)為起點,加Q3實際獲利123億、Q4月均約33億、11月現增225億元入帳、不計OCI(未實現損益),之後每年配發率約65~70%、含約2%股票股利;累積報酬為(中值÷現價46.5-1),未計股利。2027~2028年為本站推演、無公司財測,2026年年底淨值的實際值將受OCI(10月債券與股市波動)影響,11月中旬Q3財報可驗證。</div>
-
-<h2>四種股價情境</h2>
-<!-- 刻度 30~64;left% = (價格-30)/34×92+4 -->
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:16.2%"><div class="lbl">Bear(3~6月)</div><div class="price red">33~36</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:39.2%"><div class="lbl">Base(6~12月)</div><div class="price amber">40~46</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:63.5%"><div class="lbl">Bull(12~18月)</div><div class="price green">50~54</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:79.8%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">56~60</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:48.6%"><div class="arrow">▲</div><div class="price">46.5</div><div class="lbl">現價(10/30收盤)</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬(中值)</th></tr>
-  <tr><td class="red">Bear</td><td>33~36</td><td>台股成交量降溫使證券獲利回吐、京城呆帳回沖消退,正常化ROE降至11~12%,P/B 1.7~1.8x × 每股淨值19.6~20.1</td><td class="red">約 -25.8%</td></tr>
-  <tr><td class="amber">Base</td><td>40~46</td><td>ROE正常化至13~14%,P/B 2.0~2.3x × 每股淨值20.1~20.5;現價46.5已略高於此區間上緣</td><td class="red">約 -7.5%</td></tr>
-  <tr><td class="green">Bull</td><td>50~54</td><td>併購綜效與財管手續費支撐ROE維持15%以上,P/B 2.4~2.6x × 2027年底每股淨值約20.8</td><td class="green">約 +11.8%</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>56~60</td><td>ROE站穩15~16%且證券景氣延續,P/B 2.6~2.8x × 2028年底每股淨值約21.4(需市場長期給予高ROE溢價)</td><td class="green">約 +24.7%</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|逆勢分批,適合中長期</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>分批比例</th></tr>
-      <tr><td>第一批</td><td class="green">39.5~41.0</td><td>35%</td></tr>
-      <tr><td>第二批</td><td class="green">37.5~39.4</td><td>35%</td></tr>
-      <tr><td>第三批</td><td class="green">35.0~37.4</td><td>30%</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">現價46.5距第一批約-12%~-15%,屬深度回檔才觸發的耐心單,10月以來盤中低點43.05(10/02)仍遠高於此區。第一批對應P/B約1.97~2.04x(錨點區間下緣2.0x);第三批下限即硬停損35;硬停損:收盤跌破 <b class="red">35</b>(約P/B 1.74x、對應正常化ROE約12%,且逼近現增認購價35.15)= 獲利高點回落、ROE正常化幅度超出預期,無條件出場</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢突破,適合波段</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:收盤站上10/27盤中高點47.5,且10月自結(預計11/9前後)單月獲利回升至約34億元以上;現價46.5已高於本站目標價46,突破屬追價,須同步上修目標價才成立<br>
-    進場區:<b class="green">47.5~49</b><br>
-    移動停利:跌破20日線或自高點回檔8%<br>
-    假突破失效:觸發後2日內跌回45以下即出場</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">27.3~30.2</td><td>每股淨值 19.5 × 1.4~1.55x;呆帳續增,單月獲利停在 20 億元以下</td><td class="red">約 -11.9%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">31.7~37.6</td><td>每股淨值 19.8 × 1.6~1.9x;月獲利回到 25~30 億元</td><td class="green">約 +6.1%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">38.3~42.45</td><td>每股淨值 20.7 × 1.85~2.05x;京城銀合併綜效顯現,月獲利回到 35 億元</td><td class="green">約 +23.7%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">43.2~47.5</td><td>每股淨值 21.6 × 2~2.2x;ROE 回到 14% 以上</td><td class="green">約 +38.9%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div class="tw fit"><table><tr><th>批次</th><th>價位</th><th>倉位</th></tr><tr><td>第一批</td><td class="green n">31.7~32</td><td>35%(約 1.6~1.6x)</td></tr><tr><td>第二批</td><td class="green n">31.45~31.65</td><td>35%(約 1.6~1.6x)</td></tr><tr><td>第三批</td><td class="green n">31.15~31.4</td><td>30%(約 1.6~1.6x)</td></tr></table></div>
+<div class="note">硬停損:收盤跌破 <b class="red">31</b>,距現價 -5.1%。在 12/23 收盤低點 31.95 元之下,約 1.57x 淨值;跌破代表市場把長期 ROE 降到 12% 以下。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">35.2</b>,且單月獲利回到 25 億元以上<br>
+進場區:35.2~36.25<br>
+假突破:觸發後兩日內收回 34.15 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">第一次減碼(兩軌共用)</div><div class="value amber">46~50</div><div class="note">賣出30~50%;現價46.5已在此區間下緣,目標價46至Bull區下緣,P/B已達2.3~2.5x</div></div>
-  <div class="card"><div class="label">第二次減碼(兩軌共用)</div><div class="value amber">54~58</div><div class="note">Bull上緣至Stretched區;續抱條件是ROE持續維持15%以上</div></div>
+<div class="card"><div class="label">第一次減碼</div><div class="value amber">34.65~37.6</div><div class="note">賣出 25~35%;到達目標價與 Base 區上緣</div></div>
+<div class="card"><div class="label">第二次減碼</div><div class="value amber">38.3~42.45</div><div class="note">再賣 25~35%;續抱條件是 Bull 情境的假設已兌現</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">① <b>催化劑</b>:10/08自結前九月EPS 2.49、年增79%、年化ROE 18.36%創同期新高,但9月單月34.3億月減22%、Q3淨利122.8億較Q2季減約9%、ROE由18.83%回落,證券與京城呆帳回沖屬景氣與一次性因素;6.4億股現增(35.15元,稀釋約4.3%,資本適足率119%)10/07已除權、11/02~11/06繳款,下一個驗證點為10月自結(約11/9)與Q3法說(日期查無,依去年11/6先例推估11月上旬)。</div>
-<div class="concl">② <b>估值</b>:合理偏貴——現價P/B 2.54x(Q2淨值)絕對值高於四家同業中位1.87x,但P/B÷ROE約0.140與同屬證券高ROE的元大金(0.138)相當;依預估年底淨值約20.1與正常化ROE 13~14.5%,P/B×ROE區間40.2~50.3(中值45.3),現價46.5位於中上段、較中值貴2.6%。</div>
-<div class="concl">③ <b>結論</b>:中性——目標價46較現價46.5低1.1%,落在偏多/迴避門檻(±10%)之間,Bear -25.8%/Base -7.5%對Bull +11.8%/Stretched +24.7%呈不對稱偏弱;不建議追價,可等回檔至39.5~41再依左側計畫分批布局,收盤跌破35(約P/B 1.74x、ROE約12%,距現價約-25%,亦逼近現增認購價35.15)即無條件出場。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/01/10(約)</span>永豐金 12 月營收:金控以自結獲利為主,單月低於 20 億元代表 11 月不是一次性</li><li><span class="date">2027/01/01(約)</span>永豐銀行與京城銀行預計 2027 年 1 月合併(確切日期以公司公告為準)</li><li><span class="date">2027/03/05(約)</span>永豐金 2026 年第四季法說(日期依往例推估):信用成本、股利</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:股價跌破現增價的真正原因是<b>11 月獲利突然掉到 4.66 億元</b>;但很少人討論的是銀行本業當月仍賺近 13 億元,壞在創投、呆帳與稅。</div>
+<div class="concl">② <b>估值</b>:如果你相信 11 月是一次性因素,1.65x 淨值算<b>合理</b>;跟同業比並不便宜。</div>
+<div class="concl">③ <b>結論</b>:中性——目標價 34.65(+6.1%),失效價 31(-5.1%),報酬風險比 1.2;先看 12 月獲利是否恢復。</div>
 <footer>
-資料時間:股價 2026/10/30收盤46.5(TWSE STOCK_DAY);P/B、同業P/B取自TWSE BWIBBU_ALL 2026/10/30;9月自結與前三季子公司獲利(經濟日報/聯合新聞網、MoneyDJ、壹蘋新聞網、ETtoday,2026/10/08~10/12);Q2財報與6/30每股參考淨值18.29、母公司權益2,650億(TWSE OpenAPI t187ap06/07_L_fh);9月合併營收(TWSE t187ap05_L,2026/10/17出表);H1法說數據(自由財經、鉅亨網、poorstock,2026/08/25);現增發行條件與時程(永豐金控9/30公告、ETtoday、Business Insider Taiwan);永豐餘子公司參與現增(經濟日報、中央社,2026/10/28);同業前九月EPS(今周刊、經濟日報、工商時報,2026/10/15~16);惠譽評等展望(聯合新聞網,2026/05);主動式ETF持有度(本機active-etf資料庫,2026/10/30更新);處置/注意股狀態另行自動標示;三大法人買賣超籌碼區塊由每日盤後腳本自動更新。查無項目:Q3每股淨值與最新資本適足率(Q3財報預計11月中旬)、Q3法說會正式日期、現增繳款期間的公司正式公告、近期外資/投顧正式目標價與共識、PTT/Dcard可量化情緒、2027年以後公司財測,皆未強行湊數。<br>
-本次相對10/03舊版的修正:①納入10/08前三季自結(EPS 2.49、ROE 18.36%、9月單月34.3億)②同業P/B改用10/30 TWSE值(Q2淨值),中位數由2.45x修正為1.87x,並新增P/B÷ROE對照,結論由「與同業相當」改為「絕對值溢價、ROE調整後相當」③年底淨值推導改以6/30母公司權益為起點,1.1元現金股利推算已於Q2扣除(前版另行再扣,結果巧合同為20.1)④年內低點由「查無」補為28.15(2/2盤中),高點更新為47.5(10/27盤中)⑤主動式ETF由8,859.2張更新為10,610.2張⑥第三批下限35.5修正為35.0以與硬停損35一致⑦2026E EPS由3.3下修為3.15。目標價46、錨點P/B×ROE、評等中性、硬停損35皆不變。<br>
-主要來源:<a href="https://money.udn.com/money/story/5613/9804088" style="color:var(--blue)">經濟日報(9月與前三季自結)</a>、<a href="https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=5e92c09d-a716-4146-9e04-a60d167fe248" style="color:var(--blue)">MoneyDJ(前9月)</a>、<a href="https://www.businesstoday.com.tw/article/category/183017/post/202610160011/" style="color:var(--blue)">今周刊(13家金控前9月EPS)</a>、<a href="https://www.cna.com.tw/news/afe/202610280288.aspx" style="color:var(--blue)">中央社(永豐餘參與現增)</a>、<a href="https://news.cnyes.com/news/id/6583592" style="color:var(--blue)">鉅亨網(Q2財報)</a>、<a href="https://finance.ftvnews.com.tw/news/detail/2026908W0549" style="color:var(--blue)">民視財經網(8月自結)</a>、<a href="https://udn.com/news/story/7252/9741720" style="color:var(--blue)">聯合新聞網(前八月)</a>、<a href="https://ec.ltn.com.tw/article/breakingnews/5551871" style="color:var(--blue)">自由財經(H1法說)</a>、<a href="https://news.cnyes.com/news/id/6586299" style="color:var(--blue)">鉅亨網(法說與配發率)</a>、<a href="https://poorstock.com/earningcall/2890" style="color:var(--blue)">poorstock(法說摘要)</a>、<a href="https://finance.ettoday.net/news/3246713" style="color:var(--blue)">ETtoday(現增訂價35.15元)</a>、<a href="https://www.businessinsider.tw/article/6244" style="color:var(--blue)">Business Insider Taiwan(現增與資本適足率)</a>、<a href="https://www.businesstoday.com.tw/article/category/183008/post/202609170007/" style="color:var(--blue)">今周刊(股價創高與股本)</a>、<a href="https://udn.com/news/story/7239/9498309" style="color:var(--blue)">聯合新聞網(惠譽展望正向)</a>、<a href="https://histock.tw/stock/2890/%E6%AF%8F%E8%82%A1%E6%B7%A8%E5%80%BC" style="color:var(--blue)">HiStock(每股淨值)</a>、<a href="https://tw.stock.yahoo.com/quote/2890.TW" style="color:var(--blue)">Yahoo股市(報價)</a>、<a href="https://news.cnyes.com/news/id/6607074" style="color:var(--blue)">鉅亨網(13家金控前八月)</a>、<a href="https://www.winnews.com.tw/280201" style="color:var(--blue)">威傳媒(金控EPS一覽)</a>。<br>
-「查無」欄位代表公開來源未取得精確數字,不做推測。四情境價位與交易計畫為分析框架推導,非精確預測。<br>
-<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
+股價基準:2026/12/24 收盤;製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>12 月自結獲利;現增後正式每股淨值;11 月後具名券商目標價。
+<br>主要來源:<ul><li><a href="https://www.twse.com.tw/zh/trading/historical/stock-day-all.html" rel="noopener">證交所/櫃買中心 每日收盤行情</a></li><li><a href="https://openapi.twse.com.tw/" rel="noopener">證交所 OpenAPI:月營收、綜合損益、資產負債</a></li><li><a href="https://www.twse.com.tw/zh/trading/historical/bwibbu-day.html" rel="noopener">證交所/櫃買中心 本益比、股價淨值比(12/23)</a></li><li><a href="https://blog.fugle.tw/post/earnings-call-2890-2026-11-23" rel="noopener">富果 永豐金 法說會備忘錄(2026/11/23)</a></li><li><a href="https://news.cnyes.com/news/id/6670131" rel="noopener">鉅亨網 〈永豐金法說〉現金股利為主、配發率65%至70% 雙重槓桿比明年拚降至110%</a></li><li><a href="https://news.cnyes.com/news/id/6684799" rel="noopener">鉅亨網 永豐金11月純益月減73%不如預期 前11月仍賺近390億元創同期新高</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>

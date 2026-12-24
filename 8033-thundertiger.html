@@ -6,298 +6,182 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>雷虎 (8033) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  .badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
-  .badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
-  .badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin:0 0 20px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdict{font-size:15px;margin-bottom:8px;}
-  .verdict b{font-size:18px;font-weight:800;}
-  .verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .backhome{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:8px;}
-  .backhome:hover{color:var(--blue);}
-  .instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);}
-/* ==== shared-overrides v3 ==== */
-  /* 停損已觸發提示(由 update_freshness.py 每日重算後注入 .verdict 內) */
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  /* 平板以下:多欄表格改為可局部橫捲,避免撐破整頁 */
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    /* 卡片內的長數字串(如 YoY+30.83%)屬不可斷詞,會把 flex 項目撐寬 */
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  /* 手機:縮邊距、四情境圖改縱向清單(絕對定位的 nowrap 標籤在窄螢幕必然互相遮疊) */
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  /* 鍵盤操作可見焦點 */
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  /* 列印:深色底改白底、避免卡片與表格被切斷 */
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
-  .badge.rate{border:1px solid currentColor;}
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
 <body>
-
+<!-- 本頁由 scripts/build_note.py 依 data/notes/8033.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>雷虎 (8033) <span class="badge purple">事件:9月營收/AUSA展後重分析</span> <span class="badge rate red">評等:觀望</span> <span class="badge red">估值:明顯偏貴,TTM本益比約326x、淨值比7.9x</span> <span class="badge red">結論:觀望,停損165已破、估值遠高於同業淨值比帶</span><span class="autodispo" data-code="8033"></span></h1>
-<div class="sub">台股(TWSE)・軍工無人機(原遙控模型玩具廠轉型國防無人機),美國DDP與國內無人載具特別條例題材|重分析(9月營收、10月AUSA展、10/13與10/29~30大盤急殺後)|股價截至 2026/10/30 收盤,製表 2026/11/01|<span class="dispostat" data-code="8033">未列入處置股/注意股名單(對照處置股儀表板 2026/12/24 資料)</span></div>
-
+<h1>雷虎 (8033) <span class="badge red">評等:觀望</span><span class="autodispo" data-code="8033"></span></h1>
+<div class="sub">無人機與遙控模型(軍工)|股價為 2026/12/24 收盤|財報資料到 2026 Q3|製表 2026/12/24|<span class="dispostat" data-code="8033">未列入處置股/注意股名單(對照處置股儀表板 2026/12/24 資料)</span></div>
+<div class="keyline"><b>事件</b> Q3 轉為每股虧損 0.12 元;11 月營收 1.01 億元、月減 20.1%</div>
+<div class="keyline"><b>估值</b> 偏貴|近四季本益比 426.56x、淨值比 6.95x,本業沒有獲利,本益比 427x 沒有參考意義</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate red">觀望</span><span class="vtag">失效價 <span class="vstop">145</span>(收盤跌破即出場;舊失效價165於10/13收164.5、10/15收158.0已被收盤跌破,詳下說明)</span></div>
-  <div class="verdict" data-code="8033">現價 <b>134</b> → 目標價 <b>75</b><span class="down"> (-44.0%)</span><span class="stopalert">⚠ 停損已觸發:收盤 134 已跌破失效價 145,左側分批計畫暫停適用,待重新分析後更新</span><span class="flat" style="display:block;font-size:12.5px;margin-top:6px">分析內容停在 2026/10/30(55 天前),僅現價每日更新</span></div>
-  <div class="vbasis">推導依據:單一錨點=股價淨值比(P/B)×每股淨值。每股淨值19.76(TWSE 10/30收盤156.5÷P/B 7.92反推,含6月現增資金);同業可觀察P/B帶:漢翔3.02x、台船2.99x、jpp-KY 3.87x、長榮航太4.62x(TWSE 10/30),取3.0~4.6x得59~91,目標價取帶中值約3.8x=75(不跨方法平均)。不用EPS做錨:雷虎TTM EPS僅約0.48(P/E 326x)、ROE約2.4%遠低於同業約10~22%,查無任何券商或共識EPS,故自估EPS法(H1年化1.24×40~60x=49.6~74.4)與FinLab歷史評價134、現增價108只作對照。現價156.5對應P/B 7.92x,約為同業中位淨值比(3.45x)的2.3倍,較目標75高出約109%,下檔-52.1%遠超觀望門檻。</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate red">觀望</span><span class="vtag">失效價 <span class="vstop">118</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 不適用</span></div>
+<div class="verdict" data-code="8033">現價 <b>134</b> → 目標價 <b>78.6</b><span class="down"> (-41.3%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>每股淨值 19.65 × 3~5x = 58.9~98.2,取 4x = <b>78.6</b>。同業漢翔 2.8x、台船 2.8x、長榮航太 4.6x。雷虎有美國訂單題材,取偏高的 4x;上次 3.8x。</div>
 </div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/10/30</th><th>本次<br>2026/12/24</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">156.5</td><td class="n">134</td><td class="red">-14.4%</td></tr><tr><td>目標價</td><td class="n">75</td><td class="n">78.6</td><td class="green">+4.8%</td></tr><tr><td>分析當時的上檔</td><td class="n">-52.1%</td><td class="n">-41.3%</td><td>—</td></tr><tr><td>失效價</td><td class="n">145</td><td class="n">118</td><td>舊失效價已在 2026/11/05 收盤跌破;期間最低收盤 106.5(11/25)</td></tr><tr><td>評等</td><td class="red">觀望</td><td class="red">觀望</td><td>不變</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>上次要驗證營業利益率能否轉正,Q3 是 -1.0%、EPS -0.12 元,失敗。每股淨值與同業倍數變化不大,目標價從 75 微升到 78.6,維持觀望。</div>
+<div class="flow warn"><b>已持有者留意:</b>上次失效價 145 元已在 11/5 收盤跌破,那次的計畫已經結束。營收與獲利都沒有跟上題材,消息面帶來的反彈適合降低部位。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價</div><div class="value">156.50</div><div class="note">2026/10/30收盤;較10/2的175.00低-10.6%,較9/15低點166.5低-6.0%,較8/14漲停價201.5低-22.3%,較7/15高點269.5低-41.9%;10/30盤中低152.5</div></div>
-  <div class="card"><div class="label">9月營收</div><div class="value amber">1.18億</div><div class="note">MoM-33.2%,YoY+27.9%(TWSE OpenAPI);1~9月累計12.40億,YoY+14.8%;Q3三個月合計約4.12億(7月1.18+8月1.76+9月1.18),較去年Q3的3.25億約+27%</div></div>
-  <div class="card"><div class="label">Q2 EPS / 營業利益率</div><div class="value amber">0.28 / 0.1%</div><div class="note">QoQ-17.65%(Q1為0.34);毛利率35.5%、稅後淨利率9.9%,獲利主要來自業外;近四季EPS 0.50</div></div>
-  <div class="card"><div class="label">本益比 / 淨值比</div><div class="value red">約326x / 7.92x</div><div class="note">TWSE 2026/10/30:本益比326.04、股價淨值比7.92(反推每股淨值約19.76元)</div></div>
-  <div class="card"><div class="label">今年(2026)區間</div><div class="value">125~269.5</div><div class="note">收盤價:6/16低、7/15高(盤中123~272);年初12/31收145,今年迄今+7.9%</div></div>
-  <div class="card"><div class="label">無人載具特別條例</div><div class="value amber">6年2,400億</div><div class="note">8/27三讀,每年400億為原則;7月曾傳在野黨提案減列115年度相關預算(媒體報導),雷虎份額查無</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">134</div><div class="note">前一日 136.5(-1.8%);今年以來 -7.6%;距今年高點 -51%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">103.5~272</div><div class="note">低點 11/25、高點 07/15</div></div>
+<div class="card"><div class="label">11 月營收</div><div class="value ">1.01 億</div><div class="note">月增 -20.1%、年增 -0.8%;前 11 月累計 +13.7%</div></div>
+<div class="card"><div class="label">本益比 / 淨值比</div><div class="value ">426.56x / 6.95x</div><div class="note">交易所公布,近四季 EPS、12/23 收盤價計</div></div>
+<div class="card"><div class="label">Q3 毛利率</div><div class="value ">44.1%</div><div class="note">營益率 -1.0%;單季 EPS -0.12 元</div></div>
+<div class="card"><div class="label">前三季 EPS</div><div class="value ">0.48 元</div><div class="note">每股淨值 19.65 元(9/30)</div></div>
 </div>
-
-<h2>① 催化劑分析 — 題材仍強,但本季證據偏弱</h2>
-<ul class="timeline">
-  <li><span class="date">2026/02/24</span>董事會決議現金增資發行不超過1,200萬股;後經調整,最終發行價<b>108元</b>(原暫定105、再改110),原股東/員工認購5/27~6/2、特定人6/3~6/4,<b>現增已完成</b>(約募12.96億元,1,200萬股×108元)。舊稿所稱「現增尚未執行完成、暫定價105元」不正確,已更正。</li>
-  <li><span class="date">2026年4月</span>取得國防部陸軍司令部2款教練/自殺式無人機決標,合計約2,034萬元(1,422.95萬+610.85萬)。</li>
-  <li><span class="date">2026年Q1~Q2</span>與美方合作夥伴(Farage Precision)取得美國DDP首批1,520架訂單,約760萬美元(另有報導約800萬美元),已進入生產出貨階段。</li>
-  <li><span class="date">2026/6/16~7/15</span>股價由收盤125急拉至269.5(+115.6%);6月營收2.26億(MoM+92.87%、YoY+19.63%)創高。7/22傳立院藍營欲砍無人機預算,股價回落。</li>
-  <li><span class="date">2026/7/27~8/24</span><b class="red">兩度列處置股</b>(7/27~8/7約每20分鐘撮合、8/18~8/24約每2分鐘撮合,TWSE公告);8/11~9/11期間累計被公布注意股9次,最近一次9/11(本益比359.38)。</li>
-  <li><span class="date">2026年8月上旬</span>7月營收僅1.18億(MoM-47.64%、YoY-9.48%);8/11董事會通過Q2財報:EPS 0.28、H1 EPS 0.62,H1營收8.39億(YoY+10.9%)、稅後純益0.96億(YoY-8.5%);嘉義大埔美廠預計Q4完工。</li>
-  <li><span class="date">2026/8/14</span>漲停+9.81%至201.50(量16,898張);本站查無官方或具名來源說明漲停原因,舊稿所述「MSCI納入」無法查證,已移除。</li>
-  <li><span class="date">2026/8/27</span><b>立法院三讀《強化國防自主暨無人載具產業發展條例》</b>:6年2,400億,每年編列400億為原則,標的為濱海監偵/攻擊無人機與小型自殺無人艇,排除陸港澳廠商,2027年起供應鏈須「可信來源」。當日股價+3.4%至199(盤中211.5),次日8/28反轉-4.8%至189.5(利多出盡)。</li>
-  <li><span class="date">2026/9/2</span>公告8月營收1.76億(MoM+49%、YoY+74.96%),累計1~8月11.22億、YoY僅+14.45%。</li>
-  <li><span class="date">2026/9/15~9/22</span><b class="red">DDP Gauntlet II結果</b>:前十名(長程打擊5名、近戰5名)為Perennial Autonomy、Hyperscale、Neros、Skycutter、Swarm Defense與Neros、Orqa US、XTEND、Vector、ModalAI;<b>名單中查無Farage Precision(Overkill FPV)</b>。五角大廈計畫向勝出者採購最多6萬架,9/23仍未簽約;9/30 Neros公布14,000架、逾1億美元訂單。雷虎9/15當日收166.50(-4.3%),時間上吻合但因果未證;雷虎對G2結果的公開說明查無。</li>
-  <li><span class="date">2026/9/30~10/2</span>外資連3日買超(+507/+131/+84張),股價由169.0回升至175.0(上次分析基準)。</li>
-  <li><span class="date">2026/10/13~10/15</span>大盤急殺,雷虎10/13收164.5(首度收盤跌破失效價165)、10/14收166.5回到165上,10/15再收158.0;期間價量以大盤恐慌為主,公司端查無新增利空公告。</li>
-  <li><span class="date">2026/10/13</span>報導雷虎參加美國AUSA 2026(陸軍協會年會),以歷年最大展區、四星級贊助層級展出PAPADELTA×ULTRABUGGY、SeaShark 600無人艇與Blue UAS資格的Overkill FPV(報導未提訂單、營收或任何券商目標價)。展會為曝光而非訂單。</li>
-  <li><span class="date">2026/10/17</span>公告9月營收1.18億(MoM-33.2%、YoY+27.9%),1~9月累計12.40億、YoY+14.8%;單月較8月回落,Q3合計約4.12億較去年同期3.25億約+27%,但本業獲利仍待11月中旬Q3財報。</li>
-  <li><span class="date">2026/10/29~10/30</span>大盤再度急殺(加權收45,211.83,10/30 -2.49%);雷虎10/29外資賣超848張、10/30收156.5(盤中低152.5),為10月以來新低。美股10/30的AI族群賣壓,台股尚未反映(首個交易日為11/2),11/2有跳空風險。</li>
-  <li><span class="date">警訊</span>市場容易忽略的資訊:①Q2營業利益率僅0.1%、稅後淨利率9.9%,EPS 0.28幾乎全靠業外(業外細項查無);②特別條例每年約400億須由多家廠商分食,雷虎得標份額與時程查無;③DDP二階段(約6萬架)前十無Overkill,首批1,520架(約760萬美元)規模相對市值(約288億元)極小;④6月現增108元已入帳、股本1.646億股(TWSE公司基本資料),稀釋已反映;⑤兩度處置、注意股累計9次,籌碼高度投機化。</li>
-</ul>
-
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/11</span>Q3 每股虧損 0.12 元。 <span class="src">[<a href="https://www.moneydj.com/kmdj/common/listnewarticles.aspx?a=TW.8033&amp;svc=NW" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/03</span>與義隆、新馳合作的無人機計畫獲經濟部補助,總經費 10 億元、開發 11 顆 IC。 <span class="src">[<a href="https://news.cnyes.com/news/id/6645061" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/16~11/20</span>AI 估值殺盤:加權指數 11/16 跌 2,635 點、11/20 跌 2,393 點,當週跌 17.5%;費城半導體 11/20 單日跌逾 10%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6668992" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/21~12/23</span>美國參眾兩院通過對中晶片管制法案,加權 12/23 跌 3.61%;同日美中宣布貿易休兵延長半年,加權 12/24 反彈 2.06% 收 38,040 點。 <span class="src">[<a href="https://news.cnyes.com/news/id/6702566" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>股價從 272 元腰斬後反彈的真正原因是<b>軍工題材輪動</b>,不是業績;但很少人討論的是 6 月營收創高之後,11 月又掉回 1.01 億元。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">《無人載具條例》三讀、6年2,400億預算,雷虎被列為「第一梯隊」直接受惠的軍用無人系統廠(與中光電並列)。<div class="src">— 理財周刊,2026/8/27</div></div>
-    <div class="quote">Overkill FPV具Blue UAS認證、美方DDP二階段訂單規模一口氣跳到約6萬架、約3億美元的想像空間;嘉義大埔美廠Q4完工後產能擴增。<div class="src">— 股市爆料同學會(DSET論壇)/經濟日報,2026</div></div>
-  </div>
-  <div>
-    <h2>空方觀點</h2>
-    <div class="quote">現價「比全市場約98%的股票貴」,近四季EPS僅0.50、營業利益率0.1%、ROE 1.65%,外資近20日賣超、大戶派發籌碼給散戶。<div class="src">— FinLab,2026/10/2</div></div>
-    <div class="quote">2026年EPS預估自2025年8月的3.01元大幅下修至0.91元,獲利預估下修、股價卻領先上漲。<div class="src">— CMoney研究員專欄(引用預估,來源未載明),2026/7/27</div></div>
-    <div class="quote">DDP Gauntlet II前十名單與Neros訂單皆未見Overkill FPV。<div class="src">— Inside Unmanned Systems / DroneXL,2026/9/22、9/30(本站查證)</div></div>
-  </div>
-</div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構/調查</th><th>目標價</th><th>依據</th></tr>
-  <tr><td colspan="3" style="color:var(--muted)">2026/11/01重新搜尋(鉅亨、經濟日報、中時、CMoney、財報狗、FinLab、uanalyze)仍查無任何券商或投顧針對雷虎的具名目標價與評等報告;7月曾有媒體稱「法人喊上看250元」但未載明機構、日期與依據,不採用。故本稿目標價不依賴任何單一券商目標價,也不以自估EPS為唯一依據:錨點採可由TWSE公開數據逐項驗證的同業P/B帶。三大法人近10日買賣超以下方自動更新籌碼區塊為準。</td></tr>
-</table>
-
-<h2>三大法人籌碼流向(近 10 個交易日)</h2>
+<div><h3>多方論點</h3><div class="quote">無人機計畫獲政府補助,負責機體與系統整合。<div class="src">— <a href="https://news.cnyes.com/news/id/6645061" rel="noopener">鉅亨網,2026/11/03</a></div></div><div class="quote">美國合作廠商已接獲 1,520 架無人機訂單,初估逾 760 萬美元。<div class="src">— <a href="https://money.udn.com/money/story/5607/9613154" rel="noopener">經濟日報 雷虎 6 月營收與美國訂單</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">Q3 由盈轉虧,本業營益率 -1.0%。<div class="src">— <a href="https://www.twse.com.tw/zh/trading/historical/stock-day-all.html" rel="noopener">證交所/櫃買月營收資料</a></div></div><div class="quote">11 月營收月減 20.1%、年減 0.8%。<div class="src">— <a href="https://www.twse.com.tw/zh/trading/historical/stock-day-all.html" rel="noopener">證交所/櫃買月營收資料</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">78.6</td><td>每股淨值 × 4x</td></tr><tr><td>具名券商目標價</td><td class="n">查無</td><td>沒有券商涵蓋</td></tr></table></div>
+<h3>三大法人籌碼流向(近 10 個交易日)</h3>
 <div class="instflow" data-code="8033"><table><tr><th>法人</th><th>近 10 日累計</th><th>買超天數</th><th>最近一日</th></tr><tr><td>外資及陸資</td><td><span class="red">-5,656</span></td><td>5/10</td><td><span class="red">-480</span></td></tr><tr><td>投信</td><td>+0</td><td>0/10</td><td>+0</td></tr><tr><td>自營商</td><td><span class="green">+25</span></td><td>5/10</td><td><span class="red">-200</span></td></tr><tr class="hl"><td>三大法人合計</td><td><span class="red">-5,631</span></td><td>5/10</td><td><span class="red">-680</span></td></tr></table><table style="margin-top:10px"><tr><th>日期</th><th>外資及陸資</th><th>投信</th><th>自營商</th><th>合計</th></tr><tr><td>12/24</td><td><span class="red">-480</span></td><td>+0</td><td><span class="red">-200</span></td><td><span class="red">-680</span></td></tr><tr><td>12/23</td><td><span class="red">-753</span></td><td>+0</td><td><span class="green">+199</span></td><td><span class="red">-554</span></td></tr><tr><td>12/22</td><td><span class="green">+133</span></td><td>+0</td><td>+0</td><td><span class="green">+133</span></td></tr><tr><td>12/21</td><td><span class="red">-1,126</span></td><td>+0</td><td><span class="green">+3</span></td><td><span class="red">-1,123</span></td></tr><tr><td>12/18</td><td><span class="green">+81</span></td><td>+0</td><td><span class="green">+5</span></td><td><span class="green">+86</span></td></tr><tr><td>12/17</td><td><span class="green">+196</span></td><td>+0</td><td><span class="green">+22</span></td><td><span class="green">+218</span></td></tr><tr><td>12/16</td><td><span class="red">-3,870</span></td><td>+0</td><td><span class="red">-98</span></td><td><span class="red">-3,968</span></td></tr><tr><td>12/15</td><td><span class="green">+171</span></td><td>+0</td><td><span class="red">-3</span></td><td><span class="green">+168</span></td></tr><tr><td>12/14</td><td><span class="green">+150</span></td><td>+0</td><td><span class="green">+100</span></td><td><span class="green">+250</span></td></tr><tr><td>12/11</td><td><span class="red">-158</span></td><td>+0</td><td><span class="red">-3</span></td><td><span class="red">-161</span></td></tr></table><div class="note" style="font-size:11.5px;margin-top:8px;color:var(--muted);line-height:1.7">資料期間 12/11~12/24(共 10 個交易日)|單位:張|外資及陸資已含外資自營商,自營商為自行買賣+避險合計|來源:TWSE T86 / TPEx 三大法人買賣明細,每日盤後自動更新。<br>僅呈現<b>買賣超流量</b>:交易所每日只公布外資及陸資持股比率,投信與自營商持股比率未公布,故三者一律以流量口徑呈現以便直接比較。</div></div>
 <!--/instflow-->
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">H1營收 / EPS</div><div class="value amber">8.39億 / 0.62</div><div class="note">YoY+10.9%;稅後純益0.96億(YoY-8.5%);Q1 0.34、Q2 0.28(季減)</div></div>
-  <div class="card"><div class="label">1~9月累計營收</div><div class="value amber">12.40億</div><div class="note">YoY+14.8%;年化約16.5億(12.40÷9×12)</div></div>
-  <div class="card"><div class="label">毛利率 / 營業利益率</div><div class="value red">35.5% / 0.1%</div><div class="note">2026Q2;毛利尚可但費用吃光,本業近乎損益兩平</div></div>
-  <div class="card"><div class="label">市值(估)</div><div class="value">約258億</div><div class="note">股本1.646億股(TWSE公司基本資料,實收資本16.46億)×156.5</div></div>
-  <div class="card"><div class="label">主動式ETF持有度</div><div class="value red">未被任何主動式ETF持有</div><div class="note">2026/10/02資料(本機active-etf庫最近一次查證),涵蓋21檔主動式ETF</div></div>
-  <div class="card"><div class="label">現金增資</div><div class="value">已完成,108元</div><div class="note">1,200萬股,2026/6上旬繳款完成;募資用於無菌包材與無人載具擴產、營運資金</div></div>
+<div class="note">主動式台股 ETF 持有:0/25 檔(各檔 12/22~12/24 公布的持股)。</div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>公司</th><th>12/24 收盤</th><th>本益比(近四季)</th><th>淨值比</th><th>11 月營收年增</th><th>累計年增</th><th>定位差異</th></tr><tr class="hl"><td>8033</td><td class="n">雷虎</td><td class="n">134</td><td class="n">426.56x</td><td class="n">6.95x</td><td class="n">-0.8%</td><td class="n">+13.7%</td><td class="n">無人機與遙控模型</td></tr><tr><td>2634</td><td class="n">漢翔</td><td class="n">56.1</td><td class="n">22.49x</td><td class="n">2.82x</td><td class="n">+35.2%</td><td class="n">+9.8%</td><td class="n">軍機與航太零件</td></tr><tr><td>2208</td><td class="n">台船</td><td class="n">16.5</td><td class="n">42.69x</td><td class="n">2.8x</td><td class="n">+51.3%</td><td class="n">-9.8%</td><td class="n">造船與國防艦艇</td></tr><tr><td>2645</td><td class="n">長榮航太</td><td class="n">173</td><td class="n">21.07x</td><td class="n">4.64x</td><td class="n">+0.9%</td><td class="n">+12.6%</td><td class="n">航太零件與維修</td></tr></table></div>
+<div class="note">本益比與淨值比為交易所 12/23 公布值,同一天、同一口徑;營收取自 11 月月報。</div>
+<div class="flow"><b>估值判斷:偏貴</b>。軍工同業本益比 21~43x、淨值比 2.8~4.6x;雷虎淨值比 6.95x 最高,卻是唯一本業虧損的公司。<br><b>現價隱含什麼:</b>若用 4x 回推,134 等於市場只相信 33.5 的 每股淨值,比本頁採用的 19.65 高 70%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 134 vs 中值</th></tr><tr class="hl"><td>★ 每股淨值 × 倍數(採用)</td><td>9/30 財報公布值;Q3 虧損,不適合用本益比</td><td class="n">58.9~98.2(中值 78.6)</td><td class="red">高於中值 70.5%</td></tr><tr><td>股價營收比</td><td>2026 年營收約 17 億元推估,每股約 9.5 元 × 5~8x</td><td class="n">47.5~76(中值 61.8)</td><td class="muted">高於中值 117.0%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>每股淨值假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">2026</td><td>19.65(9/30 淨值)</td><td class="n">3~5x</td><td class="n">58.9~98.2(中值 78.55)</td><td class="red">約 -41.4%</td></tr><tr><td class="n">2027(+1年)</td><td>20(本站假設小幅獲利)</td><td class="n">3~5x</td><td class="n">60~100(中值 80)</td><td class="red">約 -40.3%</td></tr><tr><td class="n">2028(+2年)</td><td>21.5(本站假設標案開始貢獻)</td><td class="n">3.5~5.5x</td><td class="n">75.2~118(中值 96.6)</td><td class="red">約 -27.9%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 45~155 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:9.1%"><div class="lbl">Bear(3~6月)</div><div class="price red">44.4~57.9</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:32.1%"><div class="lbl">Base(6~12月)</div><div class="price amber">58.9~98.2</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:60.7%"><div class="lbl">Bull(12~18月)</div><div class="price green">102.5~123</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark" style="left:90.6%"><div class="lbl">Stretched(24月)</div><div class="price purple">132~165</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:78.4%"><div class="arrow">▲</div><div class="price">134</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>同業與相關公司比較</h2>
-<table>
-  <tr><th>代號</th><th>公司</th><th>估值方法</th><th>2026動能</th><th>與雷虎的差異</th></tr>
-  <tr class="hl"><td>8033.TW</td><td>雷虎</td><td>本益比326x、淨值比7.92x;錨點59~91;查無券商目標價</td><td>9月營收YoY+27.9%,1~9月累計+14.8%;Q2營益率0.1%</td><td>原遙控模型廠轉型,營收基期小(年化約16.5億)、月波動極端</td></tr>
-  <tr><td>2634.TW</td><td>漢翔(本站另篇分析)</td><td>TWSE 10/30:本益比28.45x、淨值比3.02x(收58.9)</td><td>1~9月營收YoY+7.2%,獲利實在</td><td>國家隊航太廠,訂單能見度與獲利基礎遠優於雷虎</td></tr>
-  <tr><td>2645.TW</td><td>長榮航太</td><td>TWSE 10/30:收165.5、本益比21.11x、淨值比4.62x</td><td>1~9月營收YoY+14.1%</td><td>艦載監偵型無人機,有實質獲利支撐倍數</td></tr>
-  <tr><td>5284.TW</td><td>jpp-KY(航太扣件)</td><td>TWSE 10/30:本益比17.32x、淨值比3.87x</td><td>—</td><td>航太供應鏈,補充P/B帶中段</td></tr>
-  <tr><td>5371.TW</td><td>中光電</td><td>投顧目標價84;現價、EPS查無</td><td>今年迄今約-2.9%(至8/21)</td><td>子公司曾取得國防部微型1,485架、監偵型1,552架標案(媒體彙整)</td></tr>
-  <tr><td>—</td><td>Neros(美,未上市)</td><td>不適用</td><td>DDP Gauntlet II雙組別第一,訂單14,000架逾1億美元</td><td>DDP二階段實際贏家,顯示美方標案競爭激烈、雷虎合作方未入前十</td></tr>
-</table>
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:明顯偏貴——題材(特別條例、DDP、AUSA曝光)為真,但尚未轉化為本業獲利,現價淨值比7.92x為同業帶(3.0~4.6x)上緣的1.7倍以上。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">錨定方法:P/B×每股淨值。每股淨值19.76由TWSE公布P/B 7.92與收盤156.5反推;同業P/B帶3.0~4.6x(漢翔3.02、台船2.99、jpp-KY 3.87、長榮航太4.62,TWSE 10/30官方數據)得59~91,取帶中值3.8x=75。為何不以EPS為錨:雷虎TTM EPS約0.48、ROE約2.4%,查無任何券商/共識EPS,自估EPS屬單一主觀假設,故降為對照;P/B帶所有輸入皆為可驗證的公開數字。為何不加溢價:同業ROE約10~22%,雷虎約2.4%,盈利能力折價與無人機成長題材溢價大致互抵,故取中值而非上緣。對照(不納入目標價):自估2026年EPS 1.24×40~60x=49.6~74.4,與錨點區間重疊而非獨立證據;FinLab歷史評價134、現增價108皆低於現價。特別條例每年約400億、DDP二階段約3億美元由多家分食,雷虎可取得金額查無,不以題材金額外推。</div>
-</div>
-
-<h2>估值方法交叉檢核</h2>
-<table>
-  <tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價156.5 vs 中值</th></tr>
-  <tr class="hl"><td>錨定:同業P/B帶×每股淨值</td><td>每股淨值19.76;同業P/B 3.0~4.6x(漢翔、台船、jpp-KY、長榮航太,TWSE 10/30)</td><td>59~91(中值75)</td><td class="red">貴 109%</td></tr>
-  <tr><td>對照:自估2026年EPS×溢價倍數(主觀,不納入)</td><td>H1 EPS 0.62年化1.24,40~60x(同業約21~28x的約2倍)</td><td>49.6~74.4(中值62)</td><td class="red">貴 152%</td></tr>
-  <tr><td>對照:P/S(自設,不納入)</td><td>市值258億÷年化營收16.5億=15.6x;若以國防成長股8~12x</td><td>80~120(中值100)</td><td class="red">貴 57%</td></tr>
-  <tr><td>對照:FinLab五年中位評價合理價(單一來源)</td><td>以歷史評價推算,未反映轉型,信度低</td><td>134(單點)</td><td class="red">貴 17%</td></tr>
-  <tr><td>對照:現增價(公司2026/6實際募資價)</td><td>特定人與原股東以108元認購;單點,早於7月急漲</td><td>108(單點)</td><td class="red">貴 45%</td></tr>
-  <tr><td>券商目標價共識</td><td>查無具名券商目標價</td><td>查無</td><td>查無</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">簡化DCF不適用並略去:營業利益率僅0.1%、營收月波動極端、特別條例與DDP可取得金額查無。所有有數值的方法(含最寬鬆的P/S與FinLab歷史評價)中值皆低於現價,結論一致為偏貴;其中僅錨點是以可驗證的同業公開數據建立,其餘為對照,不平均。</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">散戶情緒</div><div class="value red">高度投機、波動極端</div><div class="bar"><div style="width:35%;background:var(--red)"></div></div><div class="note">兩度處置、注意股累計9次(10/3~10/30期間TWSE公告查無新增注意);10月多數日量能1,000~3,200張;目前未列處置名單;PTT/Dcard近期討論查無</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value red">查無券商目標價</div><div class="note">僅有FinLab合理價134與CMoney引用EPS預估0.91(低信度,7月資料)</div></div>
-  <div class="card"><div class="label">獲利預估路徑</div><div class="value red">0.62(H1)→2026E 0.91(單一來源)</div><div class="note">2027年共識查無;H1已達0.62,0.91隱含下半年僅0.29</div></div>
-</div>
-
-<h2>三年估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>EPS假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr>
-  <tr><td>2026(今年)</td><td>1.24(H1年化,推演)</td><td>40~60x</td><td>49.6~74.4(中值 62)</td><td class="red">約 -60%</td></tr>
-  <tr><td>2027(+1年)</td><td>1.7(本站假設:營收約30億、營業利益率10%、業外0.5億、股本1.646億股;非共識)</td><td>60~70x</td><td>102~119(中值 110.5)</td><td class="red">約 -29%</td></tr>
-  <tr><td>2028(+2年)</td><td>2.9(本站假設:營收約45億、營業利益率12%;非共識)</td><td>50~60x</td><td>145~174(中值 159.5)</td><td class="amber">約 +2%</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">本表EPS為本站自設情境(查無機構共識),不構成目標價依據,僅回答「現價隱含多樂觀的假設」:即使2028年營收做到約45億(約2026年年化的2.7倍)且營業利益率12%、仍給50~60x高倍數,中值也僅約等於現價,代表156.5元已反映24個月後一切順利。累積報酬以中值對基準價156.5計算。</div>
-
-<h2>四種股價情境</h2>
-<!-- 刻度 20~200;left% = (價格-20)/180×92+4 -->
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:13.7%"><div class="lbl">Bear(3~6月)</div><div class="price red">32~46</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:32.1%"><div class="lbl">Base(6~12月)</div><div class="price amber">59~91</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:50%"><div class="lbl">Bull(12~18月)</div><div class="price green">100~120</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:75.6%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">145~175</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:73.7%"><div class="arrow">▲</div><div class="price">156.50</div><div class="lbl">現價</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬(中值)</th></tr>
-  <tr><td class="red">Bear</td><td>32~46</td><td>2026年EPS 0.91(單一來源預估)×35~50x:Q3營收回落、特別條例與DDP均無實質訂單,倍數壓縮至自設溢價下緣以下(本情境為基本面定價,市場題材期可長期偏離)</td><td class="red">約 -75%</td></tr>
-  <tr><td class="amber">Base</td><td>59~91</td><td>每股淨值19.76×同業P/B帶3.0~4.6x(錨定區間);本業近損益兩平但現金充裕;目標價75取帶中值</td><td class="red">約 -52%</td></tr>
-  <tr><td class="green">Bull</td><td>100~120</td><td>2027年EPS 1.7(特別條例、DDP訂單開始認列的假設)×60~70x=102~119</td><td class="red">約 -30%</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>145~175</td><td>2028年EPS 2.9×50~60x=145~174;需營收約45億、營業利益率12%皆兌現,<b>現價156.5已落在此區間內</b></td><td class="green">約 +2%</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|逆勢分批(本站評等觀望,不建議建立部位;下列僅為若要承接時的風控框架)</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>倉位</th></tr>
-      <tr><td>第一批</td><td class="green">154.0~156.5</td><td>20%</td></tr>
-      <tr><td>第二批</td><td class="green">149.0~153.9</td><td>30%</td></tr>
-      <tr><td>第三批</td><td class="green">145.0~148.9</td><td>50%(下緣即硬停損,倉位應高度保守)</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">硬停損:收盤跌破 <b class="red">145</b>(低於10/30盤中低152.5並留約5%緩衝;年初收盤145同價位)= 回測6月低點125~現增價108的風險升高,無條件出場。<br>舊失效價165說明:10/13收164.5、10/15收158.0已被收盤跌破,主因是10/13~10/15大盤急殺,但收盤失守即是失守;本稿不沿用165,改以145重設,並明言此為跌破後下移而非維持原結論。11/2台股首日可能跳空,計畫價位須以開盤價重估</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢突破,適合波段(不建議,估值風險極高)</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:收盤突破201.5(8/14高點,距現價+28.8%)+單日量逾1萬張,且有雷虎具體得標或DDP簽約公告<br>
-    進場區:<b class="green">203~212</b>(估值風險極高,建議極小倉位或不參與)<br>
-    移動停利:跌破10日線或高點回檔15%<br>
-    假突破失效:觸發後2日內跌回190即出場</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">44.4~57.9</td><td>每股淨值 19.3 × 2.3~3x;標案遞延、續虧損</td><td class="red">約 -61.8%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">58.9~98.2</td><td>每股淨值 19.65 × 3~5x;題材降溫,回到同業水準</td><td class="red">約 -41.3%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">102.5~123</td><td>每股淨值 20.5 × 5~6x;取得國防部大型標案</td><td class="red">約 -15.9%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">132~165</td><td>每股淨值 22 × 6~7.5x;美國訂單常態化出貨</td><td class="green">約 +10.8%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div>目標價低於現價,<b>不規劃新的買進批次</b>。</div>
+<div class="note">硬停損:收盤跌破 <b class="red">118</b>,距現價 -11.9%。等於約 6 倍淨值,在月線 121 元之下;跌破代表題材支撐消失。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">145</b>,且單季營業利益轉正<br>
+進場區:145~149.5<br>
+假突破:觸發後兩日內收回 140.5 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">第一次減碼(已持股者,建議逢反彈執行)</div><div class="value amber">170~185</div><div class="note">賣出約50%;對應9月初成交密集區(9/1~9/8收盤約171~185),且仍遠高於錨定估值區間</div></div>
-  <div class="card"><div class="label">第二次減碼(兩軌共用)</div><div class="value amber">195~205</div><div class="note">8/14高點201.5附近壓力區;續抱條件是月營收連續穩定放量且本業轉為明顯獲利</div></div>
+<div class="card"><div class="label">反彈減碼</div><div class="value amber">134~145</div><div class="note">已在目標價之上,未轉強前反彈先降低部位</div></div>
+<div class="card"><div class="label">重新評估</div><div class="value amber">78.6 以下</div><div class="note">跌到目標價以下,且虧損收斂,再重新分析</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">① <b>催化劑</b>:AUSA展(最大展區、Blue UAS資格Overkill FPV)與9月營收YoY+27.9%(Q3合計約+27%)是正面訊號,8/27特別條例(6年2,400億)也屬真實,但年編列約400億由多家分食、雷虎份額查無;DDP Gauntlet II前十查無Overkill,Q2營業利益率僅0.1%,獲利幾乎全靠業外;股價自175跌至156.5屬大盤急殺加外資賣超,公司端無新利空也無新訂單。</div>
-<div class="concl">② <b>估值</b>:明顯偏貴——現價156.5對應P/B 7.92x、P/E 326x;錨定同業P/B帶3.0~4.6x×每股淨值19.76得59~91(中值75),現價高出中值約109%;自估EPS法、P/S、FinLab歷史評價、現增價等對照方法也全部低於現價,且查無任何券商目標價可為目標價背書。</div>
-<div class="concl">③ <b>結論</b>:觀望(目標價75,較現價-52.1%)。舊失效價165已被收盤跌破,改以145重設;四情境中僅Stretched(24個月、需營收約45億與營業利益率12%皆兌現)能涵蓋現價。既有持股者宜逢170~185減碼並嚴守145收盤停損,新資金不建議進場。下一個驗證點是11月中旬Q3財報(驗證業外依賴與營業利益率)、10月營收(11/10前後)、11/2台股首日對美股AI族群賣壓的反應,以及特別條例首年標案與DDP簽約。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/01/10(約)</span>雷虎 12 月營收:不低於 1.3 億元,否則 Q4 營收將明顯季減</li><li><span class="date">2027/03/31</span>雷虎 2026 年財報(法定期限):Q4 是否回到獲利</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:股價從 272 元腰斬後反彈的真正原因是<b>軍工題材輪動</b>,不是業績;但很少人討論的是 6 月營收創高之後,11 月又掉回 1.01 億元。</div>
+<div class="concl">② <b>估值</b>:如果你相信國內外無人機標案會大量落地,將近 7 倍淨值仍然<b>偏貴</b>,是漢翔的兩倍多。</div>
+<div class="concl">③ <b>結論</b>:觀望——目標價 78.6(-41.3%),低於現價;沒有獲利前不建立新部位。</div>
 <footer>
-資料時間:股價 2026/10/30收盤(TWSE STOCK_DAY官方資料);P/E、P/B與同業淨值比(TWSE BWIBBU_ALL 2026/10/30);9月營收與同業累計營收(TWSE OpenAPI t187ap05_L,2026/10/17出表);股本(TWSE t187ap03_L);處置/注意股(TWSE注意公告查詢2026/10/3~10/30無新增、本機twse-disposition 2026/10/30資料未列入處置);AUSA展(uanalyze 2026/10/13);主動式ETF持有度(本機active-etf資料庫2026/10/02,涵蓋21檔,查無持有);8月營收(公司MOPS公告/鉅亨);Q2與H1財報(公司董事會公告2026/8/11、經濟日報);現增發行價與期程(公司公告);特別條例(自由時報、理財周刊2026/8/27);DDP Gauntlet II(govconic 9/23、Inside Unmanned Systems 9/22、DroneXL 9/30);FinLab估值數據(2026/10/2);同業目標價(中時旺得富/數位時代彙整)。三大法人買賣超籌碼區塊由每日盤後腳本自動更新;券商具名目標價、2027年EPS共識、5371現價、Q3財報(尚未公告)、PTT/Dcard近期討論皆查無,未強行湊數。<br>
-主要來源:<a href="https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=json&amp;date=20261001&amp;stockNo=8033">TWSE STOCK_DAY</a>、<a href="https://www.twse.com.tw/rwd/zh/announcement/notice?response=json&amp;startDate=20260801&amp;endDate=20261002">TWSE注意股公告</a>、<a href="https://www.twse.com.tw/rwd/zh/announcement/punish?response=json&amp;startDate=20260801&amp;endDate=20261002">TWSE處置股公告</a>、<a href="https://udn.com/news/story/7252/9685371">經濟日報:雷虎H1財報</a>、<a href="https://www.sinotrade.com.tw/richclub/news/6a9e9934b17ee73678ea223d">鉅亨:8月營收</a>、<a href="https://tw.stock.yahoo.com/news/%E5%85%AC%E5%91%8A-%E9%9B%B7%E8%99%8E%E8%A8%82%E5%AE%9A115%E5%B9%B4%E7%8F%BE%E9%87%91%E5%A2%9E%E8%B3%87%E7%99%BC%E8%A1%8C%E5%83%B9%E6%A0%BC%E5%8F%8A%E4%BB%A3%E6%94%B6-%E5%B0%88%E6%88%B6%E5%AD%98%E5%84%B2%E6%A9%9F%E6%A7%8B-081431804.html">公告:現增發行價108元</a>、<a href="https://ww2.money-link.com.tw/realtimenews/NewsContent.aspx?SN=2354919002&amp;PU=0009">富聯網:現增期程</a>、<a href="https://news.ltn.com.tw/news/politics/breakingnews/5554403">自由時報:無人載具條例三讀</a>、<a href="https://www.moneyweekly.com.tw/ArticleData/Info/Article/245355">理財周刊:條例受惠股</a>、<a href="https://govconic.com/2026/09/23/drone-dominance-gauntlet-ii-60000-drone-order/">govconic:Gauntlet II名單</a>、<a href="https://insideunmannedsystems.com/nine-companies-win-ddp-gauntlet-2-fpv-drone-competition/">Inside Unmanned Systems</a>、<a href="https://dronexl.co/2026/09/30/neros-gauntlet-ii-100-million-order-800-bonus-drones/">DroneXL:Neros訂單</a>、<a href="https://finlab.finance/stocks/8033">FinLab:雷虎估值</a>、<a href="https://cmnews.com.tw/article/zhouzhehan-c7888a05-895c-11f1-b147-dc63102d82d0">CMoney:EPS預估與估值(7/27)</a>、<a href="https://cmnews.com.tw/article/cmoneyairesearcher-f6f7010f-953a-11f1-8b6a-4fb49ddb3000">CMoney:8/11技術面與風險</a>、<a href="https://www.ctee.com.tw/news/20260420700066-439901">工商時報:陸軍2款無人機標案</a>、<a href="https://www.bnext.com.tw/article/92030/drone-concept-stocks-2026">數位時代:無人機概念股</a>、<a href="https://www.cmoney.tw/forum/article/179655201">股市爆料同學會:DSET論壇</a>。<br>
-「查無」欄位代表公開來源未取得精確數字,不做推測;舊稿中無法查證或已過時的說法(MSCI納入、現增暫定105元尚未完成、股本1.526億股、2025年高點壓力區180~191元技術位、國防部標案預算50億/500億之爭、大埔美廠Q1啟用)已移除或更正。四情境價位與交易計畫為分析框架推導,倍數與2027~2028年EPS為本站自設假設,非精確預測。<br>
-<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
+股價基準:2026/12/24 收盤;製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>美國訂單交貨進度;國內無人機採購預算時程;具名券商目標價。
+<br>主要來源:<ul><li><a href="https://www.twse.com.tw/zh/trading/historical/stock-day-all.html" rel="noopener">證交所/櫃買中心 每日收盤行情</a></li><li><a href="https://openapi.twse.com.tw/" rel="noopener">證交所 OpenAPI:月營收、綜合損益、資產負債</a></li><li><a href="https://www.twse.com.tw/zh/trading/historical/bwibbu-day.html" rel="noopener">證交所/櫃買中心 本益比、股價淨值比(12/23)</a></li><li><a href="https://news.cnyes.com/news/id/6645061" rel="noopener">鉅亨網 義隆攜手雷虎、新馳獲經部IC攻頂計畫補助 打造國產AI智慧無人機完整解決方案</a></li><li><a href="https://www.moneydj.com/kmdj/common/listnewarticles.aspx?a=TW.8033&amp;svc=NW" rel="noopener">MoneyDJ 雷虎 Q3 損益公告標題</a></li><li><a href="https://money.udn.com/money/story/5607/9613154" rel="noopener">經濟日報 雷虎 6 月營收與美國訂單</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>
