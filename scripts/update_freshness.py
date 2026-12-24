@@ -549,7 +549,7 @@ def fill_dashboard_verdict(stocks, prices, today=None):
         html = build_verdict_html(meta, (prices.get(code) or {}).get("close"))
         n_days = age_days(meta["analysis_date"], today) if today else None
         if n_days is not None and n_days > 7:
-            html += (f'<span class="flat">|分析內容停在 {meta["analysis_date"].replace("-", "/")}'
+            html += (f'<span class="flat" style="display:block;font-size:12.5px;margin-top:6px">分析內容停在 {meta["analysis_date"].replace("-", "/")}'
                      f'({n_days} 天前),僅現價每日更新</span>')
         s, n = re.subn(rf'(<div class="verdict" data-code="{re.escape(code)}">).*?(</div>)',
                        lambda m: m.group(1) + html + m.group(2), s, count=1, flags=re.S)
