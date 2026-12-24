@@ -6,302 +6,183 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>漢翔 (2634) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  .badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
-  .badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
-  .badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin:0 0 20px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdict{font-size:15px;margin-bottom:8px;}
-  .verdict b{font-size:18px;font-weight:800;}
-  .verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .backhome{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:8px;}
-  .backhome:hover{color:var(--blue);}
-  .instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);}
-/* ==== shared-overrides v3 ==== */
-  /* 停損已觸發提示(由 update_freshness.py 每日重算後注入 .verdict 內) */
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  /* 平板以下:多欄表格改為可局部橫捲,避免撐破整頁 */
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    /* 卡片內的長數字串(如 YoY+30.83%)屬不可斷詞,會把 flex 項目撐寬 */
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  /* 手機:縮邊距、四情境圖改縱向清單(絕對定位的 nowrap 標籤在窄螢幕必然互相遮疊) */
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  /* 鍵盤操作可見焦點 */
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  /* 列印:深色底改白底、避免卡片與表格被切斷 */
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
-
 <body>
-
+<!-- 本頁由 scripts/build_note.py 依 data/notes/2634.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>漢翔 (2634) <span class="badge amber">估值:合理,現價58.90為2026E共識EPS 2.03的29.0x,貼近倍數帶中值29x;P/B 3.02x亦與同業中值2.99x相當</span> <span class="badge amber">結論:中性,10/2以來回檔10.8%後已貼近目標價59,不追價、56.5~59分批、收盤跌破50出場</span><span class="autodispo" data-code="2634"></span></h1>
-<div class="sub">台股(TWSE)・國家隊等級航太國防廠(AIDC),勇鷹高教機66架交機完成/IDF與勇鷹後勤維保/無人載具條例受惠|重分析(評等由觀望上調為中性;10/2以來新增:9月營收YoY轉負、10/13~10/15與10/29~10/30大盤急殺回測、同業P/E與P/B重新對照)|股價截至 2026/10/30 收盤,製表 2026/11/01|<span class="dispostat" data-code="2634">未列入處置股/注意股名單(對照處置股儀表板 2026/12/24 資料)</span></div>
-
+<h1>漢翔 (2634) <span class="badge amber">評等:中性</span><span class="autodispo" data-code="2634"></span></h1>
+<div class="sub">航太與國防|股價為 2026/12/24 收盤|財報資料到 2026 Q3|製表 2026/12/24|<span class="dispostat" data-code="2634">未列入處置股/注意股名單(對照處置股儀表板 2026/12/24 資料)</span></div>
+<div class="keyline"><b>事件</b> 66 架高教機全部交完,營收重心轉向民航零件與維修;11 月營收 42.68 億元、年增 35.2%</div>
+<div class="keyline"><b>估值</b> 合理|近四季本益比 22.49x、淨值比 2.82x,獲利含高教機罰款回沖,實際倍數更高</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">50</span>(收盤跌破即出場)</span></div>
-  <div class="verdict" data-code="2634">現價 <b>56.1</b> → 目標價 <b>59</b><span class="up"> (+5.2%)</span><span class="flat" style="display:block;font-size:12.5px;margin-top:6px">分析內容停在 2026/10/30(55 天前),僅現價每日更新</span></div>
-  <div class="vbasis">推導依據:單一錨點=2026E法人平均預估EPS 2.03元(稅後純益19.15億÷約9.42億股;區間1.36~2.47,多家法人彙整,非單一券商、非本站自推)×倍數帶24~34x=48.8~69.1,中值58.9,目標價取59。倍數帶改以10/30同業實際本益比定錨(長榮航太21.1x、上品27.7x、台船36.3x,中位27.7x;漢翔自身TTM 28.45x),中值29x;不再引用7月投顧倍數。現價58.90為2026E的29.0x,上檔僅+0.2%,落在中性帶(-10%~+10%)內,故由觀望上調為中性。獨立交叉檢核(不平均):P/B 3.02x、每股淨值約19.5,同業P/B中位2.99x(2.45~4.62)×19.5=58.3,與主錨相近。投顧71(7/21)與80(7/27)皆早於8/12 Q2財報且依賴尚未決標的2027年無人機營收,FactSet中位55為2025/12舊資料,均僅作對照。失效價50=Bear區上緣(全年EPS 1.8×28x),10/30最低58.4,離失效價仍有15%。</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">50</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 0.1</span></div>
+<div class="verdict" data-code="2634">現價 <b>56.1</b> → 目標價 <b>56.8</b><span class="up"> (+1.2%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>2027E EPS 2.27 × 22~28x = 49.95~63.6,取 25x = <b>56.8</b>。民航業務每年預期只成長 5~10%,但合約期長、有國防題材,給 25x。上次用 2026 年平均預估的 29x。</div>
 </div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/10/30</th><th>本次<br>2026/12/24</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">58.9</td><td class="n">56.1</td><td class="red">-4.8%</td></tr><tr><td>目標價</td><td class="n">59</td><td class="n">56.8</td><td class="red">-3.7%</td></tr><tr><td>分析當時的上檔</td><td class="n">+0.2%</td><td class="n">+1.2%</td><td>—</td></tr><tr><td>失效價</td><td class="n">50</td><td class="n">50</td><td>舊失效價已在 2026/11/19 收盤跌破;期間最低收盤 45.25(11/20)</td></tr><tr><td>評等</td><td class="amber">中性</td><td class="amber">中性</td><td>不變</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>改用較新的 2027 年 2.27 元,倍數由 29x 降到 25x(罰款回沖不會重複發生),目標價從 59 微降到 56.8。</div>
+<div class="flow warn"><b>已持有者留意:</b>上次失效價 50 元已在 11/19 收盤跌破,那次的計畫已經結束。股價已由 45.25 元低點回升,回到合理價附近。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價</div><div class="value">58.90</div><div class="note">2026/10/30收盤(-1.10,-1.8%);較10/2收盤66.00回落-10.8%;10/30成交5,055張,盤中最低58.40</div></div>
-  <div class="card"><div class="label">9月營收</div><div class="value amber">31.97億</div><div class="note">MoM+3.71%,YoY-6.66%(去年9月基期34.26億偏高);1~9月累計262.60億、YoY+7.22%(TWSE開放資料,出表2026/10/17)</div></div>
-  <div class="card"><div class="label">H1 EPS</div><div class="value green">1.30</div><div class="note">Q1 0.28、Q2 1.02;Q2毛利率18.99%(Q1 7.8%、2025全年7.14%),不宜直接年化</div></div>
-  <div class="card"><div class="label">2026E共識EPS</div><div class="value amber">約2.03</div><div class="note">法人平均預估稅後純益19.15億(區間EPS 1.36~2.47,8月彙整);隱含H2僅約0.73;Q3後更新版查無</div></div>
-  <div class="card"><div class="label">今年(2026)區間</div><div class="value">43.0~76.5</div><div class="note">6月低43.0、8/18高76.5(盤中);現價位於區間約47%處</div></div>
-  <div class="card"><div class="label">無人載具條例</div><div class="value amber">6年2,400億</div><div class="note">8/27三讀、9/11公布;條例公布後6個月施行(約2027/3),採購與廠商分配尚未明朗</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">56.1</div><div class="note">前一日 56.9(-1.4%);今年以來 +10.9%;距今年高點 -27%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">43~76.5</div><div class="note">低點 06/08、高點 08/18</div></div>
+<div class="card"><div class="label">11 月營收</div><div class="value ">42.68 億</div><div class="note">月增 +26.4%、年增 +35.2%;前 11 月累計 +9.8%</div></div>
+<div class="card"><div class="label">本益比 / 淨值比</div><div class="value ">22.49x / 2.82x</div><div class="note">交易所公布,近四季 EPS、12/23 收盤價計</div></div>
+<div class="card"><div class="label">Q3 毛利率</div><div class="value ">12.6%</div><div class="note">前三季平均 13%;單季 EPS 0.67 元</div></div>
+<div class="card"><div class="label">前三季 EPS</div><div class="value ">1.97 元</div><div class="note">每股淨值 20.17 元(9/30)</div></div>
 </div>
-
-<h2>① 催化劑分析 — 為什麼漲?</h2>
-<ul class="timeline">
-  <li><span class="date">2025全年</span>營收354.52億、毛利率7.14%、稅後純益7.33億、EPS 0.78元(已依會計原則提列勇鷹高教機延遲交機預期罰款約14.6億,拖累獲利);現金股利0.778元。</li>
-  <li><span class="date">2026/04/20法說會</span>公司表示國防訂單創高、民航供應鏈在手訂單合計逾千億(未來5年),不提供具體財務預測;2026年成長排序為民用、國防、科技服務。</li>
-  <li><span class="date">2026/05/08</span>立法院通過藍白版國防特別條例,金額上限約7,800億(單一搜尋來源,對漢翔的實際受惠金額與時程查無)。</li>
-  <li><span class="date">2026/06~07月</span>股價自6月低點43.0反彈,7/21收71.5、7/22盤中衝至75.3後急殺收64.4;7月下旬兩家投顧給出71(增持)與80(買進)目標價(皆早於8/12 Q2財報)。</li>
-  <li><span class="date">2026/07</span>法蘭堡航展期間談下總額逾220億元的新訂單(發動機零組件、機身結構、複材等),列為民航業務動能。</li>
-  <li><span class="date">2026/08/12</span>Q2財報:營收92億、毛利率18.99%、稅後純益9.65億、EPS 1.02元(Q1為0.28元,去年同期為虧損);H1 EPS 1.30元,已超過2025全年0.78元。</li>
-  <li><span class="date">2026/08/14~08/18</span>財報行情帶動股價8/14漲9.94%至70.60,8/18盤中高76.5,外資8/18單日買超約1.48萬張、持股比約9.23%。</li>
-  <li><span class="date">2026/08/27~09/11</span>《強化國防自主暨無人載具產業發展條例》8/27三讀(6年共2,400億,每年約400億以年度預算編列),9/11總統公布;三讀當週外資賣超約1.84萬張,8/28股價下跌3.56%至67.80,市場以「利多出盡」解讀。</li>
-  <li><span class="date">2026/09/08</span>8月營收30.83億,月減3.55%、年增13.15%,1~8月累計230.63億、年增9.47%。9月股價在61.9~67.9間整理,9/15收62.00。</li>
-  <li><span class="date">2026/09/24</span><b class="green">勇鷹高教機66架全數交機完成</b>;公司表示IDF經國號與勇鷹全壽期後勤維保、零附件供應合約規模逾300億元,總經理表示明年(2027)營運可望優於今年(公司口頭展望,無量化財測)。</li>
-  <li><span class="date">2026/10/01~10/02</span>股價自64.40升至66.00,10/2外資買超2,803張、三大法人合計+3,155張;主動式ETF 00984A於10/1新增持有(權重約0.25%,規模很小)。</li>
-  <li><span class="date">2026/10/05~10/30</span>股價自10/2的66.00(10/5盤中高67.0)一路回落至10/30的58.90(-10.8%),10/13、10/15、10/29~10/30隨大盤急殺創波段低;期間外資仍小幅買超(10/15~10/30累計+8,484張),但未擋住跌勢。10/30最低58.40,未觸及失效價50。</li>
-  <li><span class="date">2026/10/17(出表日)</span>9月營收31.97億,月增3.71%,但年減6.66%(去年9月基期34.26億含高教機交機集中);1~9月累計262.60億、年增7.22%,較8月累計年增9.47%放緩。由累計數推算Q3營收約94.6億(約,H1以168億計),較Q2的92億僅略增,代表Q3營收未明顯放大。</li>
-  <li><span class="date">警訊</span>市場容易忽略的資訊:①Q2毛利率18.99%是Q1(7.8%)的2.4倍,與2025年已提列約14.6億罰款的背景對照,獲利很可能含一次性回沖(財報明細的回沖金額查無,udn財報報導未提及一次性項目,故不能斷言金額),H2動能不能以Q2外推,9月營收年減更說明營收動能並非加速;②法人全年預估2.03(H2隱含約0.73)遠低於H1年化2.60,代表市場已預期獲利回落;③勇鷹結案後2027年營收缺口,部分法人估逾百億(約2026年推估營收386億的26%),後勤維保300億為多年期全壽期合約,認列速度尚未揭露;④10/17出表的9月營收YoY-6.66%(基期高),Q3營收約94.6億僅略高於Q2,毛利率若回到個位數,單季EPS約0.35~0.4,全年約2.0,與共識2.03一致,但無上修空間;⑤條例採「公布後6個月施行」,標案金額、規格與廠商分配皆尚未決定,7月兩家投顧的133億無人機營收假設屬推演而非訂單。</li>
-</ul>
-
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/11/05</span>法人維持買進,目標價 67 元。 <span class="src">[<a href="https://wantrich.chinatimes.com/news/20261105900148-420101" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/16~11/20</span>AI 估值殺盤:加權指數 11/16 跌 2,635 點、11/20 跌 2,393 點,當週跌 17.5%;費城半導體 11/20 單日跌逾 10%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6668992" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/08</span>11 月營收 42.68 億元,月增 26.39%、年增 35.16%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6683945" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/09</span>法說:前三季罰款回沖 14.65 億元,Q4 還有部分認列;今年新接訂單 327 億元。 <span class="src">[<a href="https://blog.fugle.tw/post/earnings-call-2634-2026-12-09" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/21~12/23</span>美國參眾兩院通過對中晶片管制法案,加權 12/23 跌 3.61%;同日美中宣布貿易休兵延長半年,加權 12/24 反彈 2.06% 收 38,040 點。 <span class="src">[<a href="https://news.cnyes.com/news/id/6702566" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>前三季獲利大增的真正原因是<b>高教機罰款回沖 14.65 億元</b>;但很少人討論的是扣掉這筆,本業獲利少了一大半。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">國防訂單創高,勇鷹交機後轉進全壽期後勤維保(IDF+勇鷹逾300億),民航供應鏈訂單逾千億(5年),7月航展新增逾220億,2027年營運可望優於今年。<div class="src">— 漢翔總經理/董事長談話,udn,2026/9/24~25</div></div>
-    <div class="quote">無人載具條例6年2,400億,漢翔以V-BAT(海巡12架、約12億)與反無人機系統切入;投顧估2027~2031年無人機政策可貢獻約133億營收、2027年EPS上看3.3元。<div class="src">— 本土投顧報告(買進、目標價80),2026/7/27</div></div>
-    <div class="quote">Q2 EPS 1.02元、H1 1.30元已超越2025全年,毛利率自7.8%升至18.99%,獲利轉折明確。<div class="src">— 公司財報公告,2026/8/12</div></div>
-  </div>
-  <div>
-    <h2>空方觀點</h2>
-    <div class="quote">Q2獲利含高教機罰款回沖的疑慮:毛利率飆至18.99%、法人全年預估僅2.03(H2約0.73),H1年化的「2.60」不具參考性;10/2的66.00曾是共識EPS的32.5x,現價58.90已壓縮至29.0x。<div class="src">— 本站依公司財報與法人預估推算</div></div>
-    <div class="quote">勇鷹結案後2027年營收缺口逾百億(部分法人估算),公司自承新業務短期難以100%填補;空軍並確定不補購失事的1架勇鷹,短期無追加訂單。<div class="src">— top1markets 2026/8/31(法人估算)、NOWnews(空軍決定)</div></div>
-    <div class="quote">條例三讀後軍工股「利多出盡」,漢翔8/28外資單日賣超約2.4萬張;10/15~10/30外資雖買超+8,484張,股價仍自66.00跌至58.90,籌碼未能支撐;9月營收YoY-6.66%。<div class="src">— 財訊快報2026/8/29、本站籌碼區塊、TWSE開放資料</div></div>
-  </div>
-</div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構/調查</th><th>目標價</th><th>依據</th></tr>
-  <tr><td>本土投顧(買進,2026/7/27,早於Q2財報,低信度)</td><td class="amber">80</td><td>24x×2027E EPS 3.3(2026E 2.3);假設無人機政策2027~2031貢獻約133億營收、反無人機系統三年6/30/90億</td></tr>
-  <tr><td>金控旗下投顧(增加持股,2026/7/21,早於Q2財報,低信度)</td><td class="amber">71</td><td>34x×2027E EPS 2.08(2026E 1.8);同期另有龍頭券商旗下投顧預估Q2/Q3 EPS約0.8/0.6(7月),Q2實績1.02已高於該預估</td></tr>
-  <tr><td>FactSet調查(2025/12/19,逾9個月,5家全數中立)</td><td class="amber">中位55(48~63)</td><td>由60下修至55;早於Q2財報與條例,僅供對照;本次未查得更新版本</td></tr>
-  <tr><td>元富證券(2025/10/27,中立)/國泰(日期不明,中立)</td><td class="amber">63 / 60</td><td>元富63為2025年10月報告(EPS 0.77);舊版頁面誤記為國泰63,已更正:國泰目標價為60;兩者皆已逾時效</td></tr>
-  <tr><td>另有法人預估(日期未標,疑早於Q2財報,低信度)</td><td class="amber">未提供</td><td>2026E EPS 1.5、2027E EPS 1.88(單一報導);僅作對照,不納入目標價</td></tr>
-  <tr><td colspan="3" style="color:var(--muted)">法人2026年平均預估稅後純益19.15億元(EPS約2.03,區間1.36~2.47,較前期預估+16.9%上修,2026/9月營收公告彙整);2027年共識查無。三大法人近10日買賣超以下方自動更新籌碼區塊為準。</td></tr>
-</table>
-
-<h2>三大法人籌碼流向(近 10 個交易日)</h2>
+<div><h3>多方論點</h3><div class="quote">發動機零件需求 2027 年預估較 2026 年增加五成。<div class="src">— <a href="https://blog.fugle.tw/post/earnings-call-2634-2026-12-09" rel="noopener">富果整理法說重點,2026/12/09</a></div></div><div class="quote">與龐巴迪簽下逾百億元的駕駛艙與前機身長約。<div class="src">— <a href="https://blog.fugle.tw/post/earnings-call-2634-2026-12-09" rel="noopener">富果整理法說重點,2026/12/09</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">罰款回沖屬一次性,2026 年底前全部認列完。<div class="src">— <a href="https://blog.fugle.tw/post/earnings-call-2634-2026-12-09" rel="noopener">富果整理法說重點,2026/12/09</a></div></div><div class="quote">公司預期民航業務每年只成長 5~10%。<div class="src">— <a href="https://blog.fugle.tw/post/earnings-call-2634-2026-12-09" rel="noopener">富果整理法說重點,2026/12/09</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">56.8</td><td>2027E EPS × 25x</td></tr><tr><td>本土法人(11/5)</td><td class="n">67 元</td><td>買進;2027 年 EPS 2.27 元,隱含約 29.5x;依搜尋摘要</td></tr><tr><td>中國信託投顧(8 月)</td><td class="n">81.8 元</td><td>2027 年 EPS 2.56 元,早於 Q3,不採用</td></tr><tr><td>統一投顧(8 月)</td><td class="n">查無目標價</td><td>中立;2027 年 EPS 1.77 元</td></tr></table></div>
+<h3>三大法人籌碼流向(近 10 個交易日)</h3>
 <div class="instflow" data-code="2634"><table><tr><th>法人</th><th>近 10 日累計</th><th>買超天數</th><th>最近一日</th></tr><tr><td>外資及陸資</td><td><span class="red">-174</span></td><td>5/10</td><td><span class="red">-674</span></td></tr><tr><td>投信</td><td><span class="red">-10</span></td><td>2/10</td><td>+0</td></tr><tr><td>自營商</td><td><span class="green">+998</span></td><td>9/10</td><td><span class="green">+215</span></td></tr><tr class="hl"><td>三大法人合計</td><td><span class="green">+811</span></td><td>5/10</td><td><span class="red">-459</span></td></tr></table><table style="margin-top:10px"><tr><th>日期</th><th>外資及陸資</th><th>投信</th><th>自營商</th><th>合計</th></tr><tr><td>12/24</td><td><span class="red">-674</span></td><td>+0</td><td><span class="green">+215</span></td><td><span class="red">-459</span></td></tr><tr><td>12/23</td><td><span class="red">-788</span></td><td>+0</td><td><span class="red">-297</span></td><td><span class="red">-1,085</span></td></tr><tr><td>12/22</td><td><span class="green">+1,151</span></td><td><span class="red">-3</span></td><td><span class="green">+215</span></td><td><span class="green">+1,362</span></td></tr><tr><td>12/21</td><td><span class="green">+2,945</span></td><td><span class="green">+3</span></td><td><span class="green">+410</span></td><td><span class="green">+3,358</span></td></tr><tr><td>12/18</td><td><span class="green">+1,917</span></td><td><span class="green">+4</span></td><td><span class="green">+46</span></td><td><span class="green">+1,966</span></td></tr><tr><td>12/17</td><td><span class="green">+432</span></td><td><span class="red">-12</span></td><td><span class="green">+64</span></td><td><span class="green">+485</span></td></tr><tr><td>12/16</td><td><span class="red">-1,024</span></td><td><span class="red">-1</span></td><td><span class="green">+82</span></td><td><span class="red">-944</span></td></tr><tr><td>12/15</td><td><span class="red">-4,287</span></td><td>+0</td><td><span class="green">+31</span></td><td><span class="red">-4,256</span></td></tr><tr><td>12/14</td><td><span class="red">-702</span></td><td>+0</td><td><span class="green">+174</span></td><td><span class="red">-529</span></td></tr><tr><td>12/11</td><td><span class="green">+856</span></td><td><span class="red">-1</span></td><td><span class="green">+58</span></td><td><span class="green">+913</span></td></tr></table><div class="note" style="font-size:11.5px;margin-top:8px;color:var(--muted);line-height:1.7">資料期間 12/11~12/24(共 10 個交易日)|單位:張|外資及陸資已含外資自營商,自營商為自行買賣+避險合計|來源:TWSE T86 / TPEx 三大法人買賣明細,每日盤後自動更新。<br>僅呈現<b>買賣超流量</b>:交易所每日只公布外資及陸資持股比率,投信與自營商持股比率未公布,故三者一律以流量口徑呈現以便直接比較。</div></div>
 <!--/instflow-->
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">Q2毛利率</div><div class="value amber">18.99%</div><div class="note">Q1 7.8%、2025全年7.14%;Q2營收92億、稅後純益9.65億</div></div>
-  <div class="card"><div class="label">近四季EPS / 本益比</div><div class="value">2.07 / 28.45x</div><div class="note">TWSE 10/30官方P/E 28.45x(以58.90反推TTM EPS約2.07);近四季含Q2疑似一次性回沖;P/B 3.02x</div></div>
-  <div class="card"><div class="label">2026E本益比(共識2.03)</div><div class="value amber">約29.0x</div><div class="note">本站倍數帶24~34x(中值29x);現價貼近中值</div></div>
-  <div class="card"><div class="label">市值(估)</div><div class="value">約555億</div><div class="note">以58.90×股本約94.2億元(約9.42億股)估算,股本未逐項複核</div></div>
-  <div class="card"><div class="label">主動式ETF持有度</div><div class="value amber">1檔:00984A</div><div class="note">持有38.2萬股、權重約0.25%,10/1新增(本機active-etf資料,2026/10/02);舊版「未被持有」已過時</div></div>
-  <div class="card"><div class="label">在手訂單/新訂單</div><div class="value amber">逾千億(5年)</div><div class="note">含民航、國防等;7月航展新增逾220億;後勤維保逾300億(全壽期,認列時程未明)</div></div>
+<div class="note">主動式台股 ETF 持有:0/25 檔(各檔 12/22~12/24 公布的持股)。</div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>公司</th><th>12/24 收盤</th><th>本益比(近四季)</th><th>淨值比</th><th>11 月營收年增</th><th>累計年增</th><th>定位差異</th></tr><tr class="hl"><td>2634</td><td class="n">漢翔</td><td class="n">56.1</td><td class="n">22.49x</td><td class="n">2.82x</td><td class="n">+35.2%</td><td class="n">+9.8%</td><td class="n">軍機與航太零件</td></tr><tr><td>2645</td><td class="n">長榮航太</td><td class="n">173</td><td class="n">21.07x</td><td class="n">4.64x</td><td class="n">+0.9%</td><td class="n">+12.6%</td><td class="n">航太零件與維修</td></tr><tr><td>8033</td><td class="n">雷虎</td><td class="n">134</td><td class="n">426.56x</td><td class="n">6.95x</td><td class="n">-0.8%</td><td class="n">+13.7%</td><td class="n">無人機與遙控模型</td></tr><tr><td>2208</td><td class="n">台船</td><td class="n">16.5</td><td class="n">42.69x</td><td class="n">2.8x</td><td class="n">+51.3%</td><td class="n">-9.8%</td><td class="n">造船與國防艦艇</td></tr></table></div>
+<div class="note">本益比與淨值比為交易所 12/23 公布值,同一天、同一口徑;營收取自 11 月月報。</div>
+<div class="flow"><b>估值判斷:合理</b>。漢翔近四季 22.5x、淨值比 2.82x。若把罰款回沖拿掉,實際本益比會明顯更高,不能只看表面數字。<br><b>現價隱含什麼:</b>若用 25x 回推,56.1 等於市場只相信 2.24 的 2027E EPS,比本頁採用的 2.27 低 1%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 56.1 vs 中值</th></tr><tr class="hl"><td>★ 2027E EPS × 倍數(採用)</td><td>本土法人 11/5 報告:2026/2027 年 EPS 2.18/2.27 元(依搜尋摘要,原頁無法開啟)</td><td class="n">49.95~63.6(中值 56.8)</td><td class="green">低於中值 1.2%</td></tr><tr><td>淨值比</td><td>每股淨值 20.17 元 × 2.4~3x</td><td class="n">48.4~60.5(中值 54.5)</td><td class="muted">高於中值 3.0%;僅對照</td></tr><tr><td>8 月統一投顧 2027E</td><td>1.77 元 × 22~28x</td><td class="n">38.9~49.6(中值 44.2)</td><td class="muted">高於中值 26.8%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>EPS 假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">2026</td><td>2.18(法人預估,含罰款回沖)</td><td class="n">24~28x</td><td class="n">52.3~61(中值 56.65)</td><td class="green">約 +1.0%</td></tr><tr><td class="n">2027(+1年)</td><td>2.27(法人預估)</td><td class="n">22~28x</td><td class="n">49.95~63.6(中值 56.78)</td><td class="green">約 +1.2%</td></tr><tr><td class="n">2028(+2年)</td><td>2.5(本站假設民航成長約 10%)</td><td class="n">21~27x</td><td class="n">52.5~67.5(中值 60)</td><td class="green">約 +7.0%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 35~85 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:11.3%"><div class="lbl">Bear(3~6月)</div><div class="price red">35.4~42.5</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:44.1%"><div class="lbl">Base(6~12月)</div><div class="price amber">49.95~63.6</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:69.1%"><div class="lbl">Bull(12~18月)</div><div class="price green">66.6~74.2</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark" style="left:89.0%"><div class="lbl">Stretched(24月)</div><div class="price purple">75.6~86.8</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:42.8%"><div class="arrow">▲</div><div class="price">56.1</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>同業與相關公司比較</h2>
-<table>
-  <tr><th>代號</th><th>公司</th><th>估值方法</th><th>近況</th><th>與漢翔的差異</th></tr>
-  <tr class="hl"><td>2634.TW</td><td>漢翔</td><td>2026E共識EPS 2.03×24~34x=48.8~69.1;現價29.0x;P/E 28.45x、P/B 3.02x(TWSE 10/30)</td><td>H1 EPS 1.30含疑似回沖;9月營收YoY-6.66%</td><td>國防+民航結構件+維修,在手訂單與機構覆蓋最完整,但勇鷹結案後2027年有缺口</td></tr>
-  <tr><td>2645.TW</td><td>長榮航太</td><td>P/E 21.11x、P/B 4.62x(TWSE 10/30)</td><td>民航維修(MRO)為主</td><td>民航維修需求為主,國防比重低;P/E低於漢翔、P/B高於漢翔(ROE較高)</td></tr>
-  <tr><td>2208.TW</td><td>台船</td><td>P/E 36.33x、P/B 2.99x(TWSE 10/30)</td><td>國防造艦題材</td><td>同為國防題材,獲利基期低使P/E偏高,P/B與漢翔幾乎相同</td></tr>
-  <tr><td>4770.TW</td><td>上品</td><td>P/E 27.67x、P/B 2.77x(TWSE 10/30)</td><td>航太/設備相關,業務結構差異大</td><td>僅供倍數量級對照</td></tr>
-  <tr><td>2630.TW</td><td>亞航</td><td>P/E 69.47x、P/B 2.45x(TWSE 10/30)</td><td>無人機題材股</td><td>題材溢價極高,P/E視為離群值不納入倍數帶</td></tr>
-  <tr><td>8033.TW</td><td>雷虎(本站另篇分析)</td><td>P/E 326x、P/B 7.92x(TWSE 10/30);本站改以同業P/B帶(漢翔3.02x等)定目標75、評等觀望</td><td>見本站雷虎分析</td><td>營收基期小、獲利近乎無,估值遠高於漢翔,不宜互為參照</td></tr>
-  <tr><td colspan="5" style="color:var(--muted)">同業Forward P/E共識:查無(各檔無一致口徑的2026E共識),本表採TWSE 10/30官方trailing P/E與P/B;同業P/E中位(長榮航太、上品、台船)27.7x、P/B中位(上列5檔不含雷虎)2.99x;jpp-KY P/B 3.87x(引自本站雷虎頁,未另行複核)。</td></tr>
-</table>
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:合理——現價58.90為2026E共識EPS 2.03的29.0x,貼近本站倍數帶中值29x,位於高信度區間(48.8~69.1)中段;P/B 3.02x亦與同業中位2.99x相當。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">單一錨點為2026E法人平均預估EPS 2.03元(19.15億÷約9.42億股;區間1.36~2.47,為多家法人彙整,不是單一券商或本站推演)×倍數24~34x。倍數帶這次改以TWSE 10/30同業實際P/E定錨:長榮航太21.1x、上品27.7x、台船36.3x(亞航69.5x為離群值剔除),中位27.7x,漢翔自身TTM 28.45x,取24~34x、中值29x得58.9,目標價59;現價上檔+0.2%,因此由10/2的觀望(目標價59對66.00為-10.6%)上調為中性,變動來自價格回落10.8%而非基本面上修,目標價與錨點未變。為避免單押共識EPS:①獨立交叉檢核P/B,每股淨值約19.5×同業P/B中位2.99x=58.3,與58.9相近(兩法不平均、僅互證);②共識2.03隱含H2僅0.73,以Q3營收約94.6億、毛利率回到個位數推算,單季EPS約0.35~0.4,全年約2.0,不矛盾,但此為本站驗算,不採為依據;③共識為8月彙整,Q3後(約11/12財報)可能調整,是最大的不確定來源。上緣:若2026E落在預估上緣2.47,同倍數中值29x得71.6;下緣:若H2回到0.4~0.5(全年1.8),同倍數僅52,中性帶內上下風險大致對稱,因此不給偏多,也不再給偏空。</div>
-</div>
-
-<h2>估值方法交叉檢核</h2>
-<table>
-  <tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價58.90 vs 中值</th></tr>
-  <tr class="hl"><td>2026E共識EPS×倍數(單一錨點,主錨)</td><td>EPS 2.03(區間1.36~2.47),倍數24~34x(同業P/E帶,TWSE 10/30)</td><td>48.8~69.1(中值58.9)</td><td class="green">貼近 0.0%</td></tr>
-  <tr><td>每股淨值×同業P/B中位(獨立互證,不平均)</td><td>每股淨值約19.5(58.90÷P/B 3.02),同業P/B中位2.99x(2.45~4.62)</td><td>47.8~90.1(中值58.3)</td><td class="green">略高 +1.0%</td></tr>
-  <tr><td>本土投顧(增持,7/21,早於Q2財報,低信度)</td><td>34x×2027E EPS 2.08</td><td>71(單點)</td><td class="green">-17.0%(僅供對照,不採)</td></tr>
-  <tr><td>本土投顧(買進,7/27,早於Q2財報,低信度)</td><td>24x×2027E EPS 3.3(含無人機133億營收假設)</td><td>80(單點)</td><td class="green">-26.4%(僅供對照,不採)</td></tr>
-  <tr><td>FactSet中位數(2025/12/19,逾9個月)</td><td>5家分析師全數中立,區間48~63</td><td>55(單點)</td><td class="red">+7.1%(過時,僅供對照,不採)</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">交集/分歧意涵:共識EPS法(58.9)與P/B法(58.3)互相獨立卻落在同一點,支持目標價59;兩家投顧(71、80)的差距來自2027年EPS(2.08或3.3)與倍數(24x或34x),且都早於Q2財報、建立在尚未決標的無人機營收上,僅作Bull參考。簡化DCF在此不適用並略去:勇鷹結案後營收缺口、後勤維保300億的認列速度與無人機標案時程皆未揭露。</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">散戶情緒</div><div class="value amber">偏冷:題材降溫、跟隨大盤回測</div><div class="bar"><div style="width:40%;background:var(--amber)"></div></div><div class="note">PTT/Dcard/股市爆料同學會近期內容:查無可引用的具體討論;以籌碼代理:10/15~10/30外資買超+8,484張、投信賣超-1,604張,日成交量約3,600~7,000張,低於10/2的1.29萬張</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value amber">FactSet舊中位55全中立;投顧71/80早於財報</div><div class="note">查無Q2/Q3財報後的正式更新目標價(10月再查仍無);2026E共識EPS約2.03(8月彙整),2027年共識查無</div></div>
-  <div class="card"><div class="label">獲利預估路徑</div><div class="value amber">2025 0.78 → 2026E約2.03 → 2027E 2.08~3.3(僅兩家投顧)</div><div class="note">2027年分歧大:勇鷹結案缺口 vs 後勤維保/無人機/民航ramp</div></div>
-</div>
-
-<h2>三年估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>EPS假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr>
-  <tr><td>2026(今年)</td><td>2.03(法人平均,區間1.36~2.47)</td><td>24~34x</td><td>48.8~69.1(中值約59)</td><td class="amber">約 +0.2%(以中值估算)</td></tr>
-  <tr><td>2027(+1年)</td><td style="color:var(--muted)">2.08(投顧,34x)~3.3(投顧,24x),僅兩家、無共識</td><td>各案自行採用</td><td>71 / 80(兩家投顧各自目標價,皆早於Q2財報)</td><td>查無共識,不計報酬</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">2026年隱含報酬約持平,反映現價已貼近共識EPS基礎的中值。2027年僅有兩家投顧的差異極大的預估(EPS 2.08 vs 3.3),且皆建立在條例採購標案之後的營收,不構成共識;勇鷹結案缺口(部分法人估逾百億)與後勤維保300億(全壽期)、無人機、民航訂單的ramp節奏是關鍵變數,現階段查無足夠具體的財測,不強行推演。</div>
-
-<h2>四種股價情境</h2>
-<!-- 刻度 40~110;left% = (價格-40)/70×92+4 -->
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:12.5%"><div class="lbl">Bear(3~6月)</div><div class="price red">43~50</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:29.0%"><div class="lbl">Base(6~12月)</div><div class="price amber">55~63</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:57.2%"><div class="lbl">Bull(12~18月)</div><div class="price green">77~84</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:76.9%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">92~99</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:28.8%"><div class="arrow">▲</div><div class="price">58.90</div><div class="lbl">現價</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬(中值)</th></tr>
-  <tr><td class="red">Bear</td><td>43~50</td><td>Q2含一次性回沖、H2回落至約0.35~0.45/季,2026全年EPS約1.8(法人低端預估)×24~28x=43~50;6月低點43.0為下檔參照</td><td class="red">約 -21.1%</td></tr>
-  <tr><td class="amber">Base</td><td>55~63</td><td>2026E共識EPS 2.03×27~31x(中值29x±2),Q3毛利率回落但維持中高個位數至低雙位數,Q3營收約94.6億維持</td><td class="amber">約 +0.2%</td></tr>
-  <tr><td class="green">Bull</td><td>77~84</td><td>2026E預估區間上緣EPS 2.47×31~34x=76.6~84.0(Q3毛利率維持雙位數、Q4不回落;倍數取帶中上段),與投顧買進案80重疊但不依賴其2027年無人機假設</td><td class="green">約 +36.7%</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>92~99</td><td>2027E EPS 3.3(僅單一投顧、含尚未決標的無人機營收)×28~30x,需無人機標案明顯超預期;高於8月高點76.5約20~30%,機率低</td><td class="green">約 +62.1%</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|逆勢分批,適合中長期(現價58.90貼近目標價59,不追高,回檔分批)</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>倉位</th></tr>
-      <tr><td>第一批</td><td class="green">56.5~59</td><td>30%(約27.8~29.1x 2026E,目標價與Base中值附近)</td></tr>
-      <tr><td>第二批</td><td class="green">53.5~56.4</td><td>35%(約26.4~27.8x,Base下緣)</td></tr>
-      <tr><td>第三批</td><td class="green">50~53.4</td><td>35%(約24.6~26.3x,Bear上緣;下限即硬停損,須確認非基本面轉弱)</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">硬停損:收盤跌破 <b class="red">50</b>(Bear上緣、全年EPS 1.8×28x)= 市場改為定價Q2為一次性、H2獲利明顯低於共識2.03,或2027年缺口大於預期,無條件出場;舊停損50於10/13~10/30大盤急殺期間未被收盤跌破(最低收58.90),故維持不動</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢突破,適合波段(風險報酬偏差,僅限小倉位)</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:收盤突破66.4(10/2盤中高點、也是急殺前的壓力區)+量能高於1.0萬張,且10月營收維持YoY轉正或持平、確認未列入處置/注意股<br>
-    進場區:<b class="green">66.5~69</b>(距Bull下緣77約12%~16%,空間尚可)<br>
-    移動停利:跌破10日線或高點回檔12%<br>
-    假突破失效:觸發後2日內收盤跌回64即出場</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">35.4~42.5</td><td>EPS 1.77 × 20~24x;高教機缺口補不上,獲利落到統一預估</td><td class="red">約 -30.6%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">49.95~63.6</td><td>EPS 2.27 × 22~28x;民航成長 5~10%、維修合約接續</td><td class="green">約 +1.2%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">66.6~74.2</td><td>EPS 2.56 × 26~29x;空巴增產如期,達中信預估</td><td class="green">約 +25.5%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">75.6~86.8</td><td>EPS 2.8 × 27~31x;取得無人機大單</td><td class="green">約 +44.7%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div class="tw fit"><table><tr><th>批次</th><th>價位</th><th>倉位</th></tr><tr><td>第一批</td><td class="green n">53.4~55</td><td>35%(約 23.5~24.2x)</td></tr><tr><td>第二批</td><td class="green n">51.8~53.3</td><td>35%(約 22.8~23.5x)</td></tr><tr><td>第三批</td><td class="green n">50.2~51.7</td><td>30%(約 22.1~22.8x)</td></tr></table></div>
+<div class="note">硬停損:收盤跌破 <b class="red">50</b>,距現價 -10.9%。在 12/11 收盤低點 50.2 元之下,等於 2.27 元 × 22x;跌破代表國防預算題材退燒。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">62</b>,且扣除回沖後單季 EPS 高於 0.55 元<br>
+進場區:62~63.9<br>
+假突破:觸發後兩日內收回 60.1 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">第一次減碼(兩軌共用)</div><div class="value amber">77~84</div><div class="note">賣出30~50%;Bull區,涵蓋投顧買進案目標價80</div></div>
-  <div class="card"><div class="label">第二次減碼(兩軌共用)</div><div class="value amber">92~99</div><div class="note">Stretched區;續抱條件是無人機標案決標並明確貢獻2027年營收且倍數不收斂</div></div>
+<div class="card"><div class="label">第一次減碼</div><div class="value amber">56.8~63.6</div><div class="note">賣出 25~35%;到達目標價與 Base 區上緣</div></div>
+<div class="card"><div class="label">第二次減碼</div><div class="value amber">66.6~74.2</div><div class="note">再賣 25~35%;續抱條件是 Bull 情境的假設已兌現</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">① <b>催化劑</b>:10/2以來股價從66.00回落至58.90(-10.8%),主因是10/13~10/15與10/29~10/30大盤急殺,而非公司層級利空;但很少人討論的是9月營收31.97億年減6.66%(1~9月累計年增由8月的9.47%降至7.22%)、Q3營收約94.6億僅略高於Q2,以及Q2毛利率18.99%疑含高教機罰款回沖、共識2026E EPS 2.03隱含H2僅約0.73。</div>
-<div class="concl">② <b>估值</b>:如果你接受法人平均的2026E EPS 2.03,現價58.90相較本站倍數帶(24~34x、中值29x)屬合理,原因是現價為29.0x、與中值幾乎相同,目標價59(48.8~69.1中值),且獨立的P/B交叉檢核(每股淨值約19.5×同業中位2.99x=58.3)得到相近結果;7月投顧71/80與FactSet 55皆早於Q2財報或已過時而僅作對照。</div>
-<div class="concl">③ <b>結論</b>:這是一筆中性的標的,原因是目標價59僅+0.2%,上檔不足、也無明顯下檔溢價(Bear中值-21.1%、Bull中值+36.7%,但Bull需Q3毛利率維持雙位數);不追價,回檔56.5~59再分批,收盤跌破50出場。評等由觀望上調為中性是因價格回落而非基本面轉好。下一個驗證點是約11/12的Q3財報(毛利率能否維持雙位數、回沖是否消退),另須留意11/2台股首日對美股AI族群賣壓的反應。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/01/10(約)</span>漢翔 12 月營收:不低於 36 億元,觀察高教機交完後的缺口</li><li><span class="date">2027/03/12(約)</span>漢翔 2026 年財報(日期依往例推估):Q4 回沖金額、股利</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:前三季獲利大增的真正原因是<b>高教機罰款回沖 14.65 億元</b>;但很少人討論的是扣掉這筆,本業獲利少了一大半。</div>
+<div class="concl">② <b>估值</b>:如果你相信空中巴士 A320 月產量會從 48 架提高到 75 架,24.7x 的預估本益比算<b>合理</b>。</div>
+<div class="concl">③ <b>結論</b>:中性——目標價 56.8(+1.2%),失效價 50(-10.9%),報酬風險比 0.1;等回沖影響結束後的第一季獲利。</div>
 <footer>
-資料時間:股價/區間 2026/10/30收盤(TWSE官方STOCK_DAY,2026/7~10月);P/E、P/B與同業倍數(TWSE BWIBBU_ALL,2026/10/30);9月營收31.97億、1~9月累計262.60億(TWSE開放資料t187ap05_L,出表2026/10/17);8月營收30.83億(公司公告,鉅亨網2026/9/8);Q1/Q2財報(公司董事會公告,2026/8/12;經udn、technews報導);2025全年財報與罰款提列(工商時報2026/3/31);2026E法人平均預估稅後純益19.15億/EPS區間1.36~2.47(cmoney 2026/8月營收公告彙整);投顧71(2026/7/21,Yahoo奇摩/旺得富)、投顧80(2026/7/27,財訊快報/三立);FactSet中位數55(2025/12/19,鉅亨網);元富63(2025/10/27)、國泰60(日期不明);無人載具條例三讀(2026/8/27)與公布(總統令2026/9/11,udn);勇鷹交機完成與後勤維保(udn/時報2026/9/24~25);外資賣超(財訊快報2026/8/29,工商時報2026/8/19);空軍不補購勇鷹(NOWnews);高教機罰款回沖(top1markets 2026/8/31,單一來源,財報明細金額查無);主動式ETF持有度(本機active-etf資料庫,2026/10/02,未更新);處置/注意股狀態(本機twse-disposition)。三大法人買賣超籌碼區塊由每日盤後腳本自動更新。<br>
-本次查無或未複核:Q3財報後的法人EPS與目標價更新(10月搜尋仍無)、10月以來公司層級新聞(查無)、Q3營收約94.6億為由累計數與H1 168億推算(約)、每股淨值19.5為由P/B反推、jpp-KY P/B引自本站雷虎頁、Q2一次性回沖精確金額、2027年法人共識EPS、Q2財報後的正式更新目標價(FactSet)、PTT/Dcard近期具體討論、同業Forward P/E共識、最新每股淨值、2026年國防預算總額(舊版9,495億本次未複核而移除)、國防特別條例對漢翔的實際受惠金額。舊版已更正:「國泰63」實為元富63(2025/10);FactSet舊值(EPS 2.28/目標價50)已刪除改列2025/12/19調查;H1年化2.60估值法已捨棄;「Q2年增525%」(去年同期為虧損)已刪除;6月低點45.0更正為43.0、7月高點更正為盤中75.3;主動式ETF持有由「無」更正為1檔(00984A)。<br>
-主要來源:TWSE官方開放資料(STOCK_DAY)、公司MOPS與財報公告、鉅亨網、聯合報/經濟日報(udn)、工商時報、財訊快報、cmoney、top1markets、旺得富、NOWnews。<br>
-「查無」欄位代表公開來源未取得精確數字,不做推測;四情境價位與交易計畫為分析框架推導,非精確預測。<br>
-<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
+股價基準:2026/12/24 收盤;製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>扣除回沖後的正常化 EPS;11/5 報告原文。
+<br>主要來源:<ul><li><a href="https://www.twse.com.tw/zh/trading/historical/stock-day-all.html" rel="noopener">證交所/櫃買中心 每日收盤行情</a></li><li><a href="https://openapi.twse.com.tw/" rel="noopener">證交所 OpenAPI:月營收、綜合損益、資產負債</a></li><li><a href="https://www.twse.com.tw/zh/trading/historical/bwibbu-day.html" rel="noopener">證交所/櫃買中心 本益比、股價淨值比(12/23)</a></li><li><a href="https://wantrich.chinatimes.com/news/20261105900148-420101" rel="noopener">旺得富 漢翔法人報告(2026/11/05,依搜尋摘要)</a></li><li><a href="https://news.cnyes.com/news/id/6683945" rel="noopener">鉅亨網 營收速報  - 漢翔(2634)11月營收42.68億元年增率高達35.16％</a></li><li><a href="https://blog.fugle.tw/post/earnings-call-2634-2026-12-09" rel="noopener">富果 漢翔 法說會備忘錄(2026/12/09)</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>
