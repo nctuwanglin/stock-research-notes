@@ -6,315 +6,183 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>群創 (3481) 股票分析儀表板</title>
 <style>
-  :root{
-    --bg:#0f1420; --card:#1a2130; --card2:#212a3d; --border:#2c3850;
-    --text:#e8ecf4; --muted:#8b96ab; --green:#2ecc71; --red:#e74c3c;
-    --amber:#f5b041; --blue:#4da3ff; --purple:#a78bfa;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;}
-  h1{font-size:26px;margin-bottom:4px;}
-  h2{font-size:17px;margin:28px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .grid{display:grid;gap:12px;}
-  .cards6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
-  .card .label{font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .card .value{font-size:20px;font-weight:700;}
-  .card .note{font-size:11px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);}
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
-  .badge.green{background:rgba(46,204,113,.15);color:var(--green);}
-  .badge.red{background:rgba(231,76,60,.15);color:var(--red);}
-  .badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
-  .badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
-  .badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
-  .verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);
-    border-radius:14px;padding:16px 18px;margin:0 0 20px;}
-  .verdictbox .vtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
-  .verdictbox .vtag{font-size:12px;color:var(--muted);}
-  .verdictbox .vrate{font-size:19px;font-weight:800;}
-  .verdictbox .vrate.green{color:var(--green);} .verdictbox .vrate.amber{color:var(--amber);}
-  .verdictbox .vrate.red{color:var(--red);}
-  .verdict{font-size:15px;margin-bottom:8px;}
-  .verdict b{font-size:18px;font-weight:800;}
-  .verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
-  .verdictbox .vbasis{font-size:12px;color:var(--muted);line-height:1.7;}
-  .verdictbox .vstop{color:#ff8a80;font-weight:700;}
-  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;}
-  th{background:var(--card2);color:var(--muted);font-weight:600;padding:10px;text-align:left;}
-  td{padding:10px;border-top:1px solid var(--border);}
-  tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
-  .timeline{list-style:none;}
-  .timeline li{position:relative;padding:0 0 16px 24px;border-left:2px solid var(--border);margin-left:8px;font-size:13.5px;}
-  .timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
-  .timeline li:last-child{border-left:2px solid transparent;}
-  .timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
-  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:700px){.twocol{grid-template-columns:1fr;}}
-  .quote{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
-  .quote .src{color:var(--muted);font-size:11px;}
-  .event{background:linear-gradient(135deg,#2a1e45,#1b1830);border:1px solid var(--purple);border-radius:12px;padding:16px;margin-bottom:8px;}
-  .event h3{color:var(--purple);font-size:15px;margin-bottom:8px;}
-  .event .flow{font-size:13.5px;line-height:1.9;}
-  .event .flow b{color:var(--amber);}
-  .ladder{position:relative;height:200px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 16px;}
-  .scale{position:absolute;top:122px;left:4%;right:4%;height:8px;border-radius:4px;
-    background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
-  .mark{position:absolute;top:26px;transform:translateX(-50%);text-align:center;font-size:11.5px;}
-  .mark .lbl{white-space:nowrap;color:var(--muted);}
-  .mark .price{font-weight:700;font-size:14px;white-space:nowrap;margin-top:2px;}
-  .mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
-  .mark .dot{width:14px;height:14px;border-radius:50%;margin:-4px auto 0;border:2px solid #fff;}
-  .mark.below{top:138px;}
-  .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
-  .mark.below .price{margin-top:0;}
-  .plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
-  .concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;line-height:1.8;margin-bottom:10px;}
-  .concl b{color:var(--amber);}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
-  .senti{display:flex;gap:12px;flex-wrap:wrap;}
-  .senti .card{flex:1;min-width:220px;}
-  .bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden;margin-top:8px;}
-  .bar>div{height:100%;}
-  .backhome{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:8px;}
-  .backhome:hover{color:var(--blue);}
-  .instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);}
-/* ==== shared-overrides v3 ==== */
-  /* 停損已觸發提示(由 update_freshness.py 每日重算後注入 .verdict 內) */
-  .stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12.5px;
-    font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
-  /* 平板以下:多欄表格改為可局部橫捲,避免撐破整頁 */
-  @media(max-width:900px){
-    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    /* 卡片內的長數字串(如 YoY+30.83%)屬不可斷詞,會把 flex 項目撐寬 */
-    .card .value,.card .note,.card .label{overflow-wrap:anywhere;}
-    .senti{flex-wrap:wrap;}
-    .senti .card{min-width:0;flex:1 1 240px;}
-  }
-  /* 手機:縮邊距、四情境圖改縱向清單(絕對定位的 nowrap 標籤在窄螢幕必然互相遮疊) */
-  @media(max-width:760px){
-    body{padding:12px;}
-    h1{font-size:20px;} .card .value{font-size:17px;}
-    .ladder{height:auto;padding:8px 10px;}
-    .ladder .scale{display:none;}
-    .ladder .mark{position:static;transform:none;top:auto;left:auto!important;
-      display:flex;gap:10px;align-items:baseline;text-align:left;
-      padding:7px 0;border-bottom:1px solid var(--border);}
-    .ladder .mark:last-child{border-bottom:none;}
-    .ladder .mark .stem,.ladder .mark .dot,.ladder .mark .arrow{display:none;}
-    .ladder .mark .lbl{white-space:normal;min-width:104px;}
-    .ladder .mark .price{margin-top:0;}
-    .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;
-      padding:7px 8px;border-bottom:none;}
-  }
-  /* 鍵盤操作可見焦點 */
-  a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
-  /* 列印:深色底改白底、避免卡片與表格被切斷 */
-  @media print{
-    body{background:#fff;color:#111;max-width:none;padding:8mm;}
-    h2{color:#111;border-left-color:#888;}
-    .card,.flow,.concl,.verdictbox,.quote,.instflow{background:#fff!important;border-color:#bbb!important;
-      break-inside:avoid;page-break-inside:avoid;}
-    .concl b,.card .value{color:#111!important;}
-    table{break-inside:avoid;page-break-inside:avoid;font-size:11px;}
-    th{background:#eee!important;color:#111!important;}
-    .backhome,.ladder .stem,.ladder .dot{display:none;}
-    .ladder{height:auto;border:none;}
-    .ladder .mark{position:static;transform:none;left:auto!important;display:flex;gap:8px;padding:3px 0;}
-    .ladder .scale{display:none;}
-    footer{color:#444;}
-  }
+:root{--bg:#0f1420;--card:#1a2130;--card2:#212a3d;--border:#2c3850;--text:#e8ecf4;--muted:#9aa5ba;
+  --green:#2ecc71;--red:#ff6b5e;--amber:#f5b041;--blue:#4da3ff;--purple:#b39dfa;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;}
+body{background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:0 auto;font-size:14px;line-height:1.7;}
+a{color:var(--blue);}
+h1{font-size:26px;line-height:1.4;margin-bottom:4px;}
+h2{font-size:18px;margin:32px 0 12px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px;scroll-margin-top:12px;}
+h3{font-size:15px;margin:18px 0 8px;}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+.keyline{font-size:14px;margin:0 0 4px;} .keyline b{color:var(--amber);}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.toc a{border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--text);background:var(--card);}
+.toc a:hover{border-color:var(--blue);}
+.grid{display:grid;gap:12px;}
+.cards6{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.plangrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card .label{font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+.card .value{font-size:20px;font-weight:700;line-height:1.35;}
+.card .note,.note{font-size:12.5px;color:var(--muted);margin-top:4px;}
+.green{color:var(--green);} .red{color:var(--red);} .amber{color:var(--amber);} .purple{color:var(--purple);} .muted{color:var(--muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;vertical-align:middle;}
+.badge.green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge.red{background:rgba(231,76,60,.18);color:var(--red);}
+.badge.amber{background:rgba(245,176,65,.15);color:var(--amber);}
+.badge.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+.badge.dispo{background:rgba(231,76,60,.25);color:#ff8a80;border:1px solid var(--red);}
+.badge.attn{background:rgba(245,176,65,.25);color:var(--amber);border:1px solid var(--amber);}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;}
+.tw table{border-radius:0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);}
+th{background:var(--card2);color:var(--muted);font-weight:600;padding:9px 10px;text-align:left;white-space:nowrap;}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:top;}
+td.n{white-space:nowrap;}
+tr.hl td{background:rgba(77,163,255,.12);font-weight:700;}
+.timeline{list-style:none;}
+.timeline li{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--border);margin-left:8px;}
+.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--blue);}
+.timeline li:last-child{border-left-color:transparent;}
+.timeline .date{color:var(--amber);font-weight:700;margin-right:8px;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.twocol>div{min-width:0;}
+.quote{background:var(--card2);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.src{color:var(--muted);font-size:12px;}
+.flow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;}
+.flow.warn{border-color:var(--red);}
+.ladder{position:relative;height:232px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0 14px;}
+.scale{position:absolute;top:154px;left:4%;right:4%;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 38%,var(--green) 64%,var(--purple) 100%);}
+.mark{position:absolute;top:58px;transform:translateX(-50%);text-align:center;font-size:12px;}
+.mark .lbl{white-space:nowrap;color:var(--muted);line-height:18px;}
+.mark .price{font-weight:700;font-size:14px;white-space:nowrap;line-height:20px;}
+.mark .stem{width:2px;height:52px;background:rgba(255,255,255,.25);margin:4px auto 0;}
+.mark.hi{top:8px;} .mark.hi .stem{height:102px;}
+.mark .dot{width:14px;height:14px;border-radius:50%;margin:-2px auto 0;border:2px solid #fff;}
+.mark.below{top:166px;} .mark.below .arrow{color:#fff;font-size:13px;line-height:1;}
+.concl{background:linear-gradient(135deg,#1e2a45,#182036);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.concl b{color:var(--amber);}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;}
+footer ul{margin:6px 0 10px 20px;}
+.backhome{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:6px 0;margin-bottom:4px;}
+.backhome:hover{color:var(--blue);}
+.instflow{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);overflow-x:auto;}
+.verdictbox{background:linear-gradient(135deg,#14304a,#161f31);border:1px solid var(--blue);border-radius:14px;padding:16px 18px;margin:12px 0 16px;}
+.verdictbox .vtop{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.verdictbox .vtag{font-size:13px;color:var(--muted);}
+.verdictbox .vrate{font-size:20px;font-weight:800;}
+.verdictbox .vstop{color:#ff8a80;font-weight:700;}
+.verdictbox .vbasis{font-size:13px;color:var(--text);}
+.verdict{font-size:15px;margin-bottom:8px;} .verdict b{font-size:18px;font-weight:800;}
+.verdict .up{color:var(--green);} .verdict .down{color:var(--red);} .verdict .flat{color:var(--muted);}
+.stopalert{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#ff8a80;background:rgba(231,76,60,.12);border:1px solid var(--red);}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+@media(max-width:760px){
+  body{padding:14px;} h1{font-size:21px;} .card .value{font-size:18px;overflow-wrap:anywhere;}
+  .cards6{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .twocol{grid-template-columns:minmax(0,1fr);}
+  .toc a{padding:8px 12px;}
+  .tw:not(.fit) table{min-width:520px;}
+.tw.fit th,.tw.fit td{padding:9px 7px;font-size:12.5px;} .tw.fit td{overflow-wrap:break-word;}
+  .ladder{height:auto;padding:8px 10px;} .ladder .scale,.ladder .stem,.ladder .dot,.ladder .arrow{display:none;}
+  .ladder .mark{position:static;transform:none;display:flex;gap:10px;align-items:baseline;text-align:left;padding:7px 0;border-bottom:1px solid var(--border);}
+  .ladder .mark .lbl{min-width:112px;} .ladder .mark:last-child{border-bottom:none;}
+  .ladder .mark.below{background:rgba(77,163,255,.12);border-radius:6px;padding:7px 8px;}
+  .ladder .mark.below .price{order:2;}
+}
+@media print{
+  body{background:#fff;color:#111;max-width:none;padding:8mm;} .toc,.backhome{display:none;}
+  .card,.flow,.concl,.verdictbox,.quote,.instflow,.tw,table{background:#fff!important;border-color:#bbb!important;color:#111;break-inside:avoid;}
+  th{background:#eee!important;color:#111!important;}
+}
 </style>
 </head>
 <body>
-
+<!-- 本頁由 scripts/build_note.py 依 data/notes/3481.json 產生,請改 JSON 後重建,不要直接改這個檔 -->
 <a href="index.html" class="backhome">← 返回首頁</a>
-
-<h1>群創 (3481) <span class="badge red">估值:仍偏貴(P/B 1.51x,與友達同價;本業僅微利、Q3財報未出)</span> <span class="badge amber">結論:觀望,玻璃基板溢價已退回事件前,但仍高於帳面淨值區間上緣</span><span class="autodispo" data-code="3481"></span></h1>
-<div class="sub">台股(TWSE)・TFT-LCD面板,轉型FOPLP扇出型封裝+玻璃基板(TGV)+車用(CarUX)|事件後重分析(10/29友達Q3轉虧、10/30台股重挫,群創-7.5%跌破前版失效價)|股價截至 2026/10/30 收盤,製表 2026/10/31|<span class="dispostat" data-code="3481">未列入處置股/注意股名單(對照處置股儀表板 2026/12/24 資料)</span></div>
-
+<h1>群創 (3481) <span class="badge amber">評等:中性</span><span class="autodispo" data-code="3481"></span></h1>
+<div class="sub">面板(車用、先進封裝)|股價為 2026/12/24 收盤|財報資料到 2026 Q3|製表 2026/12/24|<span class="dispostat" data-code="3481">未列入處置股/注意股名單(對照處置股儀表板 2026/12/24 資料)</span></div>
+<div class="keyline"><b>事件</b> 大摩 12/24 把目標價由 60 元砍到 30 元,認為玻璃基板量產還要 1.5~2 年,目前股價合理</div>
+<div class="keyline"><b>估值</b> 合理|近四季本益比 17.75x、淨值比 1.05x,玻璃基板的溢價幾乎消失</div>
 <div class="verdictbox">
-  <div class="vtop"><span class="vtag">本站評等</span><span class="vrate red">觀望</span><span class="vtag">失效價 <span class="vstop">27.3</span>(收盤跌破即出場)</span></div>
-  <div class="verdict" data-code="3481">現價 <b>30.4</b> → 目標價 <b>33.8</b><span class="up"> (+11.2%)</span><span class="stopalert" style="color:var(--amber);border-color:var(--amber);background:rgba(245,176,65,.12)">⚠ 評等待重評:以最新收盤計上檔 +11.2%,已超出「觀望」門檻(≤-10%);評等為 2026-10-30 分析時的判斷</span><span class="flat" style="display:block;font-size:12.5px;margin-top:6px">分析內容停在 2026/10/30(55 天前),僅現價每日更新</span></div>
-  <div class="vbasis">推導依據:錨定單一方法「P/B × 已入帳每股淨值」——Q2每股淨值28.16(TWSE 10/30 P/B 1.51x反推28.18,互相吻合),給1.0~1.4x得28.2~39.4,取中值33.8,不跨方法平均。倍數下緣取非題材面板同業上緣彩晶1.02x,上緣取友達10/30的1.50x(同事件、同題材同價);與友達頁(2409,同日重分析)採同一P/B框架。197.59億賣廠處分利益(約EPS 2.47)認列時點查無,不放入主錨,只放在Bull與敏感度;即使計入(淨值30.6×1.0~1.4x=30.6~42.9,中值36.8)仍低於現價13.5%。Q3財報尚未公布(估11月上旬),Q3淨值為查無;本版沿用Q2已入帳淨值,不以推演EPS作為支撐。</div>
+<div class="vtop"><span class="vtag">本站評等</span><span class="vrate amber">中性</span><span class="vtag">失效價 <span class="vstop">28.5</span>(收盤跌破即出場)</span><span class="vtag">報酬風險比 0.2</span></div>
+<div class="verdict" data-code="3481">現價 <b>30.4</b> → 目標價 <b>30.7</b><span class="up"> (+1.0%)</span></div>
+<div class="vbasis"><b>怎麼算的:</b>9/30 每股淨值 29.26 × 0.9~1.2x = 26.35~35.1,取 1.05x = <b>30.7</b>。面板本業營益率只有 1.70%,理應低於 1x;但玻璃基板進度領先同業、目標 2028 年量產,給 1.05x。上次 1.2x。</div>
 </div>
-
+<nav class="toc" aria-label="本頁章節"><a href="#change">與上次差異</a><a href="#s1">催化劑</a><a href="#s2">估值</a><a href="#s3">風險報酬</a><a href="#plan">交易計畫</a><a href="#sum">三句話總結</a></nav>
+<h2 id="change">與上次分析的差異</h2>
+<div class="tw fit"><table><tr><th>項目</th><th>上次<br>2026/10/30</th><th>本次<br>2026/12/24</th><th>變化</th></tr><tr><td>分析基準價</td><td class="n">42.55</td><td class="n">30.4</td><td class="red">-28.6%</td></tr><tr><td>目標價</td><td class="n">33.8</td><td class="n">30.7</td><td class="red">-9.2%</td></tr><tr><td>分析當時的上檔</td><td class="n">-20.6%</td><td class="n">+1.0%</td><td>—</td></tr><tr><td>失效價</td><td class="n">27.3</td><td class="n">28.5</td><td>舊失效價未跌破;期間最低收盤 29.05(12/15)</td></tr><tr><td>評等</td><td class="red">觀望</td><td class="amber">中性</td><td>調整</td></tr></table></div>
+<div class="flow"><b>為什麼改:</b>每股淨值因售廠利益由 28.16 升到 29.26 元,倍數由 1.2x 降到 1.05x,目標價從 33.8 降到 30.7。股價從 42.55 元跌到 30.4 元,已接近合理價,評等由觀望上調為中性。</div>
+<div class="flow warn"><b>已持有者留意:</b>上次失效價 27.3 元沒有被收盤跌破。上次觀望後股價又跌近三成;現在跌勢已反映大部分壞消息,但還沒有上漲理由。</div>
 <div class="grid cards6">
-  <div class="card"><div class="label">現價</div><div class="value">42.55</div><div class="note">2026/10/30 收盤(TWSE STOCK_DAY),當日-3.45(-7.5%),盤中低41.50;較9/30漲停高點54.70回落22.2%</div></div>
-  <div class="card"><div class="label">股價淨值比</div><div class="value amber">1.51x</div><div class="note">TWSE 10/30 P/B 1.51x(Q2每股淨值28.16);友達同日1.50x、彩晶1.02x</div></div>
-  <div class="card"><div class="label">近四季本益比</div><div class="value amber">54.55x</div><div class="note">TWSE 10/30;含Q2約30億稅務一次性,營業利益Q2僅16.33億</div></div>
-  <div class="card"><div class="label">9月營收</div><div class="value amber">199.95億</div><div class="note">MoM+6.94%、YoY+0.67%;1~9月累計1,879.26億 YoY+10.56%(TWSE t187ap05_L)</div></div>
-  <div class="card"><div class="label">今年(2026)區間</div><div class="value">16.2~72.6</div><div class="note">1月低16.2、6月高72.6;現價仍較2025年底17.05高約150%</div></div>
-  <div class="card"><div class="label">主動式ETF持有度</div><div class="value red">0檔</div><div class="note">主動式ETF資料庫(2026/10/30)無任何一檔持有群創</div></div>
+<div class="card"><div class="label">現價</div><div class="value ">30.4</div><div class="note">前一日 30.7(-1.0%);今年以來 +78.3%;距今年高點 -58%</div></div>
+<div class="card"><div class="label">今年區間(盤中)</div><div class="value ">16.2~72.6</div><div class="note">低點 01/02、高點 06/24</div></div>
+<div class="card"><div class="label">11 月營收</div><div class="value ">175.41 億</div><div class="note">月增 -5.0%、年增 +2.4%;前 11 月累計 +9.1%</div></div>
+<div class="card"><div class="label">本益比 / 淨值比</div><div class="value ">17.75x / 1.05x</div><div class="note">交易所公布,近四季 EPS、12/23 收盤價計</div></div>
+<div class="card"><div class="label">Q3 毛利率</div><div class="value ">14.9%</div><div class="note">季增 0.29 個百分點;營益率只有 1.70%</div></div>
+<div class="card"><div class="label">前三季 EPS</div><div class="value ">1.73 元</div><div class="note">每股淨值 29.26 元(9/30)</div></div>
 </div>
-
-<h2>⓪ 事件影響分析 — 友達Q3轉虧+台股重挫,群創跌破前版失效價</h2>
-<div class="event">
-  <h3>事件摘要:10/29 友達公布Q3營業損失23.7億元(EPS -0.33),10/30 友達跌停、群創收42.55(-7.5%)</h3>
-  <div class="flow">友達10/29公布Q3營業損失23.7億元、毛利率10.1%、Q4 Display營收續降,並表示台中廠售台積電的利益今年確定不認列(友達頁2409已詳述)。10/30群創開盤43.40即跳空,收42.55,<b>為前版失效價43.8的首次收盤跌破</b>(此前最低收盤為10/27的46.25);10/30三大法人合計賣超17,123張,外資賣超12,940張。同日為台股重挫日(加權指數收45,211.83,-2.49%),隔夜美股SanDisk再大跌,台股尚未反應,首個交易日為11/2。<b>誠實說明:</b>這次跌破同時混有大盤恐慌與友達Q3轉虧的連動,並非群創自身公布壞消息(群創Q3財報尚未出);但前版失效價定義的是「玻璃基板溢價完全退回9/30事件前(9/29收49.75,P/B 1.77x)」,現價已低於事件前,該論點在價格上已被驗證,故按規則重新分析、不默默沿用舊價。</div>
-</div>
-<div class="event">
-  <h3>傳導路徑:題材溢價退場 → P/B由1.88x回到1.51x → 剩下的是「帳面淨值+遠期選擇權」,本業仍微利,下一個驗證點是Q3財報</h3>
-  <div class="flow">10/2的52.80(P/B 1.88x)到10/30的42.55(1.51x),P/B下修0.37x,等於把9/30輝達「評估」玻璃基板的溢價全數吐回並再往下。群創與友達現在<b>P/B幾乎相同</b>(1.51x vs 1.50x),但兩家本業差距明顯:友達Q3營業虧損、群創Q2營業利益16.33億仍為正;群創自身Q3財報(Q2同期營收637億、毛利率14.6%)尚未公布,友達Q3營收較Q2季減5.7%,同為Display週期,群創Q3表現查無,不推演。9月營收199.95億較8月回升6.9%,但YoY僅+0.67%,仍為年持平。</div>
-</div>
-<div class="event">
-  <h3>事件前後對照表</h3>
-  <table style="margin-top:0">
-    <tr><th></th><th>10/02 前版</th><th>10/30 本版</th></tr>
-    <tr><td>群創股價 / P/B</td><td>52.80 / 1.88x</td><td class="amber">42.55 / 1.51x(-19.4%)</td></tr>
-    <tr><td>友達股價 / P/B</td><td>40.45 / 約2.04x(Q1淨值)</td><td class="amber">30.65 / 1.50x(跌停)</td></tr>
-    <tr><td>目標價 / 評等</td><td>42 / 觀望</td><td class="amber">33.8 / 觀望(倍數框架下修,詳下)</td></tr>
-    <tr><td>失效價</td><td>43.8(已被10/30收盤跌破)</td><td class="amber">27.3(約0.97x已入帳淨值)</td></tr>
-    <tr><td>月營收</td><td>8月186.97億,YoY+0.02%</td><td class="amber">9月199.95億,YoY+0.67%</td></tr>
-    <tr><td>玻璃基板營收貢獻</td><td>查無量化</td><td class="amber">仍查無(客戶驗證階段;輝達導入最早2027~2028)</td></tr>
-  </table>
-</div>
-
-<h2>① 催化劑分析 — 股價為什麼走到這裡?</h2>
-<ul class="timeline">
-  <li><span class="date">2026/03~04</span>連續賣廠:南科模組廠售南茂、南科二廠售矽品、南科五廠售日月光(4/16公告);合計處分利益197.59億,以股本798.91億股估算約貢獻EPS 2.47元,H1尚未入帳。</li>
-  <li><span class="date">2026/05~06</span>股價自5/4的24.80暴衝至6月高點72.6(P/B最高2.42x),題材為FOPLP/TGV/台積電CoPoS合作;配息1元(0.5盈餘+0.5資本公積),6/11除息、7/10發放(股東會5/27通過,已反映在Q2淨值)。</li>
-  <li><span class="date">2026/08/14</span><b class="amber">Q2財報:營收637億、毛利率14.6%、營業利益16.33億、稅後淨利45.32億、EPS 0.57。</b>其中約30億為遞延所得稅資產認列,非本業;Q3財測:消費性顯示器季減高個位數。</li>
-  <li><span class="date">2026/09/30</span><b class="amber">輝達評估導入玻璃基板,群創漲停54.70、友達漲停。</b>隔日外資即賣超9.3萬張。</li>
-  <li><span class="date">2026/10/13~10/15</span>台股第一波重挫,群創10/15收48.30(-2.60),三大法人單日賣超42,958張。</li>
-  <li><span class="date">2026/10/16~10/28</span>在46.25~48.50區間整理,量能萎縮。</li>
-  <li><span class="date">2026/10/29~10/30</span><b class="amber">友達Q3轉虧、台股第二波重挫。</b>群創10/29收46.00、10/30收42.55;10/30成交1.33億股,三大法人賣超17,123張。</li>
-  <li><span class="date">警訊</span>仍未被價格反映的訊息:①Q2淨利含約30億稅務一次性,營業利益僅16.33億;②友達Q3轉虧顯示同業Display週期下行,群創Q3財報(估11月上旬)恐出現同方向壓力,淨值亦可能由28.16下修;③197.59億處分利益認列時點仍查無;④玻璃基板為客戶驗證階段、無營收;⑤SanDisk 10/30美股-13.5%,台股11/2才開始反應,AI供應鏈情緒仍有續跌風險。</li>
-</ul>
-
+<h2 id="s1">① 催化劑分析 — 為什麼漲/跌?</h2><ul class="timeline">
+<li><span class="date">2026/10/05</span>FactSet 目標價中位數由 65 降到 60 元,區間 26~90 元。 <span class="src">[<a href="https://news.cnyes.com/news/id/6621403" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/13</span>Q3 EPS 0.96 元,主要來自售廠利益;預估 Q4 商用顯示器營收季減 15~19%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6661798" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/11/16~11/20</span>AI 估值殺盤:加權指數 11/16 跌 2,635 點、11/20 跌 2,393 點,當週跌 17.5%;費城半導體 11/20 單日跌逾 10%。 <span class="src">[<a href="https://news.cnyes.com/news/id/6668992" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/21~12/23</span>美國參眾兩院通過對中晶片管制法案,加權 12/23 跌 3.61%;同日美中宣布貿易休兵延長半年,加權 12/24 反彈 2.06% 收 38,040 點。 <span class="src">[<a href="https://news.cnyes.com/news/id/6702566" rel="noopener">來源</a>]</span></li>
+<li><span class="date">2026/12/24</span>大摩維持中立,目標價由 60 元降到 30 元。 <span class="src">[<a href="https://www.ctee.com.tw/news/20261224700205-439901" rel="noopener">來源</a>]</span></li>
+</ul><div class="flow"><b>一句話:</b>股價從 70.9 元(6/25 收盤高點)跌到 30.4 元的真正原因是<b>玻璃基板題材的時程比市場想的更晚</b>;但很少人討論的是 Q3 的獲利大多來自賣廠,本業營業利益只有 9.80 億元。</div>
 <div class="twocol">
-  <div>
-    <h2>市場主流敘事(多方)</h2>
-    <div class="quote">群創Chip-First封裝已量產、TGV著手大型面板設計並與客戶開發及驗證;長線若FOPLP進度超預期,不排除重拾65~85.3元評價。<div class="src">— 今周刊/本土投顧彙整,2026/09/27~09/30(舊稿,事件後查無更新)</div></div>
-    <div class="quote">已入帳賣廠利益與配息1元提供下檔緩衝,董事長稱暫不再出售廠房。<div class="src">— 公司說法(Q2法說整理),2026/08</div></div>
-  </div>
-  <div>
-    <h2>空方觀點</h2>
-    <div class="quote">Q2淨利45億中約30億不是本業賺的;營業利益僅16.33億,不宜外推全年。<div class="src">— 今周刊拆解Q2法說,2026/08/19</div></div>
-    <div class="quote">玻璃基板仍在客戶驗證階段、尚未產生實質營收,量產「不晚過2028年」;大摩評估為2028下半年甚至2029年。<div class="src">— CMoney整理Q2法說,2026/08</div></div>
-    <div class="quote">友達Q3轉虧且Q4 Display續降,同業景氣領先指標偏弱。<div class="src">— 友達10/29財報,本站2409頁整理</div></div>
-  </div>
-</div>
-
-<h2>機構法人觀點</h2>
-<table>
-  <tr><th>機構/調查</th><th>目標價</th><th>依據與日期</th></tr>
-  <tr class="hl"><td>FactSet共識(7位分析師)</td><td class="amber">65(已過時)</td><td>2026/09/07調查,早於9/30事件與10/29友達轉虧;2026E EPS中位1.57,含197.59億處分利益失真;單點、不採為錨;事件後更新查無</td></tr>
-  <tr><td>本土投顧區間</td><td>29.9~55.8</td><td>5/18~9/30彙整(多為買進評等),29.9為1.1x 2026E P/B;區間下緣29.9與本站Base下緣28.2接近</td></tr>
-  <tr><td>美系外資(中立)</td><td>60(日期查無)</td><td>認為相關業務2028年才有顯著貢獻;10/29後調降與否查無</td></tr>
-  <tr><td colspan="3" style="color:var(--muted)">10/29友達轉虧後群創的正式目標價調整報告查無;故任何單一券商目標價(含65、60)都不作為本站目標價的支撐。三大法人近10日買賣超以下方自動更新籌碼區塊為準。</td></tr>
-</table>
-
-<h2>三大法人籌碼流向(近 10 個交易日)</h2>
+<div><h3>多方論點</h3><div class="quote">大摩認為群創玻璃基板進展領先同業,正與晶圓代工和載板龍頭合作,目標 2028 年量產。<div class="src">— <a href="https://www.ctee.com.tw/news/20261224700205-439901" rel="noopener">工商時報 大摩看面板雙虎(2026/12/24)</a></div></div><div class="quote">前三季營業利益 143.04 億元,比去年同期大幅成長。<div class="src">— <a href="https://news.cnyes.com/news/id/6661798" rel="noopener">鉅亨網,2026/11/13</a></div></div></div>
+<div><h3>空方論點</h3><div class="quote">大摩預期未來幾季面板本業平淡,筆電面板需求年減雙位數。<div class="src">— <a href="https://www.ctee.com.tw/news/20261224700205-439901" rel="noopener">工商時報 大摩看面板雙虎(2026/12/24)</a></div></div><div class="quote">Q3 營業利益 9.80 億元、季減 40%。<div class="src">— <a href="https://news.cnyes.com/news/id/6661798" rel="noopener">鉅亨網,2026/11/13</a></div></div></div>
+</div><h3>機構觀點</h3>
+<div class="tw fit"><table><tr><th>機構(日期)</th><th>目標價</th><th>關鍵假設</th></tr><tr class="hl"><td>本頁錨點</td><td class="n">30.7</td><td>9/30 每股淨值 × 1.05x</td></tr><tr><td>摩根士丹利(12/24)</td><td class="n">30 元</td><td>中立,由 60 元下調</td></tr><tr><td>FactSet 6 位(10/5)</td><td class="n">60 元</td><td>區間 26~90 元,早於大跌,不採用</td></tr></table></div>
+<h3>三大法人籌碼流向(近 10 個交易日)</h3>
 <div class="instflow" data-code="3481"><table><tr><th>法人</th><th>近 10 日累計</th><th>買超天數</th><th>最近一日</th></tr><tr><td>外資及陸資</td><td><span class="green">+21,047</span></td><td>7/10</td><td><span class="green">+2,266</span></td></tr><tr><td>投信</td><td><span class="red">-145</span></td><td>4/10</td><td>+0</td></tr><tr><td>自營商</td><td><span class="red">-719</span></td><td>6/10</td><td><span class="green">+680</span></td></tr><tr class="hl"><td>三大法人合計</td><td><span class="green">+20,186</span></td><td>7/10</td><td><span class="green">+2,946</span></td></tr></table><table style="margin-top:10px"><tr><th>日期</th><th>外資及陸資</th><th>投信</th><th>自營商</th><th>合計</th></tr><tr><td>12/24</td><td><span class="green">+2,266</span></td><td>+0</td><td><span class="green">+680</span></td><td><span class="green">+2,946</span></td></tr><tr><td>12/23</td><td><span class="red">-3,727</span></td><td><span class="red">-5</span></td><td><span class="red">-2,416</span></td><td><span class="red">-6,148</span></td></tr><tr><td>12/22</td><td><span class="green">+2,434</span></td><td><span class="green">+2</span></td><td><span class="red">-676</span></td><td><span class="green">+1,761</span></td></tr><tr><td>12/21</td><td><span class="green">+17,735</span></td><td><span class="green">+57</span></td><td><span class="green">+3,288</span></td><td><span class="green">+21,080</span></td></tr><tr><td>12/18</td><td><span class="green">+2,874</span></td><td><span class="red">-85</span></td><td><span class="green">+1,415</span></td><td><span class="green">+4,204</span></td></tr><tr><td>12/17</td><td><span class="red">-10,078</span></td><td><span class="green">+166</span></td><td><span class="red">-863</span></td><td><span class="red">-10,775</span></td></tr><tr><td>12/16</td><td><span class="green">+19,993</span></td><td><span class="green">+29</span></td><td><span class="green">+1,461</span></td><td><span class="green">+21,484</span></td></tr><tr><td>12/15</td><td><span class="green">+1,810</span></td><td><span class="red">-120</span></td><td><span class="green">+1,263</span></td><td><span class="green">+2,953</span></td></tr><tr><td>12/14</td><td><span class="green">+1,304</span></td><td><span class="red">-73</span></td><td><span class="green">+1,280</span></td><td><span class="green">+2,512</span></td></tr><tr><td>12/11</td><td><span class="red">-13,564</span></td><td><span class="red">-116</span></td><td><span class="red">-6,151</span></td><td><span class="red">-19,831</span></td></tr></table><div class="note" style="font-size:11.5px;margin-top:8px;color:var(--muted);line-height:1.7">資料期間 12/11~12/24(共 10 個交易日)|單位:張|外資及陸資已含外資自營商,自營商為自行買賣+避險合計|來源:TWSE T86 / TPEx 三大法人買賣明細,每日盤後自動更新。<br>僅呈現<b>買賣超流量</b>:交易所每日只公布外資及陸資持股比率,投信與自營商持股比率未公布,故三者一律以流量口徑呈現以便直接比較。</div></div>
 <!--/instflow-->
-
-<h2>② 基本面與同業估值 — 現在貴不貴?</h2>
-<div class="grid cards6">
-  <div class="card"><div class="label">Q2營業利益</div><div class="value amber">16.33億</div><div class="note">QoQ+9%,約0.20元/股(營收637億,毛利率14.6%);Q3查無</div></div>
-  <div class="card"><div class="label">Q2每股淨值</div><div class="value">28.16</div><div class="note">已扣6月股東會通過之配息;Q3淨值待財報(估11月上旬),查無</div></div>
-  <div class="card"><div class="label">賣廠處分利益(尚待認列)</div><div class="value green">197.59億</div><div class="note">約EPS 2.47;認列時點查無,本版不納入主錨</div></div>
-  <div class="card"><div class="label">9月營收</div><div class="value amber">199.95億</div><div class="note">MoM+6.94%、YoY+0.67%;Q3合計營收待財報</div></div>
-  <div class="card"><div class="label">近四季本益比</div><div class="value amber">54.55x</div><div class="note">TWSE 10/30;殖利率2.35%(配息1元,其中0.5元來自資本公積)</div></div>
-  <div class="card"><div class="label">2026年資本支出</div><div class="value">130億</div><div class="note">低於2025年160億;董事長稱暫不再出售廠房</div></div>
+<div class="note">主動式台股 ETF 持有:0/25 檔(各檔 12/22~12/24 公布的持股)。</div>
+<h2 id="s2">② 基本面與同業估值 — 現在貴不貴?</h2>
+<div class="tw"><table><tr><th>代號</th><th>公司</th><th>12/24 收盤</th><th>本益比(近四季)</th><th>淨值比</th><th>11 月營收年增</th><th>累計年增</th><th>定位差異</th></tr><tr class="hl"><td>3481</td><td class="n">群創</td><td class="n">30.4</td><td class="n">17.75x</td><td class="n">1.05x</td><td class="n">+2.4%</td><td class="n">+9.1%</td><td class="n">面板,車用與先進封裝玻璃基板</td></tr><tr><td>2409</td><td class="n">友達</td><td class="n">21.2</td><td class="n">268.75x</td><td class="n">1.07x</td><td class="n">-9.7%</td><td class="n">-2.7%</td><td class="n">面板,車用與新事業轉型</td></tr><tr><td>6116</td><td class="n">彩晶</td><td class="n">10.75</td><td class="n">32.73x</td><td class="n">0.8x</td><td class="n">-30.1%</td><td class="n">-4.2%</td><td class="n">中小尺寸面板</td></tr><tr><td>8069</td><td class="n">元太</td><td class="n">145</td><td class="n">16.05x</td><td class="n">2.01x</td><td class="n">+61.8%</td><td class="n">+8.1%</td><td class="n">電子紙</td></tr></table></div>
+<div class="note">本益比與淨值比為交易所 12/23 公布值,同一天、同一口徑;營收取自 11 月月報。</div>
+<div class="flow"><b>估值判斷:合理</b>。群創 1.05x 與友達 1.07x 淨值幾乎相同,但群創前三季獲利、友達虧損,群創的倍數較站得住。<br><b>現價隱含什麼:</b>若用 1.05x 回推,30.4 等於市場只相信 28.95 的 9/30 每股淨值,比本頁採用的 29.26 低 1%。</div>
+<h3>估值方法交叉檢核</h3>
+<div class="tw fit"><table><tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價 30.4 vs 中值</th></tr><tr class="hl"><td>★ 9/30 每股淨值 × 倍數(採用)</td><td>公司 2026 年第三季財報(已含售廠利益)</td><td class="n">26.35~35.1(中值 30.7)</td><td class="green">低於中值 1.0%</td></tr><tr><td>大摩目標價反推</td><td>29.26 元 × 1.03x</td><td class="n">30~30.1(中值 30.1)</td><td class="muted">高於中值 1.2%;僅對照</td></tr></table></div>
+<div class="note">只採用一種高信度方法,不把不同方法的結果平均;其餘僅用來檢查是否互相矛盾。</div>
+<h2 id="s3">③ 風險報酬 — 還有多少空間?</h2>
+<h3>三年估值路徑</h3>
+<div class="tw"><table><tr><th>年度</th><th>每股淨值假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr><tr><td class="n">2026</td><td>29.3(9/30 淨值,本站估 Q4 接近損益兩平)</td><td class="n">0.9~1.2x</td><td class="n">26.35~35.15(中值 30.75)</td><td class="green">約 +1.2%</td></tr><tr><td class="n">2027(+1年)</td><td>30(本站假設;FactSet 9 月 2027 年 EPS 0.93 元)</td><td class="n">0.9~1.2x</td><td class="n">27~36(中值 31.5)</td><td class="green">約 +3.6%</td></tr><tr><td class="n">2028(+2年)</td><td>31.5(本站假設玻璃基板開始量產)</td><td class="n">1~1.3x</td><td class="n">31.5~40.95(中值 36.23)</td><td class="green">約 +19.2%</td></tr></table></div>
+<h3>四種股價情境</h3>
+<!-- 刻度 20~55 -->
+<div class="ladder"><div class="scale"></div>
+<div class="mark" style="left:10.9%"><div class="lbl">Bear(3~6月)</div><div class="price red">20.75~24.5</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
+<div class="mark" style="left:32.1%"><div class="lbl">Base(6~12月)</div><div class="price amber">26.35~35.1</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
+<div class="mark" style="left:55.9%"><div class="lbl">Bull(12~18月)</div><div class="price green">37.5~42</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
+<div class="mark" style="left:83.8%"><div class="lbl">Stretched(24月)</div><div class="price purple">47.25~53.5</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
+<div class="mark below" style="left:31.3%"><div class="arrow">▲</div><div class="price">30.4</div><div class="lbl">現價</div></div>
 </div>
-
-<h2>同業與相關公司比較</h2>
-<table>
-  <tr><th>代號</th><th>公司</th><th>估值(TWSE 10/30)</th><th>近況</th><th>與群創的差異</th></tr>
-  <tr class="hl"><td>3481.TW</td><td>群創</td><td>P/B 1.51x(淨值28.16);近四季P/E 54.55x</td><td>10/2→10/30 -19.4%;Q2營益16.33億</td><td>FOPLP已量產;玻璃基板驗證中;本業仍微利</td></tr>
-  <tr><td>2409.TW</td><td>友達</td><td>P/B 1.50x(30.65,淨值約20.4);本站目標價24.1</td><td>Q3營業損失23.7億、EPS -0.33,10/30跌停</td><td>與群創P/B同價,但本業已虧;友達頁採P/B 1.0~1.4x,本頁同框架</td></tr>
-  <tr><td>6116.TW</td><td>彩晶</td><td>P/B 1.02x</td><td>純面板,無先進封裝題材</td><td>代表非題材面板股的P/B上緣,即本站倍數下緣</td></tr>
-  <tr><td>034220.KS</td><td>LG Display</td><td>約0.9x 2026E P/B(媒體引述,日期較舊)</td><td>OLED為主</td><td>國際面板同業參考,僅輔助</td></tr>
-</table>
-<div class="card" style="margin-top:10px">
-  <b>估值判斷:仍偏貴——題材溢價已退,但現價仍比帳面淨值高出51%,而本業僅微利。</b>
-  <div class="note" style="font-size:13px;color:var(--text);margin-top:6px">主錨為P/B:Q2已入帳每股淨值28.16;現價42.55=1.51x。2022~2025年初群創P/B多落在0.35~0.65x,2026年6月高點2.42x;本站給1.0~1.4x(下緣=非題材同業上緣彩晶1.02x,上緣略低於友達/群創現行1.50x),合理區間28.2~39.4,中值33.8,現價貴25.9%。群創比友達好的地方是Q2仍有營業利益、已簽約賣廠利益約2.47元尚待入帳、配息1元;比友達差的是股價較高部分已預支這些利益。損益為微利,故不以P/E為錨(近四季P/E 54.55x僅供參考);多年期DCF不適用,面板為循環股且2027年後法人共識查無。</div>
-</div>
-
-<h2>估值方法交叉檢核</h2>
-<table>
-  <tr><th>方法</th><th>關鍵假設</th><th>合理價區間</th><th>現價42.55 vs 中值</th></tr>
-  <tr class="hl"><td>P/B × 已入帳淨值(主錨,信度:高)</td><td>Q2淨值28.16(TWSE與財報吻合);1.0~1.4x(下緣彩晶1.02x、上緣約友達1.50x略低)</td><td>28.2~39.4(中值33.8)</td><td class="red">貴 25.9%</td></tr>
-  <tr><td>P/B × 處分利益後淨值(敏感度)</td><td>淨值28.16+2.47=30.63(稅前全額估,認列時點查無);同1.0~1.4x</td><td>30.6~42.9(中值36.8)</td><td class="red">貴 15.6%</td></tr>
-  <tr><td>同業P/B區間(中信度)</td><td>彩晶1.02x~友達1.50x × 28.16</td><td>28.7~42.2(中值35.5)</td><td class="red">貴 19.9%</td></tr>
-  <tr><td>本土投顧目標價區間(舊稿,低信度)</td><td>29.9~55.8,5/18~9/30彙整,早於友達轉虧</td><td>29.9~55.8(中值42.9)</td><td class="amber">持平(舊資料)</td></tr>
-  <tr><td>FactSet共識目標價(單點,不採為錨)</td><td>65,9/7調查,早於9/30事件與10/29轉虧</td><td>65(單點)</td><td class="green">低於目標 34.5%</td></tr>
-</table>
-<div class="note" style="font-size:12.5px;color:var(--text);margin:8px 2px 0">本站目標價只錨定第一列的單一方法區間,不跨方法平均;三種P/B口徑結果均落在現價之下(中值33.8~36.8)。唯一高於現價的是舊稿本土投顧中值與FactSet單點,兩者皆早於近期事件且依賴玻璃基板遠期選擇權,不採為錨。損益為微利而非虧損,但Q3財報未出,故不使用任何推演EPS。</div>
-
-<h2>③ 風險報酬 — 還有多少空間?</h2>
-<div class="senti">
-  <div class="card"><div class="label">散戶/市場情緒</div><div class="value amber">題材退燒、恐慌中</div><div class="bar"><div style="width:35%;background:var(--amber)"></div></div><div class="note">10/30量能1.33億股,三大法人賣超17,123張;網路論壇原帖查無,以籌碼與價格判讀</div></div>
-  <div class="card"><div class="label">分析師共識</div><div class="value amber">舊目標價65已過時</div><div class="note">FactSet 9/7為單點;事件後更新查無;本土區間29.9~55.8中位42.9約等於現價</div></div>
-  <div class="card"><div class="label">下一個驗證</div><div class="value amber">Q3財報(估11/6前後)</div><div class="note">看Q3營業利益是否仍為正、Q3淨值、處分利益認列時點;10月營收約11/10</div></div>
-</div>
-
-<h2>三年估值路徑</h2>
-<table>
-  <tr><th>年度</th><th>淨值假設</th><th>合理倍數</th><th>對應價位區間</th><th>現價買入隱含報酬(累積)</th></tr>
-  <tr><td>2026(今年)</td><td>已入帳淨值28.16(未計H2營運,Q3淨值查無)</td><td>P/B 1.0~1.4x</td><td>28.2~39.4(中值33.8)</td><td class="red">約 -20.6%</td></tr>
-  <tr><td>2027(+1年)</td><td>處分利益入帳後淨值約30.6(假設H2營運損益約持平,低信度)</td><td>P/B 1.0~1.4x</td><td>30.6~42.9(中值36.8)</td><td class="red">約 -13.5%</td></tr>
-  <tr><td>2028(+2年)</td><td>淨值約30.6;玻璃基板開始貢獻為前提(尚無營收,低信度)</td><td>P/B 1.4~2.0x</td><td>42.9~61.3(中值52.1)</td><td class="green">約 +22.4%</td></tr>
-</table>
-<div class="note" style="font-size:11.5px;color:var(--muted);margin:6px 2px 0">三年路徑改以淨值×P/B推算,不再引用網友EPS推估;2028列需玻璃基板如期放量才成立,屬樂觀前提。</div>
-
-<h2>四種股價情境</h2>
-<!-- 刻度 20~85;left% = (價格-20)/65×92+4 -->
-<div class="ladder">
-  <div class="scale"></div>
-  <div class="mark" style="left:11.6%"><div class="lbl">Bear(3~6月)</div><div class="price red">22.5~28.2</div><div class="stem"></div><div class="dot" style="background:var(--red)"></div></div>
-  <div class="mark" style="left:23.5%"><div class="lbl">Base(6~12月)</div><div class="price amber">28.2~39.4</div><div class="stem"></div><div class="dot" style="background:var(--amber)"></div></div>
-  <div class="mark" style="left:38.5%"><div class="lbl">Bull(12~18月)</div><div class="price green">39.8~49.0</div><div class="stem"></div><div class="dot" style="background:var(--green)"></div></div>
-  <div class="mark" style="left:75.4%"><div class="lbl">Stretched(24月)</div><div class="price" style="color:var(--purple)">61.3~79.6</div><div class="stem"></div><div class="dot" style="background:var(--purple)"></div></div>
-  <div class="mark below" style="left:35.9%"><div class="arrow">▲</div><div class="price">42.55</div><div class="lbl">現價</div></div>
-</div>
-<table>
-  <tr><th>情境</th><th>價位</th><th>推導依據</th><th>潛在報酬(中值)</th></tr>
-  <tr><td class="red">Bear</td><td>22.5~28.2</td><td>Q3轉弱、淨值下修,題材溢價全退;P/B 0.8~1.0x × 28.16(對應LG Display約0.9x、彩晶1.02x)</td><td class="red">約 -40.3%</td></tr>
-  <tr><td class="amber">Base</td><td>28.2~39.4</td><td>1.0~1.4x × 28.16;Display週期偏弱、處分利益未入帳、玻璃基板仍在驗證;中值33.8為本站目標價</td><td class="red">約 -20.6%</td></tr>
-  <tr><td class="green">Bull</td><td>39.8~49.0</td><td>處分利益入帳後淨值30.6 × 1.3~1.6x;Q3營益仍為正、玻璃基板取得客戶進展。現價42.55落在此區間下緣</td><td class="green">約 +4.3%</td></tr>
-  <tr><td style="color:var(--purple)">Stretched</td><td>61.3~79.6</td><td>2.0~2.6x × 30.6;2028年玻璃基板量產兌現,回到6月高點72.6附近(低信度)</td><td class="green">約 +65.4%</td></tr>
-</table>
-
-<h2>交易計畫(左側/右側雙軌)</h2>
-<div class="twocol">
-  <div class="card">
-    <div class="label">左側計畫|逆勢分批(現價42.55高於Base上緣39.4,不建議現階段進場;僅在回檔至下列區間且基本面未惡化時考慮)</div>
-    <table style="margin-top:8px">
-      <tr><th>批次</th><th>價位</th><th>倉位</th></tr>
-      <tr><td>第一批</td><td class="green">36.5~39.4</td><td>25%(Base上緣,P/B約1.30~1.40x)</td></tr>
-      <tr><td>第二批</td><td class="green">32.0~36.4</td><td>35%(P/B約1.14~1.29x)</td></tr>
-      <tr><td>第三批</td><td class="green">27.3~31.9</td><td>40%(P/B約0.97~1.13x,接近帳面淨值,倉位宜保守)</td></tr>
-    </table>
-    <div class="note" style="margin-top:8px">硬停損:收盤跌破 <b class="red">27.3</b>(約0.97x已入帳淨值28.16,低於非題材同業上緣彩晶1.02x)= 市場連帳面淨值都不給,投資邏輯失效,無條件出場</div>
-  </div>
-  <div class="card">
-    <div class="label">右側計畫|順勢突破(不建議,估值仍偏貴)</div>
-    <div class="note" style="font-size:13px;color:var(--text);line-height:2;margin-top:8px">
-    觸發條件:收盤站回46.5(10/28-10/29整理區上緣)+量能確認,且Q3財報顯示營業利益仍為正或處分利益確認入帳<br>
-    進場區:<b class="green">46.5~48.5</b>(建議極小倉位或不參與)<br>
-    移動停利:跌破10日線或高點回檔10%<br>
-    假突破失效:觸發後2日內跌回44即出場</div>
-  </div>
-</div>
+<div class="tw fit"><table><tr><th>情境</th><th>價位</th><th>推導依據</th><th>中值距<wbr>現價</th></tr><tr><td class="red">Bear<wbr>(3~6月)</td><td class="n">20.75~24.5</td><td>每股淨值 28.8 × 0.72~0.85x;面板報價續跌、客戶驗證延後</td><td class="red">約 -25.6%</td></tr><tr><td class="amber">Base<wbr>(6~12月)</td><td class="n">26.35~35.1</td><td>每股淨值 29.26 × 0.9~1.2x;面板報價持平、玻璃基板維持 2028 年時程</td><td class="green">約 +1.0%</td></tr><tr><td class="green">Bull<wbr>(12~18月)</td><td class="n">37.5~42</td><td>每股淨值 30 × 1.25~1.4x;2027 年歲修減產推升報價</td><td class="green">約 +30.8%</td></tr><tr><td class="purple">Stretched<wbr>(24月)</td><td class="n">47.25~53.5</td><td>每股淨值 31.5 × 1.5~1.7x;玻璃基板取得量產訂單</td><td class="green">約 +65.7%</td></tr></table></div>
+<h2 id="plan">交易計畫(左側/右側雙軌)</h2><div class="twocol">
+<div class="card"><div class="label">左側計畫|逆勢分批</div>
+<div class="tw fit"><table><tr><th>批次</th><th>價位</th><th>倉位</th></tr><tr><td>第一批</td><td class="green n">29.4~29.8</td><td>35%(約 1.0~1.0x)</td></tr><tr><td>第二批</td><td class="green n">29.05~29.35</td><td>35%(約 1.0~1.0x)</td></tr><tr><td>第三批</td><td class="green n">28.65~29</td><td>30%(約 1.0~1.0x)</td></tr></table></div>
+<div class="note">硬停損:收盤跌破 <b class="red">28.5</b>,距現價 -6.2%。在 12/15 收盤低點 29.05 元之下,約 0.97x 淨值;跌破代表新事業題材完全消失。</div></div>
+<div class="card"><div class="label">右側計畫|止穩後順勢</div>
+<div>觸發條件:收盤站上 <b class="green">35</b>,且公司公布玻璃基板量產訂單或面板報價轉漲<br>
+進場區:35~36.05<br>
+假突破:觸發後兩日內收回 33.95 以下就出場<br>
+移動停利:跌破 10 日線,或自高點回檔 10%</div></div></div>
 <div class="grid plangrid" style="margin-top:12px">
-  <div class="card"><div class="label">第一次減碼(若已有部位)</div><div class="value amber">44~49</div><div class="note">Bull區間(39.8~49.0)上緣與10月整理區;建議賣出40~60%</div></div>
-  <div class="card"><div class="label">第二次減碼(兩軌共用)</div><div class="value amber">61~72.6</div><div class="note">Stretched下緣至6月高點72.6;續抱條件是玻璃基板客戶驗證通過並有營收時程</div></div>
+<div class="card"><div class="label">第一次減碼</div><div class="value amber">30.7~35.1</div><div class="note">賣出 25~35%;到達目標價與 Base 區上緣</div></div>
+<div class="card"><div class="label">第二次減碼</div><div class="value amber">37.5~42</div><div class="note">再賣 25~35%;續抱條件是 Bull 情境的假設已兌現</div></div>
 </div>
-
-<h2>三句話總結</h2>
-<div class="concl">⓪ <b>事件影響</b>:10/29友達Q3轉虧、10/30台股重挫,群創收42.55(-7.5%),首度收盤跌破前版失效價43.8;跌破混有大盤恐慌與同業連動,群創自身Q3財報尚未公布,但玻璃基板溢價已全數吐回,P/B由1.88x降至1.51x。</div>
-<div class="concl">① <b>催化劑</b>:支撐股價的剩下已簽約的賣廠處分利益(約EPS 2.47、認列時點查無)、FOPLP量產與玻璃基板遠期選擇權(最早2027~2028);拖累是Q2營益僅16.33億、友達Q3轉虧顯示Display週期下行,9月營收199.95億年增僅0.67%。</div>
-<div class="concl">② <b>估值</b>:仍偏貴——以已入帳淨值28.16計,現價42.55為1.51x P/B,給1.0~1.4x得28.2~39.4(中值33.8),現價貴25.9%;計入處分利益的敏感度中值36.8仍低於現價,與友達頁(2409)採同一P/B框架。</div>
-<div class="concl">③ <b>結論</b>:觀望——目標價33.8(-20.6%),Bull中值44.4(+4.3%)對Bear中值25.4(-40.3%)風險報酬不利;收盤跌破27.3(約0.97x已入帳淨值)視為邏輯失效。下一個驗證點:Q3財報/法說(估11月上旬,日期未公告)、10月營收(約11/10)與處分利益認列時點。</div>
-
+<h3>下一批驗證點</h3><ul class="timeline"><li><span class="date">2027/01/10(約)</span>群創 12 月營收:不低於 165 億元,低於此代表商用顯示器衰退超過預期</li><li><span class="date">2027/03/05(約)</span>群創 2026 年第四季法說(日期依往例推估):玻璃基板進度、歲修</li></ul>
+<h2 id="sum">三句話總結</h2>
+<div class="concl">① <b>催化劑</b>:股價從 70.9 元(6/25 收盤高點)跌到 30.4 元的真正原因是<b>玻璃基板題材的時程比市場想的更晚</b>;但很少人討論的是 Q3 的獲利大多來自賣廠,本業營業利益只有 9.80 億元。</div>
+<div class="concl">② <b>估值</b>:如果你相信 2028 年玻璃基板能量產,1.0x 淨值算<b>合理</b>;不相信的話,一倍淨值仍不算便宜。</div>
+<div class="concl">③ <b>結論</b>:中性——目標價 30.7(+1.0%),失效價 28.5(-6.2%),報酬風險比 0.2;等面板報價或玻璃基板訂單。</div>
 <footer>
-資料時間:股價與成交(TWSE官方STOCK_DAY,3481,2026/10/30收盤42.55);P/B 1.51x、P/E 54.55x、殖利率2.35%(TWSE BWIBBU_ALL,2026/10/30;友達1.50x、彩晶1.02x);9月營收199.95億(TWSE t187ap05_L,資料年月115/09);Q2財報(營收637億、毛利率14.6%、營業利益16.33億、淨利45.32億、EPS 0.57)與約30億遞延所得稅資產(今周刊2026/08/19、工商時報2026/08/14、CMoney Q2法說整理);每股淨值28.16(Q2,CMoney,與TWSE P/B反推28.18吻合);配息1元、6/11除息、7/10發放(udn、Yahoo股市);賣廠處分利益197.59億、EPS約2.47、股本798.91億(自由財經、經濟日報,2026/04);友達Q3財報與10/30跌停(本站2409頁,2026/10/31);FactSet 2026/09/07調查EPS 1.57/目標價65(鉅亨網,已過時);本土投顧區間(今周刊2026/09/27與09/30);加權指數45,211.83(處置股資料庫,2026/10/30);處置/注意股(本機twse-disposition)與主動式ETF持有度(本機active-etf,2026/10/30)。三大法人買賣超籌碼區塊由每日盤後腳本自動更新。<br>
-主要來源:<a href="https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=json&amp;date=20261001&amp;stockNo=3481" style="color:inherit">TWSE STOCK_DAY</a>、<a href="https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL" style="color:inherit">TWSE BWIBBU_ALL</a>、<a href="https://openapi.twse.com.tw/v1/opendata/t187ap05_L" style="color:inherit">TWSE 月營收</a>、<a href="https://news.cnyes.com/news/id/6599510" style="color:inherit">鉅亨網FactSet速報</a>、<a href="https://www.businesstoday.com.tw/article/category/183008/post/202609300024/" style="color:inherit">今周刊 2026/09/30</a>、<a href="https://www.businesstoday.com.tw/article/category/183008/post/202608190019/" style="color:inherit">今周刊 2026/08/19</a>、<a href="https://ec.ltn.com.tw/article/breakingnews/5405086" style="color:inherit">自由財經 賣廠處分利益</a>、<a href="https://cmnews.com.tw/article/cmoney-1f31718a-9b13-11f1-8cb5-9fe245ab2b1f" style="color:inherit">CMoney Q2法說</a>、<a href="https://money.udn.com/money/amp/story/5607/9371107" style="color:inherit">udn 配息1元</a>。<br>
-「查無」代表公開來源未取得精確數字,不做推測:群創Q3財報與Q3每股淨值、事件後正式調整的目標價、玻璃基板營收/EPS量化、197.59億處分利益確切認列季度、PTT/Dcard原帖、2027年法人共識EPS。本版不使用任何推演EPS;2027~2028年路徑為淨值×P/B情境,已標註低信度。四情境價位與交易計畫為分析框架推導,非精確預測。<br>
-<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
+股價基準:2026/12/24 收盤;製表 2026/12/24。頁面上方的「現價」每天盤後自動更新,其餘分析內容停在製表日。
+<br><b>查無或未驗證:</b>9 月後 EPS 共識更新;玻璃基板客戶名稱。
+<br>主要來源:<ul><li><a href="https://www.twse.com.tw/zh/trading/historical/stock-day-all.html" rel="noopener">證交所/櫃買中心 每日收盤行情</a></li><li><a href="https://openapi.twse.com.tw/" rel="noopener">證交所 OpenAPI:月營收、綜合損益、資產負債</a></li><li><a href="https://www.twse.com.tw/zh/trading/historical/bwibbu-day.html" rel="noopener">證交所/櫃買中心 本益比、股價淨值比(12/23)</a></li><li><a href="https://news.cnyes.com/news/id/6621403" rel="noopener">鉅亨網 鉅亨速報 - Factset 最新調查：群創(3481-TW)目標價調降至60元，幅度約7…</a></li><li><a href="https://news.cnyes.com/news/id/6661798" rel="noopener">鉅亨網 群創Q3每股賺0.96元連5季獲利 Q4面板需求估持續趨緩</a></li><li><a href="https://www.ctee.com.tw/news/20261224700205-439901" rel="noopener">工商時報 大摩看面板雙虎(2026/12/24)</a></li></ul>
+四情境價位與交易計畫是依假設推導的框架,不是精確預測。<b>本分析僅供研究參考,非投資建議。投資有風險,決策請自行判斷。</b>
 </footer>
 </body>
 </html>
