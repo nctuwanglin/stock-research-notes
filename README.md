@@ -24,6 +24,10 @@
    python3 scripts/build_note.py --check
    python3 scripts/ensure_noindex.py --check
    ```
+   commit 之後、push 之前再跑一次隱私檢查(提交訊息也是公開的;CI 要推上去後才會檢查):
+   ```bash
+   python3 scripts/check_privacy.py --commit-range origin/main..HEAD --diff-range origin/main..HEAD
+   ```
 5. 用瀏覽器看桌機與手機版,再 commit、push,確認線上版本已更新。
 
 ## 評等規則(寫在程式裡,不符合就無法產生頁面)
