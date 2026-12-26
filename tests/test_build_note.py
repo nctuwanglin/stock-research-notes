@@ -108,6 +108,22 @@ class TestAllNotes(unittest.TestCase):
                 self.assertGreaterEqual(len(n["peers"]["rows"]), 3)
                 self.assertTrue(all(u.startswith("https://") for _, u in n["sources"]))
 
+    def test_batch_multiples_show_a_range(self):
+        for p in NOTES:
+            n = json.loads(p.read_text(encoding="utf-8"))
+            if n["rating"] == "avoid":
+                continue
+            with self.subTest(p.stem):
+                bs = bn.batches(n, bn.derive(n))
+                for (_, lo, hi, _), m in zip(bs, bn.batch_mults(bs, n["anchor"]["eps"])):
+                    if lo != hi:
+                        a, b = m.rstrip("x").split("~")
+                        self.assertNotEqual(a, b)
+
+    def test_batch_multiples_keep_one_decimal_when_distinct(self):
+        self.assertEqual(bn.batch_mults([("第一批", 95, 98, 35)], 10), ["9.5~9.8x"])
+        self.assertEqual(bn.batch_mults([("第一批", 20.5, 20.8, 35)], 20.11), ["1.02~1.03x"])
+
 
 if __name__ == "__main__":
     unittest.main()

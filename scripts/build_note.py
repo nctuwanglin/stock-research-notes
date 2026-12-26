@@ -170,6 +170,12 @@ def batches(n, d):
     return out
 
 
+def batch_mults(bs, eps):
+    """分批價位換算的倍數區間。預設一位小數;同頁有任一批兩端顯示相同時,整頁改用兩位。"""
+    k = 2 if any(lo != hi and f"{lo / eps:.1f}" == f"{hi / eps:.1f}" for _, lo, hi, _ in bs) else 1
+    return [f"{lo / eps:.{k}f}~{hi / eps:.{k}f}x" for _, lo, hi, _ in bs]
+
+
 def src_link(t, u):
     return f'<a href="{H.escape(u, quote=True)}" rel="noopener">{H.escape(t)}</a>' if u else H.escape(t)
 
@@ -306,7 +312,8 @@ def build_page(n, d, close, keep):
     if n["rating"] == "avoid":
         w(f'<div>目標價低於現價,<b>不規劃新的買進批次</b>。</div>')
     else:
-        w(table(["批次", "價位", "倉位"], [("", [("", b[0]), ("green n", f"{g(b[1])}~{g(b[2])}"), ("", f"{b[3]}%(約 {b[1] / a['eps']:.1f}~{b[2] / a['eps']:.1f}x)")]) for b in batches(n, d)]))
+        bs = batches(n, d)
+        w(table(["批次", "價位", "倉位"], [("", [("", b[0]), ("green n", f"{g(b[1])}~{g(b[2])}"), ("", f"{b[3]}%(約 {m})")]) for b, m in zip(bs, batch_mults(bs, a["eps"]))]))
     w(f'<div class="note">硬停損:收盤跌破 <b class="red">{g(n["stop"])}</b>,距現價 {d["down"]:+.1f}%。{t(n["stop_why"])}</div></div>')
     R = n["right"]
     w(f'''<div class="card"><div class="label">右側計畫|止穩後順勢</div>
