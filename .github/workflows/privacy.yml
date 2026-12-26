@@ -1,0 +1,40 @@
+name: Public privacy
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+jobs:
+  privacy:
+    if: github.event.deleted != true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.event.after }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan messages and added lines
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TIP: ${{ github.event.pull_request.head.sha || github.event.after }}
+        run: |
+          set -euo pipefail
+          extra=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            printf '%s\n' "$TITLE" > "$RUNNER_TEMP/pr-title"
+            extra+=(--commit-msg-file "$RUNNER_TEMP/pr-title")
+            BASE=$(git merge-base "$BASE" "$TIP")
+          elif [[ "$BASE" =~ ^0+$ ]]; then
+            git show-ref --verify --quiet refs/remotes/origin/main ||
+              git fetch --no-tags origin main:refs/remotes/origin/main
+            BASE=$(git merge-base refs/remotes/origin/main "$TIP")
+          elif ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "::error::Push base unavailable. Cannot determine the review range."
+            exit 1
+          fi
+          python3 scripts/check_privacy.py --commit-range "$BASE..$TIP" --diff-range "$BASE..$TIP" "${extra[@]}"
+      - run: python3 -m unittest discover -s tests -q
