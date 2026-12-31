@@ -26,6 +26,7 @@ INDEX = os.path.join(BASE, "index.html")
 STOCKS_JSON = os.path.join(BASE, "data", "stocks.json")
 CAL_JSON = os.path.join(BASE, "data", "calendar.json")
 PRICES_JSON = os.path.join(BASE, "data", "prices.json")
+REVENUE_JSON = os.path.join(BASE, "data", "revenue.json")   # scripts/revenue.py 產生的月營收比對結果
 
 TWSE_STOCK_DAY = "https://www.twse.com.tw/exchangeReport/STOCK_DAY_ALL?response=json"
 TPEX_QUOTES = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
@@ -534,7 +535,22 @@ def build_verdict_html(meta, close):
     return html
 
 
-def fill_dashboard_verdict(stocks, prices, today=None):
+def load_revenue():
+    """月營收自動比對結果 {代號: {...}};沒有檔案回空 dict。"""
+    try:
+        with open(REVENUE_JSON, encoding="utf-8") as f:
+            return json.load(f).get("stocks") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def revenue_for(revenue, code, d, ev):
+    """這筆日曆事件若已由程式比對過營收,回傳結果,否則 None。"""
+    r = (revenue or {}).get(code)
+    return r if r and r.get("event") == ev and r.get("event_date") == d.isoformat() else None
+
+
+def fill_dashboard_verdict(stocks, prices, today=None, revenue=None):
     """把結論卡的動態列同步到各個股頁(與 index.html 用同一個 .verdict 佔位符)。
 
     個股頁另外附上「分析距今幾天」:現價每天更新、分析內容不會,兩者並列時容易誤以為全頁都是新的。
@@ -551,6 +567,11 @@ def fill_dashboard_verdict(stocks, prices, today=None):
         if n_days is not None and n_days > 7:
             html += (f'<span class="flat" style="display:block;font-size:12.5px;margin-top:6px">分析內容停在 {meta["analysis_date"].replace("-", "/")}'
                      f'({n_days} 天前),僅現價每日更新</span>')
+        r = (revenue or {}).get(code)
+        if r and r.get("seen", "") > meta["analysis_date"]:     # 分析之後才公布的才標,之前的內文已經寫了
+            import revenue as rv
+            html += ('<span class="flat" style="display:block;font-size:12.5px;margin-top:6px">'
+                     f'{rv.line(r)}</span>')
         s, n = re.subn(rf'(<div class="verdict" data-code="{re.escape(code)}">).*?(</div>)',
                        lambda m: m.group(1) + html + m.group(2), s, count=1, flags=re.S)
         if not n:
@@ -713,7 +734,12 @@ def routine_fill_events(cal_events, stocks, today):
     return out
 
 
-def build_calendar_html(cal_events, stocks, dispo, today):
+# 月營收自動比對後,日曆上的標示
+REV_MARK = {"ok": "已公布,達到門檻", "near": "已公布,略低於門檻", "miss": "已公布,明顯低於門檻",
+            "beat": "已公布,明顯高於門檻", "manual": "已公布,沒有可直接比對的門檻"}
+
+
+def build_calendar_html(cal_events, stocks, dispo, today, revenue=None):
     events = []
     for e in cal_events:
         try:
@@ -742,7 +768,8 @@ def build_calendar_html(cal_events, stocks, dispo, today):
                 pass
     # 只保留:未來事件 + 過去 14 天內(逾期=待驗證)
     kept = [x for x in events if (x[0] - today).days >= -14]
-    n_old = len(events) - len(kept)   # 逾 14 天仍未驗證:不列出,但要說有幾筆,不能無聲消失
+    n_old = sum(1 for x in events if (x[0] - today).days < -14
+                and not revenue_for(revenue, x[1], x[0], x[2]))   # 逾 14 天仍未驗證:不列出,但要說有幾筆,不能無聲消失
     upd = today.strftime("%Y/%m/%d")
     if not kept:
         return (f'<div class="cal"><h3>📅 催化劑日曆(自動更新 {upd})</h3>'
@@ -834,7 +861,9 @@ def build_calendar_html(cal_events, stocks, dispo, today):
             if it[1] == "solo":
                 _, _, code, ev, approx = it
                 overdue = ((d - today).days < 0)
-                tail = f' <span class="due">已過{(today - d).days}天,待驗證</span>' if overdue else ""
+                rev = revenue_for(revenue, code, d, ev)
+                tail = (f' <span style="color:var(--muted)">{REV_MARK[rev["state"]]}</span>' if rev else
+                        f' <span class="due">已過{(today - d).days}天,待驗證</span>' if overdue else "")
                 rows.append(
                     f'<div class="calrow" data-d="{d.isoformat()}">'
                     f'<span class="caldate">{_cal_datetag(d, today, approx)}</span>'
@@ -842,13 +871,20 @@ def build_calendar_html(cal_events, stocks, dispo, today):
             else:
                 _, _, t, items, _ = it
                 approx_any = any(a for _, _, a in items)
-                tags = "".join(stock_link(c) for c, _, _ in
-                               sorted(items, key=lambda x: x[0]))
+                done = {c: revenue_for(revenue, c, d, ev) for c, ev, _ in items}
+                n_done = sum(1 for r in done.values() if r)
+                groups = {}
+                for c in sorted(done):
+                    groups.setdefault(done[c]["state"] if done[c] else "", []).append(stock_link(c))
+                # 有公布的依結果分組(明顯偏離的在前),還沒公布的放最後
+                tags = "".join((f'<small>{REV_MARK.get(st, "尚未公布")} · {len(groups[st])} 檔</small>' if n_done else "")
+                               + "".join(groups[st])
+                               for st in ("miss", "beat", "near", "ok", "manual", "") if st in groups)
                 rows.append(
                     f'<details class="calrow calagg" data-d="{d.isoformat()}">'
                     f'<summary><span class="caldate">{_cal_datetag(d, today, approx_any)}</span>'
                     f'<span class="calbody"><span class="calcaret">▸</span> {t}'
-                    f' · <b>{len(items)}</b> 檔追蹤中</span></summary>'
+                    f' · <b>{len(items)}</b> 檔追蹤中{f",已公布 {n_done} 檔" if n_done else ""}</span></summary>'
                     f'<div class="caltags">{tags}</div></details>')
         ndays_evt = len({d for d in daymap if (d.year, d.month) == (y, m)})
         hint = (f'點選上方有標記的日期查看事件(本月 {ndays_evt} 天有事件)'
@@ -953,6 +989,7 @@ def main():
     shown = {c: apply_split(m, split_factor(splits.get(c), m["analysis_date"])) for c, m in stocks.items()}
     dispo, attn, dispo_date = load_dispo()
     tag_sup = load_tags_supplement()
+    revenue = load_revenue()
 
     s = open(INDEX, encoding="utf-8").read()
     prices = {}
@@ -1000,7 +1037,7 @@ def main():
 
     cal_events = cal.get("events", [])
     auto_events = routine_fill_events(cal_events, stocks, today)
-    cal_html = build_calendar_html(cal_events + auto_events, stocks, dispo, today)
+    cal_html = build_calendar_html(cal_events + auto_events, stocks, dispo, today, revenue)
     s = re.sub(r'<!--CALENDAR_START-->.*?<!--CALENDAR_END-->',
                "<!--CALENDAR_START-->\n" + cal_html + "\n<!--CALENDAR_END-->", s, flags=re.S)
 
@@ -1014,7 +1051,7 @@ def main():
     open(INDEX, "w", encoding="utf-8").write(s)
 
     dash_filled, dash_missing = fill_dashboard_dispo(stocks, dispo, attn, dispo_date)
-    vd_filled, vd_missing = fill_dashboard_verdict(shown, prices, today)
+    vd_filled, vd_missing = fill_dashboard_verdict(shown, prices, today, revenue)
     # 任何已登記美股缺漏(全滅或部分)都必須讓 workflow 轉紅,見 us_errors()。
     # 刻意不在此 sys.exit(1):那會讓 workflow 跳過 commit 步驟,連當天台股更新一起丟掉。
     # 由 workflow 在 push 之後讀這個欄位決定成敗。

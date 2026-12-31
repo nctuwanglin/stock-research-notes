@@ -31,6 +31,11 @@ jobs:
       - name: Run parser tests
         run: python -m unittest discover -s tests -q
 
+      # 月營收自動比對(每月 1~10 日陸續公布)。抓不到只印警告、沿用上次結果,不影響後面的步驟。
+      - name: Compare monthly revenue with thresholds
+        continue-on-error: true
+        run: python scripts/revenue.py
+
       - name: Run freshness update script
         run: python scripts/update_freshness.py
 
@@ -55,7 +60,7 @@ jobs:
       - name: Check for changes
         id: diff
         run: |
-          if git diff --quiet index.html data/prices.json data/chips.json ./*.html; then
+          if git diff --quiet index.html data/prices.json data/chips.json data/revenue.json ./*.html; then
             echo "changed=false" >> $GITHUB_OUTPUT
           else
             echo "changed=true" >> $GITHUB_OUTPUT
@@ -67,7 +72,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           DATE=$(TZ=Asia/Taipei date "+%Y/%m/%d %H:%M")
-          git add ./*.html data/prices.json data/chips.json
+          git add ./*.html data/prices.json data/chips.json data/revenue.json
           git commit -m "auto: 盤後更新現價偏移/資料齡/處置同步/三大法人籌碼 ${DATE}"
           git push
 

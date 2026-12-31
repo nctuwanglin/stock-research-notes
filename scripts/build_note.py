@@ -54,6 +54,11 @@ def g(v):
     return f"{v:.2f}".rstrip("0").rstrip(".")
 
 
+def price_text(v, us):
+    """「現價」卡的數字:台股去掉多餘的 0,美股固定兩位小數。"""
+    return f"${v:,.2f}" if us else f"{v:,.2f}".rstrip("0").rstrip(".")
+
+
 def pct(a, b):
     return (a / b - 1) * 100
 
@@ -250,6 +255,8 @@ def build_page(n, d, close, keep):
         w(f'<div class="flow warn"><b>已持有者留意:</b>{t(n["holder"])}</div>')
     w('<div class="grid cards6">')
     for x in n["cards"]:
+        if x[0] == "現價":                       # 由 price 產生,不用手填(手填曾和基準價對不上)
+            x = [x[0], price_text(p, us), *x[2:]]
         w(f'<div class="card"><div class="label">{t(x[0])}</div><div class="value {x[3] if len(x) > 3 else ""}">{t(x[1])}</div><div class="note">{t(x[2])}</div></div>')
     w("</div>")
     if n.get("impact"):

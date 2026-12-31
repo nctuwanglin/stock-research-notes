@@ -8,13 +8,15 @@
 |---|---|---|
 | `data/notes/<代號>.json` | 一次分析的全部內容(EPS、倍數、失效價、事件、來源) | 人工/Claude 分析時 |
 | `<代號>-<英文名>.html`、`index.html` 卡片、`data/stocks.json`、`data/calendar.json` | 由上面推導 | `scripts/build_note.py` |
+| `data/revenue.json` | 月營收和各檔驗證點門檻的自動比對結果,顯示在個股頁結論卡與日曆 | `revenue.py`(GitHub Actions) |
 | `data/prices.json`、`data/chips.json`,以及頁面的現價列、處置標籤、籌碼區塊 | 每日盤後資料 | `update_freshness.py`、`update_chips.py`(GitHub Actions) |
 
 `data/notes/` 只有 2026/12/24 之後重新分析過的個股;其他頁面仍是舊的手寫 HTML,重新分析時改用新流程。
 
 ## 重新分析一檔
 
-1. 查最新股價、財報、月營收與新聞,寫好 `data/notes/<代號>.json`(照現有檔案的欄位)。只填原始數字,目標價、上檔、報酬風險比、情境價位都由程式算。
+1. 查最新股價、財報、月營收與新聞,寫好 `data/notes/<代號>.json`(照現有檔案的欄位)。只填原始數字,目標價、上檔、報酬風險比、情境價位都由程式算;`cards` 的「現價」也由 `price` 產生。
+   月營收驗證點寫成「N 月營收:不低於 X 億元,…」(單月、億元),程式才能自動比對;沒有單一門檻就照實描述。
 2. `python3 scripts/build_note.py 2330 NVDA`:產生頁面並把卡片移到最上方(依參數順序)。`--copy <資料夾>` 可另存副本。
 3. `python3 scripts/update_freshness.py && python3 scripts/update_chips.py`
 4. 檢查(CI 也會跑同一組):
